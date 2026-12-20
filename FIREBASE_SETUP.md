@@ -1,0 +1,40 @@
+# Firebase Setup — arph0nx
+
+## Provisioned Resources
+
+Provisioned via Google AI Studio's native Firebase integration (`ProvisionFirebase` RPC) after explicit user approval:
+
+- **Project ID:** `continual-kaleidoscope-hcf5x`
+- **Firestore Edition:** Enterprise Edition (free tier / Spark limits)
+- **Firestore Database ID:** `ai-studio-11203a59-b2e1-437d-8c6c-0e630a416aeb`
+- **Auth Domain:** `continual-kaleidoscope-hcf5x.firebaseapp.com`
+- **App ID:** `1:958223310232:web:7db974ee1fb9b7b8f05fed`
+- **Config File:** `/firebase-applet-config.json`
+
+> **Critical:** Always pass `firebaseConfig.firestoreDatabaseId` explicitly to `getFirestore(app, firebaseConfig.firestoreDatabaseId)`. Do **not** fall back to `(default)`.
+
+## Deployed Artifacts
+
+- **`firestore.rules`:** Linted with `@firebase/eslint-plugin-security-rules` (0 errors) and deployed via `DeployRules` RPC.
+- **`firestore.indexes.json`:** Composite indexes declared for all catalog, genre, playlist, favorite, history, moderation, report, and ingestion queries. Deploy via Firebase CLI if running outside AI Studio: `firebase deploy --only firestore:indexes`.
+- **`firebase-blueprint.json`:** Intermediate JSON Schema blueprint synchronized with `firestore.rules` and `src/services/validation.ts`.
+
+## Authentication Providers
+
+- **Google Sign-In:** Pre-configured by AI Studio (`signInWithPopup`).
+- **Email & Password:** Client service methods (`signInWithEmail`, `registerWithEmail`, `resendVerificationEmail`) are implemented in `src/services/authService.ts`. To enable live Email/Password login, open **Firebase Console → Authentication → Sign-in method → Email/Password** and toggle it **Enabled**.
+
+## Admin Access Setup
+
+Security Rules check:
+1. `request.auth.token.email_verified == true`
+2. Either `/admins/{uid}` exists in Firestore **OR** the verified bootstrapped owner email matches (`killtoneizuku@gmail.com`).
+
+Client writes to `/admins/*` are strictly denied. Add additional administrators out-of-band via the Firebase Console or Firebase Admin SDK (outside Starter Tier projects).
+
+## Verification Steps
+
+1. Open **Settings → Firebase & Database** in the running app.
+2. Click **Verify read/write** to execute a live server connectivity check, public catalog read, and (when signed in with a verified email) a create/read/delete round-trip on `/users/{uid}/favorites/diag-rw-check`.
+3. Signed in as the verified admin, click **Seed starter catalog (23 genres + 7 refs)** to populate Firestore.
+4. For production hardening, review `firestore.rules` and run emulator tests against `firestore.rules.test.ts`.

@@ -1,0 +1,38 @@
+# arph0nx
+
+> **A universe of music.**  
+> Independent music discovery and listening platform developed by **ar0x**.
+
+Phonk is the flagship genre, alongside Drift Phonk, Brazilian Phonk, Memphis Phonk, Lo-Fi, Hindi/English music, Hip-Hop, Electronic, Classical, Rock, R&B, and music-centered visual edits (anime edits, automotive/drift edits, cinematic edits). Gaming videos, vlogs, tutorials, news, and podcasts are strictly excluded at the data model and moderation level.
+
+## Stack
+
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4
+- **Backend Foundation:** Firebase (Cloud Firestore Enterprise Edition, Firebase Authentication, Firestore Security Rules)
+- **Visual Direction:** Black and white, high-contrast, grainy Xerox monochrome anime aesthetic
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+App runs on `http://localhost:3000`.
+
+## Build & Verify
+
+```bash
+npm run lint
+npm run build
+npx eslint firestore.rules
+```
+
+## Key Documentation
+
+- [`ARENA_HANDOFF.md`](./ARENA_HANDOFF.md) — Full handoff guide for the next UI/feature phase
+- [`FIREBASE_SETUP.md`](./FIREBASE_SETUP.md) — Provisioned Firebase project, database ID, auth setup, and rules deployment
+- [`DATABASE_SCHEMA.md`](./DATABASE_SCHEMA.md) — Complete Firestore collection & field reference
+- [`FIRESTORE_RULES.md`](./FIRESTORE_RULES.md) — Security architecture, RBAC, and Red Team summary
+- [`API_ARCHITECTURE.md`](./API_ARCHITECTURE.md) — Music provider adapters, compliance rules, and AI classification interface
+- [`security_spec.md`](./security_spec.md) — Phase 0 invariants and Dirty Dozen adversarial payloads

@@ -1,0 +1,602 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-safe user profile and music preferences. PII (email) is isolated in UserPrivateInfo.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "User display name."
+        },
+        "profileImage": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional avatar URL (HTTPS or empty string)."
+        },
+        "preferredGenres": {
+          "type": "array",
+          "description": "Up to 20 preferred genre slugs."
+        },
+        "preferredLanguages": {
+          "type": "array",
+          "description": "Up to 10 preferred language codes."
+        },
+        "accountCreatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp of account creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        },
+        "accountStatus": {
+          "type": "string",
+          "enum": ["active", "suspended", "deactivated"],
+          "description": "Account lifecycle status. Only admins may change from active."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "profileImage",
+        "preferredGenres",
+        "preferredLanguages",
+        "accountCreatedAt",
+        "updatedAt",
+        "accountStatus"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document storing email and verification metadata for owner or admin access only.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "emailVerified": {
+          "type": "boolean"
+        },
+        "accountCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "email", "emailVerified", "accountCreatedAt", "updatedAt"]
+    },
+    "Track": {
+      "title": "Track",
+      "description": "Core music catalog entry representing an audio track, official music video, visualizer, or music-centric edit.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "artistId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "artistName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "albumId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "artworkUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "durationSec": {
+          "type": "number"
+        },
+        "genres": {
+          "type": "array",
+          "description": "Up to 8 genre slugs."
+        },
+        "primaryGenre": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "subgenres": {
+          "type": "array",
+          "description": "Up to 8 subgenre slugs."
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 15 descriptive tags."
+        },
+        "contentType": {
+          "type": "string",
+          "enum": [
+            "audio_track",
+            "official_music_video",
+            "music_visualizer",
+            "music_edit",
+            "anime_edit",
+            "automotive_drift_edit",
+            "cinematic_music_edit"
+          ]
+        },
+        "sourceProvider": {
+          "type": "string",
+          "enum": [
+            "audius",
+            "youtube",
+            "soundcloud",
+            "creator_submission",
+            "arph0nx_archive",
+            "other_authorized"
+          ]
+        },
+        "externalProviderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "originalSourceUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "attribution": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "playbackMode": {
+          "type": "string",
+          "enum": ["native_audio", "embed_video", "external_link", "unavailable"]
+        },
+        "playbackReference": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "rightsStatus": {
+          "type": "string",
+          "enum": ["authorized", "licensed", "creative_commons", "embed_only", "unverified", "restricted"]
+        },
+        "creatorPermission": {
+          "type": "string",
+          "enum": ["granted", "pending", "denied", "not_required", "unknown"]
+        },
+        "isMusicRelated": {
+          "type": "boolean"
+        },
+        "moderationStatus": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected", "flagged", "archived"]
+        },
+        "aiConfidence": {
+          "type": "number"
+        },
+        "submittedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "discoveredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastVerifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "artistId",
+        "artistName",
+        "albumId",
+        "artworkUrl",
+        "genres",
+        "primaryGenre",
+        "subgenres",
+        "language",
+        "tags",
+        "contentType",
+        "sourceProvider",
+        "externalProviderId",
+        "originalSourceUrl",
+        "playbackMode",
+        "playbackReference",
+        "rightsStatus",
+        "creatorPermission",
+        "isMusicRelated",
+        "moderationStatus",
+        "aiConfidence",
+        "submittedBy",
+        "createdAt",
+        "updatedAt",
+        "discoveredAt",
+        "lastVerifiedAt"
+      ]
+    },
+    "Artist": {
+      "title": "Artist",
+      "description": "Music artist or edit creator profile.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "bio": { "type": "string", "maxLength": 1200 },
+        "profileImage": { "type": "string", "maxLength": 500 },
+        "primaryGenres": { "type": "array", "description": "Up to 8 genre slugs." },
+        "trackIds": { "type": "array", "description": "Up to 50 featured track IDs." },
+        "sourceReferences": { "type": "array", "description": "Up to 10 external source links." },
+        "isVerified": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "bio",
+        "profileImage",
+        "primaryGenres",
+        "trackIds",
+        "sourceReferences",
+        "isVerified",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Album": {
+      "title": "Album",
+      "description": "Album, EP, single, or curated compilation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "artistId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "artistName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "artworkUrl": { "type": "string", "maxLength": 500 },
+        "releaseYear": { "type": "number" },
+        "primaryGenre": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "trackIds": { "type": "array", "description": "Up to 50 track IDs." },
+        "sourceProvider": { "type": "string", "maxLength": 64 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "title",
+        "artistId",
+        "artistName",
+        "artworkUrl",
+        "releaseYear",
+        "primaryGenre",
+        "trackIds",
+        "sourceProvider",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Genre": {
+      "title": "Genre",
+      "description": "Dynamic extensible music genre taxonomy.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 600 },
+        "parentGenre": { "type": "string", "maxLength": 64 },
+        "categoryImage": { "type": "string", "maxLength": 500 },
+        "isFeatured": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "description",
+        "parentGenre",
+        "categoryImage",
+        "isFeatured",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Playlist": {
+      "title": "Playlist",
+      "description": "User-created playlist with bounded track reference array.",
+      "type": "object",
+      "properties": {
+        "playlistId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "artworkUrl": { "type": "string", "maxLength": 500 },
+        "trackIds": { "type": "array", "description": "Up to 100 track IDs." },
+        "visibility": { "type": "string", "enum": ["public", "private", "unlisted"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "playlistId",
+        "userId",
+        "title",
+        "description",
+        "artworkUrl",
+        "trackIds",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Favorite": {
+      "title": "Favorite",
+      "description": "Saved favorite track reference for a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trackId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "artistName": { "type": "string", "maxLength": 120 },
+        "primaryGenre": { "type": "string", "maxLength": 64 },
+        "artworkUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "trackId", "createdAt"]
+    },
+    "ListeningHistoryEntry": {
+      "title": "ListeningHistoryEntry",
+      "description": "Timestamped listening activity record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trackId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "artistName": { "type": "string", "maxLength": 120 },
+        "primaryGenre": { "type": "string", "maxLength": 64 },
+        "sourceProvider": { "type": "string", "maxLength": 64 },
+        "progressSec": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "playedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "trackId", "progressSec", "completed", "playedAt"]
+    },
+    "ProviderConfig": {
+      "title": "ProviderConfig",
+      "description": "Admin-managed music source provider configuration (no raw API secrets).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["connected", "configured_unverified", "planned", "disabled"] },
+        "supportsNativeAudio": { "type": "boolean" },
+        "supportsEmbed": { "type": "boolean" },
+        "requiresCredentials": { "type": "boolean" },
+        "attributionRequired": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "status",
+        "supportsNativeAudio",
+        "supportsEmbed",
+        "requiresCredentials",
+        "attributionRequired",
+        "updatedAt"
+      ]
+    },
+    "IngestionJob": {
+      "title": "IngestionJob",
+      "description": "Admin-only catalog ingestion job tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "providerId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["queued", "running", "completed", "failed", "cancelled"] },
+        "itemsScanned": { "type": "number" },
+        "itemsAccepted": { "type": "number" },
+        "itemsQueued": { "type": "number" },
+        "itemsRejected": { "type": "number" },
+        "errorSummary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "providerId", "status", "itemsScanned", "itemsAccepted", "itemsQueued", "itemsRejected", "createdAt", "updatedAt"]
+    },
+    "ModerationQueueItem": {
+      "title": "ModerationQueueItem",
+      "description": "Admin-only moderation review queue entry for low-confidence or user-submitted music.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trackId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "aiConfidence": { "type": "number" },
+        "suggestedGenre": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "in_review", "approved", "rejected"] },
+        "reviewerId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "trackId", "reason", "aiConfidence", "status", "createdAt", "updatedAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User report for non-music content, broken playback, or copyright concerns.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trackId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["non_music", "copyright", "broken_link", "wrong_genre", "spam", "other"] },
+        "details": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "reviewing", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterId", "trackId", "category", "details", "status", "createdAt", "updatedAt"]
+    },
+    "SystemSetting": {
+      "title": "SystemSetting",
+      "description": "Admin-only platform configuration parameters.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "aiAutoApproveThreshold": { "type": "number" },
+        "aiQueueThreshold": { "type": "number" },
+        "allowUserSubmissions": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "aiAutoApproveThreshold", "aiQueueThreshold", "allowUserSubmissions", "maintenanceMode", "updatedBy", "updatedAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Append-only immutable audit log of administrative actions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "targetCollection": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorId", "action", "targetCollection", "targetId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner/admin user profiles without PII email field."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII storage (email) restricted strictly to owner and admin."
+    },
+    "/users/{userId}/favorites/{trackId}": {
+      "schema": { "$ref": "#/entities/Favorite" },
+      "description": "Scalable per-user favorites subcollection."
+    },
+    "/users/{userId}/listeningHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/ListeningHistoryEntry" },
+      "description": "Scalable per-user listening history subcollection."
+    },
+    "/tracks/{trackId}": {
+      "schema": { "$ref": "#/entities/Track" },
+      "description": "Global music catalog. Publicly readable only when moderationStatus == 'approved' and isMusicRelated == true."
+    },
+    "/artists/{artistId}": {
+      "schema": { "$ref": "#/entities/Artist" },
+      "description": "Artists catalog. Publicly readable when isActive == true."
+    },
+    "/albums/{albumId}": {
+      "schema": { "$ref": "#/entities/Album" },
+      "description": "Albums and compilations. Publicly readable when isActive == true."
+    },
+    "/genres/{genreId}": {
+      "schema": { "$ref": "#/entities/Genre" },
+      "description": "Dynamic extensible genre taxonomy. Publicly readable when isActive == true."
+    },
+    "/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/Playlist" },
+      "description": "User playlists with visibility controls (public, private, unlisted)."
+    },
+    "/favorites/{favoriteId}": {
+      "schema": { "$ref": "#/entities/Favorite" },
+      "description": "Top-level owner-scoped favorites collection."
+    },
+    "/listeningHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/ListeningHistoryEntry" },
+      "description": "Top-level owner-scoped listening history collection."
+    },
+    "/providers/{providerId}": {
+      "schema": { "$ref": "#/entities/ProviderConfig" },
+      "description": "Admin-managed provider registry."
+    },
+    "/ingestionJobs/{jobId}": {
+      "schema": { "$ref": "#/entities/IngestionJob" },
+      "description": "Admin-only catalog ingestion jobs."
+    },
+    "/moderationQueue/{itemId}": {
+      "schema": { "$ref": "#/entities/ModerationQueueItem" },
+      "description": "Admin-only moderation queue."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "User-submitted content reports; triage restricted to admins."
+    },
+    "/systemSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SystemSetting" },
+      "description": "Admin-only platform configuration settings."
+    },
+    "/adminLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Append-only immutable administrative audit logs."
+    }
+  }
+}

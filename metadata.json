@@ -1,0 +1,6 @@
+{
+  "name": "arph0nx",
+  "description": "A universe of music. Independent music discovery and listening platform developed by ar0x, built with Firebase and React.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
