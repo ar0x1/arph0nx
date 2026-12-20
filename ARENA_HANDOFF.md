@@ -231,3 +231,64 @@ official player's own controls remain; player prefs are per-device
 browser (YouTube search still needs `VITE_YOUTUBE_DATA_API_KEY`; embeds do
 not).
 
+## 13. Milestone 5 — Personalised Music Discovery (2026-12-20)
+
+Rule-based, zero-budget personalisation — **no AI/ML, no paid APIs, no
+Cloud Functions, no rules/schema changes**. Branch note: spec asked for
+`feat/personalized-discovery`; session rules fixed work on
+`arena/54b80b84-arph0nx` (deviation reported; PR left unmerged by request).
+
+### Recommendation core (`src/services/`)
+
+| File | Purpose |
+| --- | --- |
+| `recommendationService.ts` | Pure engine (no Firebase/React): `buildTasteSignals` (prefs/favourites/history → frequencies, seeds, 15-track suppression window), `similarityScore` (metadata-only weighted Jaccard, [0,1]), `scoreTrack` (documented `RECO_WEIGHTS`: 30/18 genre, 12 language, 6 content type, 20 favourite artist, ≤8 affinity, ≤18 similarity, ≤10 genre frequency, 10/5 freshness, 5 flagship, −25 recent-play), `rankTracks` (dedupe/exclude/suppress/limit), `buildPersonalizedSections` (9 spec-order rows), `deterministicRotate` (FNV-1a daily seed), `resumePointFor` (≥5s & not completed) |
+| `preferenceStore.ts` | Device prefs in localStorage `arph0nx.recoPrefs` (subgenres ≤20, contentTypes ≤7 enum-valid, favouriteArtists ≤30, onboarded) — sanitised on read/write; account fields stay rules-allowlisted in `userService` |
+
+### UI wiring
+
+- `src/hooks/usePersonalizedSections.ts` — memoised signals+sections from
+  already-fetched app state (zero extra Firestore reads, no listeners).
+- `src/components/CardSection.tsx` — shared card grid extracted from
+  DiscoverView (single rendering path; optional `onPlayTrack` override for
+  resume).
+- `src/components/reco/` — the eight spec components: MadeForYouSection,
+  BecauseYouListenSection, FavouriteGenresSection, SimilarMusicSection,
+  DiscoverArtistsSection, ContinueListeningSection (resume via
+  `PlayOptions.resumeAt`), FreshDiscoveriesSection, ExploreGenresSection.
+- `src/components/OnboardingModal.tsx` — dismissible one-time picker
+  (genres/subgenres/languages/content types/artists); Skip persists
+  `onboarded` and never blocks browsing; re-runnable from Settings.
+- `DiscoverView` — signed-in: personalised block under the hero
+  (spec order, Phonk Picks last) superseding Featured/Trending/Latest;
+  guests: existing editorial sections + honest "sign in to personalise"
+  prompt (never fake personalisation).
+- `SettingsView` — new "Discovery preferences" section (subgenres,
+  content types, favourite artists + re-run onboarding) → localStorage.
+- `playerContext` — `PlayOptions.resumeAt`: native audio seeks on
+  `loadedmetadata`, controllable YT embeds seek on `onReady`, discarded on
+  manual seek/track change (never persisted).
+
+### Privacy & performance guarantees
+
+- Signals built only from the signed-in user's own profile/favourites/
+  history — no cross-user reads, no new collections, no analytics, **rules
+  unchanged** (`preferredGenres`/`preferredLanguages` remain the only
+  account writes).
+- Bounded queries (≤12 history signals, 15-id suppression window, ≤30
+  favourite seeds, 6-track rows), catalogue reused from AppContext,
+  recommendations are pure client-side computation.
+
+### Tests & docs
+
+- `scripts/recommendationTests.ts` (`npm run test:recommendations`,
+  97 assertions): exact weight arithmetic, similarity formula, frequency
+  signals, suppression, dedupe, per-section behaviour for full/new/guest
+  users, resume gating, preference sanitisation.
+- Docs: `RECOMMENDATION_ENGINE.md` (formulas, weights, limitations),
+  `USER_PREFERENCES.md` (storage split), README updated.
+
+### Verification (2026-12-20)
+
+`npm run lint` 0 · `npm run build` OK · `npm test` 228+116+97 = **441
+passed** · `npx eslint firestore.rules` 0 · smoke **20/20** · `:3000` 200.

@@ -5,6 +5,7 @@ import { Sidebar } from './components/layout/Sidebar';
 import { TopBar } from './components/layout/TopBar';
 import { MobileNav } from './components/layout/MobileNav';
 import { AuthModal } from './components/AuthModal';
+import { OnboardingModal } from './components/OnboardingModal';
 import { AddToPlaylistModal } from './components/AddToPlaylistModal';
 import { GlobalPlayerBar } from './components/GlobalPlayerBar';
 import { ExpandedPlayer } from './components/ExpandedPlayer';
@@ -141,6 +142,9 @@ function Shell() {
         onClose={app.closeAuth}
         onSuccess={() => app.notify('Signed in to arph0nx.')}
       />
+
+      {/* Optional first-run preference picker — never blocks browsing. */}
+      <OnboardingModal />
 
       {app.addToPlaylistTrack && app.user && (
         <AddToPlaylistModal

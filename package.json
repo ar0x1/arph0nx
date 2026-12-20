@@ -11,7 +11,8 @@
     "lint": "tsc --noEmit",
     "test:providers": "tsx scripts/providerTests.ts",
     "test:player": "tsx scripts/playerTests.ts",
-    "test": "npm run test:providers && npm run test:player"
+    "test": "npm run test:providers && npm run test:player && npm run test:recommendations",
+    "test:recommendations": "tsx scripts/recommendationTests.ts"
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",

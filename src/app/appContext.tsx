@@ -35,6 +35,11 @@ import {
   updateListeningProgress,
 } from '../services/historyService';
 import { historyWritePlan } from '../services/historyPolicy';
+import {
+  loadRecoPrefs,
+  saveRecoPrefs,
+  type DeviceRecoPrefs,
+} from '../services/preferenceStore';
 import { DEMO_TRACKS, isDemoTrack } from '../data/demoCatalog';
 import { isDiscoveryTrackId } from '../providers/providerInterfaces';
 import { withTimeout } from '../utils/withTimeout';
@@ -86,6 +91,10 @@ interface AppContextValue {
   pendingSearchQuery: string | null;
   setPendingSearchQuery: (q: string | null) => void;
   connection: ConnectionCheckResult | null;
+
+  // Discovery preferences (device-level, localStorage — see USER_PREFERENCES.md)
+  recoPrefs: DeviceRecoPrefs;
+  updateRecoPrefs: (patch: Partial<DeviceRecoPrefs>) => DeviceRecoPrefs;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -128,6 +137,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [demoPref, setDemoPrefState] = useState<DemoPref>(() =>
     typeof window === 'undefined' ? 'auto' : readDemoPref()
   );
+  const [recoPrefs, setRecoPrefsState] = useState<DeviceRecoPrefs>(() =>
+    typeof window === 'undefined'
+      ? { subgenres: [], contentTypes: [], favoriteArtists: [], onboarded: false }
+      : loadRecoPrefs()
+  );
 
   const isAdmin = isBootstrappedAdmin(user);
   const favoriteIds = useMemo(() => new Set(favorites.map((f) => f.trackId)), [favorites]);
@@ -146,6 +160,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch {
       // Non-blocking.
     }
+  }, []);
+
+  const updateRecoPrefs = useCallback((patch: Partial<DeviceRecoPrefs>) => {
+    const next = saveRecoPrefs(patch);
+    setRecoPrefsState(next);
+    return next;
   }, []);
 
   const navigate = useCallback((next: ViewKey) => {
@@ -368,6 +388,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       pendingSearchQuery,
       setPendingSearchQuery,
       connection,
+      recoPrefs,
+      updateRecoPrefs,
     }),
     [
       view,
@@ -397,6 +419,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       pendingSearchGenre,
       pendingSearchQuery,
       connection,
+      recoPrefs,
+      updateRecoPrefs,
     ]
   );
 
