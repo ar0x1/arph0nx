@@ -74,9 +74,11 @@ File: `/firestore.rules` (deployed & linted clean with `@firebase/eslint-plugin-
 
 ## 8. Environment Variables
 
-See `/.env.example`. Do **not** commit real secrets or service account JSON files.
+See `/.env.example` and [`PROVIDER_SETUP.md`](./PROVIDER_SETUP.md). Do **not** commit real secrets or service account JSON files.
+- `VITE_YOUTUBE_DATA_API_KEY` — **live** YouTube Data API v3 browser key, HTTP-referrer restricted, gitignored `.env.local` only (Milestone 2; a deliberate zero-budget deviation from "server proxy only" — documented in API_ARCHITECTURE.md)
+- `VITE_AUDIUS_API_BASE`, `VITE_AUDIUS_APP_NAME` — optional Audius overrides (defaults work; read-only Audius needs **no key**)
 - `GEMINI_API_KEY` (server-side only, future `/api/classify` route)
-- `YOUTUBE_DATA_API_KEY`, `SOUNDCLOUD_CLIENT_ID` (server-side only, future provider proxies)
+- `SOUNDCLOUD_CLIENT_ID` (server-side only, future provider proxy — provider stays disabled until free credentials exist)
 - `VITE_FIREBASE_*` (optional for external non-AI-Studio hosting)
 
 ## 9. Connecting New UI Components to Firestore
@@ -89,9 +91,143 @@ See `/.env.example`. Do **not** commit real secrets or service account JSON file
 
 ## 10. Known Limitations & Unfinished Integrations
 
+> Milestone 2 (provider integrations) is complete: `src/providers/*`
+> (Audius + YouTube adapters, deterministic content rules, genre mapping,
+> status/quota store), `src/hooks/useProviderTracks.ts`,
+> `src/components/{ProviderSection,ProviderStatusPanel}.tsx`,
+> `trackService.importDiscoveredTrack()`, provider sections wired into
+> Discover/Phonk/Genres/Search/Edits, Admin + Settings dashboards,
+> `scripts/providerTests.ts` (`npm run test:providers`), `PROVIDER_SETUP.md`,
+> `.env.example`. No Firestore schema, rules, or billing changes.
+
 1. **Email/Password Auth Provider:** Code is ready, but the provider must be toggled ON manually inside Firebase Console → Authentication → Sign-in method.
-2. **External Music Streaming:** Audius, YouTube Data API v3, and SoundCloud adapters are interfaces only (no live credentials configured). The global player bar is intentionally an honest placeholder until authorized streams are wired.
+2. **External Music Streaming (updated — Milestone 2):** Audius is **live** (keyless read-only: search, trending, artists, official stream playback). YouTube Data API v3 is **live** once `VITE_YOUTUBE_DATA_API_KEY` is set (music-category search, official embedded playback, quota-guarded); without a key it shows an honest disconnected state. SoundCloud remains disabled (partner credentials unavailable at ₹0). Provider results are local-only until an admin imports them as `pending` catalogue entries — see `PROVIDER_SETUP.md`.
 3. **AI Classification Backend:** `/api/classify` server route using Gemini is not yet implemented; `unconfiguredGeminiClassifier` throws explicitly until connected.
 4. **Admin Custom Claims / Moderation Dashboard:** Admin UI currently covers genre creation, starter seeding, and diagnostics. Full moderation queue triage UI can be built in Arena AI against `/moderationQueue` and `/reports`.
 5. **Composite Indexes:** Declared in `firestore.indexes.json` (client services include safe fallbacks while indexes deploy).
 6. **GitHub Sync:** Push to `https://github.com/ar0x1/arph0nx` via the AI Studio GitHub panel. Never commit secret credentials.
+
+## 11. Milestone 3 — Music Discovery & Catalogue Management (2026-12-20)
+
+Built on the M1/M2 foundation **without rebuilding provider integrations**;
+`firestore.rules` and `firebase-blueprint.json` are untouched (index change
+noted below). Branch note: the milestone spec asked for
+`feat/music-discovery-engine`; this session's fixed branch
+`arena/1367ec46-arph0nx` was used instead (PR #1 updated).
+
+### New services & modules
+
+| Path | Purpose |
+| --- | --- |
+| `src/services/musicDiscoveryService.ts` | Centralized discovery coordinator: provider fan-out, normalization, deterministic filtering, dedup/cache, settings, activity hooks |
+| `src/services/duplicateDetection.ts` | Normalized identity comparison + cross-provider duplicate flagging (pure) |
+| `src/services/discoveryLog.ts` | Last-50 discovery searches in `localStorage` (browser-local by design — no Firestore collection) |
+| `src/services/trackService.ts` (extended) | `buildPendingImportDoc`, `importDiscoveredTrack`, `ensureArtistSourceReference`, `buildMetadataPatch`, `adminUpdateTrackMetadata`, `listTracksByModeration`, provider-filtered catalogue queries, `verifyPlaybackReference` |
+| `src/providers/contentRules.ts` (extended) | Configurable allow/deny rule engine (`judgeContent(input, config)`), localStorage-persisted |
+| `src/providers/genreMapping.ts` (extended) | `SUPPORTED_LANGUAGES`, `languageMatches`, `CORE_GENRE_SUGGESTIONS`, extended genre maps |
+| `src/providers/*Provider.ts` (extended) | `dateFrom`/`dateTo` (`publishedAfter`/`publishedBefore`) only |
+
+### New UI
+
+- `src/views/DiscoveryView.tsx` + `src/components/DiscoveryPanel.tsx`,
+  `DiscoveryCard.tsx`, `src/hooks/useDiscovery.ts` — public discovery section
+  with nine dynamic collections (provider rows visibly badged Audius/YouTube,
+  catalogue rows badged Catalogue).
+- `src/components/ImportWizardModal.tsx` — 8-step admin import workflow
+  (review → duplicate check → source verification → genre/language/tags →
+  pending submit), used by both ProviderSection ("Review & import") and the
+  admin discovery panel.
+- `src/components/admin/CatalogueManager.tsx` — admin catalogue interface
+  (status tabs, search, provider/genre/language filters, cursor paging,
+  metadata edit modal, approve/reject/archive, playback-reference
+  verification, duplicate scan).
+- `src/components/admin/DiscoveryDashboard.tsx` — dedicated admin Discovery
+  section (pipeline counts, activity log, last success/error, quota
+  warnings, provider status, embedded discovery panel).
+- `src/nav.ts` / `src/views/AdminView.tsx` — `discovery` view + admin
+  section; Genres tab gains suggested-taxonomy chips (never overwrites
+  existing slugs).
+
+### Reviewed schema/index change (the only one)
+
+`firestore.indexes.json` += additive composite index
+`tracks(moderationStatus, isMusicRelated, sourceProvider, createdAt)` for
+provider-filtered catalogue queries. Deploy with
+`firebase deploy --only firestore:indexes`; services keep bounded fallbacks
+until deployed. **No rules changes** (`npx eslint firestore.rules` → 0).
+
+### Verification (2026-12-20)
+
+`npm run lint` 0 · `npm run build` OK · `npm run test:providers`
+**228 passed** · `npx eslint firestore.rules` 0 · `node scripts/smoke.mjs`
+SMOKE OK (all views incl. Discovery) · live Audius discovery verified.
+
+### Known limitations
+
+YouTube needs `VITE_YOUTUBE_DATA_API_KEY` for discovery (honest
+`not_configured` without it — unreachable from this sandbox for live
+testing); YT "trending" is relevance-ordered (no YT trending endpoint) and
+labelled as such; duplicate scans cover loaded pages (exact provider-id
+uniqueness is server-side); discovery activity log is browser-local.
+
+## 12. Milestone 4 — Advanced Music Player & Playlists (2026-12-20)
+
+Implementation milestone on the existing foundation — no redesign, no schema
+or rules changes, ₹0/Spark only. Branch note: spec asked for
+`feat/advanced-music-player`; session rules fixed work on
+`arena/1367ec46-arph0nx` (PR #1 updated).
+
+### Player core (`src/player/`)
+
+| File | Purpose |
+| --- | --- |
+| `playerContext.tsx` | Centralized state above the views: single shared `<audio>`, queue + repeat/shuffle/mute/expanded state, persisted prefs (localStorage), keyboard transport, embed host attachment, failure-skip recovery (`attemptedRef`), one-retry native stream handling |
+| `queueLogic.ts` | Pure queue ops: append/play-next/remove/move (index-correcting)/shuffle (current preserved)/`endedNextIndex` repeat+auto-advance decisions |
+| `audiusPlayback.ts` | Audius adapter: rights-gated `resolveAudiusStream` (official API endpoint, re-resolved per play, never persisted/downloaded) + `shouldRetryStream` |
+| `youtubePlayback.ts` | Official IFrame Player API controller with nocookie-embed fallback, state/error mapping, volume/seek, autoplay-honesty timer |
+
+### UI
+
+- `GlobalPlayerBar` — mini player: seekable timeline (native + controllable
+  embed), context mute, expand button (desktop + mobile), QueueList flyout.
+- `ExpandedPlayer` (NEW) — full-screen dialog: hero artwork or docked embed
+  stage, badges, timeline, transport (shuffle/repeat cycle), volume, source
+  link, favorite, add-to-playlist, inline queue, attribution. Esc minimizes,
+  body scroll locked.
+- `YouTubeStage` (NEW) — the single official-player mount (mini bottom-right
+  / expanded hero), never duplicated.
+- `QueueList` (NEW) — shared upcoming list: play, move up/down, remove
+  (current protected), shuffle, clear.
+- `TrackCard` / `TrackList` — add-to-queue + play-next actions with toasts.
+- `LibraryView` — favorites: Play favorites / Add all to queue; playlists:
+  Edit (title/desc/visibility), Add to queue, per-row reorder (persisted via
+  `reorderPlaylistTracks`); history: Completed/progress badges, Play again,
+  Clear history.
+- `SettingsView` — repeat mode, shuffle-on-load, player display (auto full
+  player), keyboard-controls reference; volume + auto-advance already there.
+
+### Services (additive only)
+
+- `playlistService.reorderPlaylistTracks` — full ordered `trackIds` write
+  (existing field, validated/deduped; no schema change).
+- `historyService.clearListeningHistory` — bounded (≤100) delete pass.
+- `services/historyPolicy.ts` (NEW, pure) — start/progress/completion
+  thresholds: **max 3 writes per track play**, never per-tick.
+- `appContext` — history effect rewritten around `historyWritePlan`
+  (synchronous slot reservation, throttled progress, one completion write).
+
+### Verification (2026-12-20)
+
+`npm run lint` 0 · `npm run build` OK · `npm run test` → **test:providers
+228 passed + test:player 116 passed** · `npx eslint firestore.rules` 0 ·
+`node scripts/smoke.mjs` SMOKE OK (20 checks incl. play → bar title →
+expand → Esc minimize) · dev preview :3000 → 200.
+
+### Known limitations
+
+Fallback (no-API) YouTube iframe has no programmatic seek/volume — the
+official player's own controls remain; player prefs are per-device
+(localStorage); jsdom stubs media, so real Audius/YouTube playback needs a
+browser (YouTube search still needs `VITE_YOUTUBE_DATA_API_KEY`; embeds do
+not).
+

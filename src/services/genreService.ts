@@ -52,6 +52,22 @@ export async function listActiveGenres(maxItems = 50): Promise<Genre[]> {
   }
 }
 
+/**
+ * Admin view: every genre document (including inactive), bounded.
+ * Non-admin callers are rejected server-side by firestore.rules.
+ */
+export async function listAllGenres(maxItems = 100): Promise<Genre[]> {
+  try {
+    const q = query(collection(db, GENRES_COL), limit(Math.min(maxItems, 200)));
+    const snap = await getDocs(q);
+    return snap.docs
+      .map((d) => d.data() as Genre)
+      .sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999) || a.name.localeCompare(b.name));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, GENRES_COL);
+  }
+}
+
 export async function getGenreBySlug(slug: string): Promise<Genre | null> {
   const safeSlug = assertValidSlug(slug, 'genreSlug');
   const path = `${GENRES_COL}/${safeSlug}`;

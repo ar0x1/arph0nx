@@ -32,6 +32,36 @@ Security Rules check:
 
 Client writes to `/admins/*` are strictly denied. Add additional administrators out-of-band via the Firebase Console or Firebase Admin SDK (outside Starter Tier projects).
 
+## Provider Import Flow (Milestone 2) — no rules/schema changes
+
+Discovery results from Audius/YouTube are **local-only** until an admin imports them:
+
+1. Admin presses *Save to catalogue (pending)* on a provider card →
+   `src/services/trackService.ts → importDiscoveredTrack()`.
+2. Duplicate guard runs on the existing `(sourceProvider, externalProviderId)`
+   composite index (declared in `firestore.indexes.json`).
+3. The document is built by `buildPendingImportDoc()` — its keys match
+   `firestore.rules → isValidTrack` exactly (`hasAll` + `hasOnly` allowlist),
+   with `moderationStatus=pending` and the four server timestamps, written via
+   the **admin RBAC branch** of the create rule.
+4. Approve/reject uses the existing `adminUpdateTrackModeration()` flow and
+   permissions. Nothing is auto-approved; no bulk imports.
+
+`firestore.rules`, `firestore.indexes.json`, `firebase-blueprint.json`, and
+`src/services/validation.ts` were **not modified** for Milestone 2.
+
+## Discovery Engine Index (Milestone 3)
+
+One **additive** composite index was declared for provider-filtered
+catalogue queries (reviewed before implementation, documented in
+`API_ARCHITECTURE.md` §3 and `ARENA_HANDOFF.md` §11):
+
+- Collection `tracks`: `moderationStatus` ASC, `isMusicRelated` ASC,
+  `sourceProvider` ASC, `createdAt` DESC
+
+Deploy with the Firebase CLI: `firebase deploy --only firestore:indexes`.
+No rules, blueprint, database ID, or existing index was modified.
+
 ## Verification Steps
 
 1. Open **Settings → Firebase & Database** in the running app.

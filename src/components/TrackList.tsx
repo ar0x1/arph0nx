@@ -1,5 +1,7 @@
-import { Heart, Play, Pause, Plus, Disc3 } from 'lucide-react';
+import { Heart, Play, Pause, Plus, Disc3, ListPlus, CornerDownRight } from 'lucide-react';
 import { CONTENT_TYPE_LABELS, type Track } from '../types/models';
+import { usePlayer } from '../player/playerContext';
+import { useApp } from '../app/appContext';
 
 interface TrackListProps {
   tracks: Track[];
@@ -52,6 +54,9 @@ export function TrackList({
   onAddToPlaylist,
   emptyMessage = 'No approved catalog entries found yet.',
 }: TrackListProps) {
+  const player = usePlayer();
+  const app = useApp();
+
   if (tracks.length === 0) {
     return (
       <div className="border border-[#262626] bg-[#0E0E0E] p-10 text-center">
@@ -117,6 +122,30 @@ export function TrackList({
             </span>
 
             <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  player.playNextInQueue(track);
+                  app.notify(`Playing "${track.title}" next.`);
+                }}
+                aria-label={`Play ${track.title} next`}
+                title="Play next"
+                className="p-2 text-[#737373] hover:text-[#F5F5F5] transition-colors cursor-pointer"
+              >
+                <CornerDownRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const added = player.addToQueue(track);
+                  app.notify(added > 0 ? 'Added to queue.' : 'Could not add to queue.');
+                }}
+                aria-label={`Add ${track.title} to queue`}
+                title="Add to queue"
+                className="p-2 text-[#737373] hover:text-[#F5F5F5] transition-colors cursor-pointer"
+              >
+                <ListPlus className="w-4 h-4" />
+              </button>
               <button
                 type="button"
                 onClick={() => onToggleFavorite(track)}
