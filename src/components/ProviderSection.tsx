@@ -12,10 +12,11 @@ import { ExternalLink, Play, RefreshCw } from 'lucide-react';
 import { usePlayer } from '../player/playerContext';
 import { useApp } from '../app/appContext';
 import type { ProviderTracksState } from '../hooks/useProviderTracks';
-import { importDiscoveredTrack } from '../services/trackService';
+import { toDiscoveryItem, type DiscoveryItem } from '../services/musicDiscoveryService';
 import type { ProviderTrackCandidate } from '../providers/providerInterfaces';
 import { SectionHeader } from './ui/SectionHeader';
 import { LoadingState, EmptyState, ErrorState } from './ui/States';
+import { ImportWizardModal } from './ImportWizardModal';
 
 interface ProviderSectionProps {
   title: string;
@@ -54,8 +55,9 @@ export function ProviderSection({
   className = '',
 }: ProviderSectionProps) {
   const player = usePlayer();
-  const { user, notify, isAdmin } = useApp();
-  const [importingId, setImportingId] = useState<string | null>(null);
+  const { user, notify, isAdmin, reloadCatalog } = useApp();
+  const appReload = reloadCatalog;
+  const [wizardItem, setWizardItem] = useState<DiscoveryItem | null>(null);
   const [importedIds, setImportedIds] = useState<Set<string>>(new Set());
 
   const badge = SOURCE_BADGE[provider];
@@ -70,7 +72,7 @@ export function ProviderSection({
     return map;
   }, [state.candidates, state.tracks]);
 
-  const handleImport = async (index: number) => {
+  const handleImport = (index: number) => {
     const candidate = state.candidates[index];
     const track = state.tracks[index];
     if (!track || !adminUid) return;
@@ -78,19 +80,7 @@ export function ProviderSection({
       notify('Cached result is missing provider metadata — refresh the section and try again.');
       return;
     }
-    setImportingId(track.id);
-    try {
-      const created = await importDiscoveredTrack(adminUid, candidate, {
-        primaryGenre: track.primaryGenre,
-      });
-      setImportedIds((prev) => new Set(prev).add(track.id));
-      notify(`Saved "${track.title}" as a pending catalogue entry — approve it in Admin → Catalogue.`);
-      void created;
-    } catch (err) {
-      notify(err instanceof Error ? err.message : 'Import failed.');
-    } finally {
-      setImportingId(null);
-    }
+    setWizardItem(toDiscoveryItem(track, candidate));
   };
 
   return (
@@ -239,15 +229,11 @@ export function ProviderSection({
                     {adminUid ? (
                       <button
                         type="button"
-                        onClick={() => void handleImport(index)}
-                        disabled={isImported || importingId === track.id}
+                        onClick={() => handleImport(index)}
+                        disabled={isImported}
                         className="mt-1 w-full px-3 py-2 bg-[#F5F5F5] text-[#090909] font-mono text-[10px] font-bold uppercase tracking-widest border border-[#F5F5F5] hover:bg-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        {isImported
-                          ? 'Saved as pending ✓'
-                          : importingId === track.id
-                            ? 'Saving…'
-                            : 'Save to catalogue (pending)'}
+                        {isImported ? 'Saved ✓' : 'Review & import'}
                       </button>
                     ) : (
                       <span className="mt-1 font-mono text-[9px] text-[#737373] uppercase tracking-widest">
@@ -261,6 +247,17 @@ export function ProviderSection({
           </div>
         )}
       </div>
+
+      <ImportWizardModal
+        item={wizardItem}
+        onClose={() => setWizardItem(null)}
+        onImported={() => {
+          if (wizardItem) {
+            setImportedIds((prev) => new Set(prev).add(wizardItem.track.id));
+          }
+          appReload();
+        }}
+      />
     </section>
   );
 }

@@ -251,6 +251,8 @@ export class YouTubeProvider implements MusicProviderAdapter {
         order: params.order ?? 'relevance',
         pageToken: params.cursor || undefined,
         safeSearch: 'strict',
+        publishedAfter: params.dateFrom ? `${params.dateFrom}T00:00:00Z` : undefined,
+        publishedBefore: params.dateTo ? `${params.dateTo}T23:59:59Z` : undefined,
       },
       YT_SEARCH_UNITS
     );
@@ -276,6 +278,8 @@ export class YouTubeProvider implements MusicProviderAdapter {
         q: query,
         order: params.order ?? 'relevance',
         safeSearch: 'strict',
+        publishedAfter: params.dateFrom ? `${params.dateFrom}T00:00:00Z` : undefined,
+        publishedBefore: params.dateTo ? `${params.dateTo}T23:59:59Z` : undefined,
       },
       YT_SEARCH_UNITS
     );

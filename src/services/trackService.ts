@@ -36,6 +36,8 @@ import {
 import { db, handleFirestoreError, OperationType } from './firebase';
 import { candidateToTrack } from '../providers/discovery';
 import type { ProviderTrackCandidate } from '../providers/providerInterfaces';
+import { sourceReferenceFor } from './duplicateDetection';
+import { upsertArtist } from './artistService';
 import {
   assertValidId,
   assertValidSlug,
@@ -53,6 +55,8 @@ export interface TrackFilterOptions {
   genreSlug?: string;
   contentType?: ContentType;
   language?: string;
+  /** Provider identity filter (server-side where the index exists, bounded client filter otherwise). */
+  sourceProvider?: string;
   pageSize?: number;
   cursor?: unknown | null;
 }
@@ -78,6 +82,9 @@ export async function listApprovedTracks(
 
   if (options.language) {
     constraints.push(where('language', '==', sanitizeString(options.language, 32)));
+  }
+  if (options.sourceProvider) {
+    constraints.push(where('sourceProvider', '==', options.sourceProvider));
   }
 
   constraints.push(orderBy('createdAt', 'desc'));
@@ -119,6 +126,9 @@ export async function listApprovedTracks(
       }
       if (options.language) {
         items = items.filter((t) => t.language.toLowerCase() === options.language!.toLowerCase());
+      }
+      if (options.sourceProvider) {
+        items = items.filter((t) => t.sourceProvider === options.sourceProvider);
       }
       return {
         items: items.slice(0, pageSize),
@@ -293,6 +303,7 @@ export interface TrackSearchOptions {
   genreSlug?: string;
   contentType?: ContentType;
   language?: string;
+  sourceProvider?: string;
   pageSize?: number;
   cursor?: unknown | null;
 }
@@ -338,6 +349,9 @@ export async function searchApprovedTracksPaged(
   if (options.language) {
     constraints.push(where('language', '==', sanitizeString(options.language, 32)));
   }
+  if (options.sourceProvider) {
+    constraints.push(where('sourceProvider', '==', options.sourceProvider));
+  }
 
   constraints.push(orderBy('createdAt', 'desc'), limit(pageSize));
   if (options.cursor) {
@@ -372,6 +386,9 @@ export async function searchApprovedTracksPaged(
       if (options.language) {
         items = items.filter((t) => t.language.toLowerCase() === options.language!.toLowerCase());
       }
+      if (options.sourceProvider) {
+        items = items.filter((t) => t.sourceProvider === options.sourceProvider);
+      }
       items = items.filter((t) => trackMatchesText(t, needle));
       return {
         items: items.slice(0, pageSize),
@@ -395,7 +412,7 @@ export async function searchApprovedTracksPaged(
 export function buildPendingImportDoc(
   adminUid: string,
   candidate: ProviderTrackCandidate,
-  options: { primaryGenre?: string } = {}
+  options: { primaryGenre?: string; language?: string; tags?: string[] } = {}
 ): Track {
   const local = candidateToTrack(candidate);
   const trackId = `imp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -418,6 +435,16 @@ export function buildPendingImportDoc(
     pendingDoc.primaryGenre = slug;
     pendingDoc.genres = [slug, ...pendingDoc.genres.filter((g) => g !== slug)].slice(0, 8);
   }
+  if (options.language) {
+    pendingDoc.language = sanitizeString(options.language, 32);
+  }
+  if (options.tags && options.tags.length > 0) {
+    pendingDoc.tags = sanitizeStringArray(
+      [...pendingDoc.tags, ...options.tags],
+      LIMITS.TAGS_MAX,
+      32
+    );
+  }
 
   return pendingDoc;
 }
@@ -432,7 +459,7 @@ export function buildPendingImportDoc(
 export async function importDiscoveredTrack(
   adminUid: string,
   candidate: ProviderTrackCandidate,
-  options: { primaryGenre?: string } = {}
+  options: { primaryGenre?: string; language?: string; tags?: string[] } = {}
 ): Promise<Track> {
   const safeUid = assertValidId(adminUid, 'submittedBy');
 
@@ -442,13 +469,57 @@ export async function importDiscoveredTrack(
     throw new Error(`"${candidate.title}" is already in the catalogue (id: ${existing.id}).`);
   }
 
+  // Steps 6–7: admin assigns genre/language/tags, then the pending document
+  // is written (all overrides are applied inside buildPendingImportDoc).
   const pendingDoc = buildPendingImportDoc(safeUid, candidate, options);
 
   try {
     await setDoc(doc(db, TRACKS_COL, pendingDoc.id), pendingDoc);
+    // Best-effort: maintain provider-specific source references on the artist.
+    await ensureArtistSourceReference(
+      pendingDoc.artistId,
+      pendingDoc.artistName,
+      candidate.sourceProvider,
+      candidate.externalProviderId
+    );
     return pendingDoc;
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, `${TRACKS_COL}/${pendingDoc.id}`);
+  }
+}
+
+/**
+ * Append a provider source reference to the artist registry (create the
+ * artist when missing). Best-effort — never fails an import; preserves all
+ * existing artist fields (never overwrites an existing document wholesale).
+ */
+export async function ensureArtistSourceReference(
+  artistId: string,
+  artistName: string,
+  provider: SourceProvider,
+  externalProviderId: string
+): Promise<void> {
+  const ref = sourceReferenceFor(provider, externalProviderId);
+  try {
+    const snap = await getDoc(doc(db, 'artists', artistId));
+    if (snap.exists()) {
+      const data = snap.data() as { sourceReferences?: string[] };
+      const refs = Array.isArray(data.sourceReferences) ? data.sourceReferences : [];
+      if (refs.includes(ref) || refs.length >= 10) return;
+      await updateDoc(doc(db, 'artists', artistId), {
+        sourceReferences: [...refs, ref],
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await upsertArtist({
+        id: artistId,
+        name: artistName,
+        bio: '',
+        sourceReferences: [ref],
+      });
+    }
+  } catch {
+    // Best-effort — artist bookkeeping must never block a catalogue import.
   }
 }
 
@@ -505,4 +576,248 @@ export async function adminDeleteTrack(trackId: string): Promise<void> {
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `${TRACKS_COL}/${safeId}`);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 3 — catalogue management
+// ---------------------------------------------------------------------------
+
+export interface CatalogueMetadataPatch {
+  title?: string;
+  artistName?: string;
+  genres?: string[];
+  primaryGenre?: string;
+  language?: string;
+  tags?: string[];
+  subgenres?: string[];
+  contentType?: ContentType;
+}
+
+/**
+ * Pure patch builder for admin metadata edits — every field is sanitized and
+ * slug-normalized so the merged document always satisfies firestore.rules
+ * `isValidTrack`. Unit-tested in scripts/providerTests.ts.
+ */
+export function buildMetadataPatch(input: CatalogueMetadataPatch): Partial<Track> {
+  const patch: Partial<Track> = {};
+
+  if (input.title !== undefined) patch.title = sanitizeString(input.title, 200);
+  if (input.artistName !== undefined) patch.artistName = sanitizeString(input.artistName, 120);
+  if (input.language !== undefined) patch.language = sanitizeString(input.language, 32);
+
+  if (input.primaryGenre !== undefined) {
+    patch.primaryGenre = assertValidSlug(input.primaryGenre, 'primaryGenre');
+  }
+  if (input.genres !== undefined) {
+    const genres = sanitizeStringArray(input.genres, 8, 64)
+      .map((g) => g.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, ''))
+      .filter((g) => g.length > 0);
+    patch.genres = [...new Set(genres)].slice(0, 8);
+  }
+  if (input.subgenres !== undefined) {
+    patch.subgenres = sanitizeStringArray(input.subgenres, 8, 64);
+  }
+  if (input.tags !== undefined) {
+    patch.tags = sanitizeStringArray(input.tags, LIMITS.TAGS_MAX, 32);
+  }
+  if (input.contentType !== undefined) {
+    patch.contentType = input.contentType;
+  }
+
+  // Consistency: primaryGenre leads the genres list (rules only check shapes,
+  // but the app's filtering relies on both staying in sync).
+  if (patch.primaryGenre && patch.genres) {
+    patch.genres = [
+      patch.primaryGenre,
+      ...patch.genres.filter((g) => g !== patch.primaryGenre),
+    ].slice(0, 8);
+  }
+
+  return patch;
+}
+
+/**
+ * Admin metadata edit (title/artist/genre/language/tags/content type).
+ * Permission is enforced server-side: firestore.rules track update requires
+ * isAdmin() + a fully valid track + unchanged id/submittedBy/createdAt/
+ * discoveredAt + updatedAt == request.time.
+ */
+export async function adminUpdateTrackMetadata(
+  trackId: string,
+  input: CatalogueMetadataPatch
+): Promise<void> {
+  const safeId = assertValidId(trackId, 'trackId');
+  const patch = buildMetadataPatch(input);
+  if (Object.keys(patch).length === 0) return;
+  try {
+    await updateDoc(doc(db, TRACKS_COL, safeId), {
+      ...patch,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `${TRACKS_COL}/${safeId}`);
+  }
+}
+
+/** List tracks by moderation status (bounded; existing composite index). */
+export async function listTracksByModeration(
+  status: ModerationStatus,
+  maxItems = 30
+): Promise<Track[]> {
+  const safeLimit = Math.min(Math.max(maxItems, 1), 50);
+  try {
+    const q = query(
+      collection(db, TRACKS_COL),
+      where('moderationStatus', '==', status),
+      where('isMusicRelated', '==', true),
+      orderBy('createdAt', 'desc'),
+      limit(safeLimit)
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => d.data() as Track);
+  } catch {
+    // Fallback while composite indexes deploy: single-field query, no order.
+    try {
+      const q = query(
+        collection(db, TRACKS_COL),
+        where('moderationStatus', '==', status),
+        limit(safeLimit)
+      );
+      const snap = await getDocs(q);
+      return snap.docs
+        .map((d) => d.data() as Track)
+        .sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')));
+    } catch (innerError) {
+      handleFirestoreError(innerError, OperationType.LIST, TRACKS_COL);
+      return [];
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Playback reference verification (admin-triggered, bounded)
+// ---------------------------------------------------------------------------
+
+export interface PlaybackVerification {
+  status: 'verified' | 'format_only' | 'broken' | 'unsupported';
+  detail: string;
+  checkedAt: string;
+}
+
+function extractYouTubeId(track: Track): string | null {
+  const haystack = `${track.originalSourceUrl} ${track.playbackReference}`;
+  const match = haystack.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+  if (match) return match[1];
+  if (/^[a-zA-Z0-9_-]{11}$/.test(track.playbackReference.trim())) {
+    return track.playbackReference.trim();
+  }
+  return null;
+}
+
+/**
+ * Verify a track's playback reference against its provider where possible.
+ * Bounded, admin-triggered, zero background work:
+ *  - provider-backed ids → live provider metadata lookup (Audius / YouTube)
+ *  - otherwise → honest format-level validation only.
+ */
+export async function verifyPlaybackReference(track: Track): Promise<PlaybackVerification> {
+  const now = new Date().toISOString();
+  const base = { checkedAt: now };
+
+  if (track.playbackMode === PlaybackMode.UNAVAILABLE) {
+    return { ...base, status: 'unsupported', detail: 'Track is marked unavailable by design.' };
+  }
+
+  if (track.playbackMode === PlaybackMode.EXTERNAL_LINK) {
+    try {
+      const url = new URL(track.originalSourceUrl);
+      if (url.protocol === 'https:') {
+        return {
+          ...base,
+          status: 'format_only',
+          detail: 'External source URL is well-formed (https). Open it manually to confirm it still resolves — browser CORS prevents an automatic check.',
+        };
+      }
+    } catch {
+      // fall through to broken
+    }
+    return { ...base, status: 'broken', detail: 'Original source URL is not a valid https URL.' };
+  }
+
+  if (track.playbackMode === PlaybackMode.EMBED_VIDEO) {
+    const videoId = extractYouTubeId(track);
+    if (!videoId) {
+      return { ...base, status: 'broken', detail: 'No valid YouTube video id in the embed reference.' };
+    }
+    try {
+      const { youtubeProvider } = await import('../providers/youtube/YouTubeProvider');
+      const candidate = await youtubeProvider.getById(videoId);
+      if (!candidate) {
+        return { ...base, status: 'broken', detail: 'YouTube reports this video as missing or unavailable.' };
+      }
+      return {
+        ...base,
+        status: 'verified',
+        detail: `YouTube video exists — "${candidate.title}" (embed playback).`,
+      };
+    } catch (err) {
+      const kind = err instanceof Error && err.message.includes('key not configured') ? 'no key' : 'network/API';
+      return {
+        ...base,
+        status: 'format_only',
+        detail: `Video id format is valid; live verification unavailable (${kind}). Set VITE_YOUTUBE_DATA_API_KEY and retry.`,
+      };
+    }
+  }
+
+  // native_audio
+  const ref = track.playbackReference;
+  if (!ref) {
+    return { ...base, status: 'broken', detail: 'Native playback reference is empty.' };
+  }
+  const isLocalAsset = ref.startsWith('/');
+  if (!isLocalAsset) {
+    try {
+      const url = new URL(ref);
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+        return { ...base, status: 'broken', detail: 'Native reference is not an http(s) URL.' };
+      }
+    } catch {
+      return { ...base, status: 'broken', detail: 'Native reference is not a valid URL.' };
+    }
+  }
+
+  if (track.sourceProvider === SourceProvider.AUDIUS && track.externalProviderId) {
+    try {
+      const { audiusProvider } = await import('../providers/audius/AudiusProvider');
+      const candidate = await audiusProvider.getById(track.externalProviderId);
+      if (!candidate) {
+        return { ...base, status: 'broken', detail: 'Audius no longer returns this track.' };
+      }
+      const streamable = candidate.playbackMode === PlaybackMode.NATIVE_AUDIO;
+      return {
+        ...base,
+        status: streamable ? 'verified' : 'broken',
+        detail: streamable
+          ? 'Audius track exists and is streamable through the official endpoint.'
+          : 'Audius track exists but is no longer streamable (rights/availability changed).',
+      };
+    } catch {
+      return {
+        ...base,
+        status: 'format_only',
+        detail: 'Reference format is valid; Audius could not be reached for a live check.',
+      };
+    }
+  }
+
+  if (isLocalAsset) {
+    return { ...base, status: 'format_only', detail: 'Project-owned asset path (root-relative) — served by this app.' };
+  }
+
+  return {
+    ...base,
+    status: 'format_only',
+    detail: 'https URL is well-formed. Live reachability cannot be checked from the browser (CORS) without a provider API.',
+  };
 }

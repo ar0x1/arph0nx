@@ -91,6 +91,9 @@ export interface ProviderSearchParams {
   cursor?: string;
   /** YouTube search ordering — 'date' for latest-first discovery. */
   order?: 'date' | 'relevance';
+  /** Inclusive publication-date bounds (YYYY-MM-DD) where the provider supports them. */
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 export interface ProviderSearchResult {
@@ -109,6 +112,8 @@ export interface ProviderTrendParams {
   query?: string;
   limit?: number;
   order?: 'date' | 'relevance';
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 export interface MusicProviderAdapter {

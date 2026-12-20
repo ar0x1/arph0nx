@@ -2,11 +2,11 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Check, ShieldAlert, X } from 'lucide-react';
 import { useApp } from '../app/appContext';
 import {
-  adminDeleteTrack,
   adminUpdateTrackModeration,
   listPendingTracks,
 } from '../services/trackService';
 import { deleteGenre, listAllGenres, upsertGenre } from '../services/genreService';
+import { CORE_GENRE_SUGGESTIONS, type GenreSuggestion } from '../providers/genreMapping';
 import { deleteArtist, listActiveArtists, upsertArtist } from '../services/artistService';
 import {
   listContentReports,
@@ -23,9 +23,12 @@ import { ProviderStatusPanel } from '../components/ProviderStatusPanel';
 import { ModerationStatus, ReportStatus, type Artist, type Genre, type Track } from '../types/models';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { EmptyState, LoadingState } from '../components/ui/States';
+import { CatalogueManager } from '../components/admin/CatalogueManager';
+import { DiscoveryDashboard } from '../components/admin/DiscoveryDashboard';
 
 type AdminSection =
   | 'overview'
+  | 'discovery'
   | 'submissions'
   | 'moderation'
   | 'genres'
@@ -35,6 +38,7 @@ type AdminSection =
 
 const SECTION_LABELS: Array<[AdminSection, string]> = [
   ['overview', 'Catalogue'],
+  ['discovery', 'Discovery'],
   ['submissions', 'Submissions'],
   ['moderation', 'Moderation'],
   ['genres', 'Genres'],
@@ -160,17 +164,22 @@ export function AdminView() {
     }
   };
 
-  const removeTrack = async (track: Track) => {
-    if (!window.confirm(`Permanently delete "${track.title}" from the catalogue?`)) return;
+  const createSuggestedGenre = async (sg: GenreSuggestion) => {
     setBusy(true);
     setMessage(null);
     try {
-      await adminDeleteTrack(track.id);
-      setMessage(`Deleted "${track.title}".`);
+      await upsertGenre({
+        slug: sg.slug,
+        name: sg.name,
+        description: sg.description,
+        parentGenre: sg.parentGenre,
+        isFeatured: false,
+      });
+      setMessage(`Created genre "${sg.name}" (${sg.slug}).`);
       await loadAdminData();
       await app.reloadCatalog();
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'Delete failed.');
+      setMessage(err instanceof Error ? err.message : 'Genre creation failed.');
     } finally {
       setBusy(false);
     }
@@ -377,39 +386,7 @@ export function AdminView() {
                 <StatCard label="Demo entries" value={String(app.tracks.length - app.tracks.filter((t) => !t.id.startsWith('demo-')).length)} hint="Local preview only" />
               </div>
 
-              <div className="space-y-3">
-                <SectionHeader as="h3" title="Catalogue (loaded page)" meta={`${app.tracks.length} rows`} />
-                <div className="border-t border-[#262626] divide-y divide-[#1F1F1F]">
-                  {app.tracks.slice(0, 25).map((t) => (
-                    <div key={t.id} className="flex items-center gap-3 py-2.5 px-1">
-                      <span className="font-mono text-[10px] text-[#737373] w-16 shrink-0 truncate" title={t.id}>
-                        {t.id.slice(0, 10)}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm text-[#F5F5F5] truncate">{t.title}</span>
-                        <span className="block text-[11px] text-[#9E9E9E] truncate">
-                          {t.artistName} · {t.primaryGenre} · {t.moderationStatus}
-                        </span>
-                      </span>
-                      <span className="hidden sm:inline font-mono text-[10px] uppercase text-[#737373] shrink-0">
-                        {t.contentType}
-                      </span>
-                      {!t.id.startsWith('demo-') && (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => void removeTrack(t)}
-                          aria-label={`Delete ${t.title}`}
-                          className="p-1.5 text-[#8C8C8C] hover:text-[#F5F5F5] cursor-pointer disabled:opacity-50 shrink-0"
-                        >
-                          <X className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                  {app.tracks.length === 0 && <EmptyState message="Catalogue is empty." />}
-                </div>
-              </div>
+              <CatalogueManager />
             </div>
           )}
 
@@ -541,6 +518,44 @@ export function AdminView() {
           {/* GENRES */}
           {section === 'genres' && (
             <div className="space-y-7">
+              {/* Milestone 3 suggested taxonomy (create missing genres in one click) */}
+              {(() => {
+                const existing = new Set(allGenres.map((g) => g.slug));
+                const missing = CORE_GENRE_SUGGESTIONS.filter((sg) => !existing.has(sg.slug));
+                return missing.length > 0 ? (
+                  <div className="border border-[#262626] bg-[#0F0F0F] p-5 space-y-3">
+                    <div>
+                      <h3 className="text-sm font-bold text-[#F5F5F5]">
+                        Suggested taxonomy ({missing.length} missing)
+                      </h3>
+                      <p className="text-[11px] text-[#9E9E9E] mt-1 leading-relaxed">
+                        Milestone 3 genre list — flagship Phonk family plus additional legitimate
+                        music genres. Click to create a Firestore genre document (existing genres
+                        are never overwritten).
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {missing.map((sg) => (
+                        <button
+                          key={sg.slug}
+                          type="button"
+                          disabled={busy}
+                          title={sg.description}
+                          onClick={() => void createSuggestedGenre(sg)}
+                          className="px-2.5 py-1.5 border border-[#333333] text-[11px] text-[#B3B3B3] hover:border-[#F5F5F5] hover:text-[#F5F5F5] font-mono uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                        >
+                          + {sg.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-[#8FE0AC]">
+                    ✓ All Milestone 3 suggested genres exist in the taxonomy.
+                  </p>
+                );
+              })()}
+
               <form onSubmit={handleCreateGenre} className="max-w-2xl border border-[#262626] bg-[#0F0F0F] p-6 space-y-4">
                 <h3 className="text-lg font-bold">Add dynamic genre</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -720,6 +735,11 @@ export function AdminView() {
           )}
 
           {/* PROVIDERS */}
+          {/* DISCOVERY */}
+          {section === 'discovery' && (
+            <DiscoveryDashboard onOpenSection={(s) => setSection(s)} />
+          )}
+
           {section === 'providers' && (
             <div className="space-y-7">
               <div className="space-y-3">

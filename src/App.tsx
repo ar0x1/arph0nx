@@ -12,6 +12,7 @@ import { DiscoverView } from './views/DiscoverView';
 import { PhonkView } from './views/PhonkView';
 import { GenresView } from './views/GenresView';
 import { SearchView } from './views/SearchView';
+import { DiscoveryView } from './views/DiscoveryView';
 import { EditsView } from './views/EditsView';
 import { LibraryView } from './views/LibraryView';
 import { SettingsView } from './views/SettingsView';
@@ -42,6 +43,8 @@ function Shell() {
         return <DiscoverView />;
       case 'phonk':
         return <PhonkView />;
+      case 'discovery':
+        return <DiscoveryView />;
       case 'genres':
         return <GenresView />;
       case 'search':

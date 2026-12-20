@@ -9,6 +9,88 @@
 
 import { ContentType } from '../types/models';
 
+/**
+ * Supported language filter values (Milestone 3). Firestore keeps free-text
+ * `language` (≤32 chars, rules-validated) — this list is the UI vocabulary;
+ * admins may type any other language code/name when correcting metadata.
+ */
+export const SUPPORTED_LANGUAGES = [
+  'English',
+  'Hindi',
+  'Japanese',
+  'Korean',
+  'Portuguese',
+  'Spanish',
+  'Other',
+  'Instrumental',
+  'Unknown',
+] as const;
+
+export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+
+/**
+ * Deterministic language filter matching.
+ * - exact match (case-insensitive)
+ * - 'Other' matches any real language outside the supported list
+ * - 'Unknown' matches only unknown/empty
+ */
+export function languageMatches(actual: string, filter: string): boolean {
+  if (!filter) return true;
+  const a = (actual ?? '').trim();
+  const f = filter.trim();
+  if (!f) return true;
+  if (f === 'Other') {
+    const normalized = a.toLowerCase();
+    if (!normalized || normalized === 'unknown') return false;
+    return !(SUPPORTED_LANGUAGES as readonly string[]).some(
+      (l) => l !== 'Other' && l.toLowerCase() === normalized
+    );
+  }
+  if (f === 'Unknown') return !a || a.toLowerCase() === 'unknown';
+  return a.toLowerCase() === f.toLowerCase();
+}
+
+/**
+ * Suggested taxonomy documents for the admin Genres tab (Milestone 3 list).
+ * The taxonomy is Firestore-driven and admin-extensible — these are create
+ * suggestions only; existing genres are skipped by slug.
+ */
+export interface GenreSuggestion {
+  slug: string;
+  name: string;
+  parentGenre: string;
+  description: string;
+}
+
+export const CORE_GENRE_SUGGESTIONS: GenreSuggestion[] = [
+  // Flagship Phonk family
+  { slug: 'phonk', name: 'Phonk', parentGenre: '', description: 'Flagship arph0nx genre — Memphis-rooted distorted rap production.' },
+  { slug: 'drift-phonk', name: 'Drift Phonk', parentGenre: 'phonk', description: 'High-tempo phonk cut for drift and night-drive edits.' },
+  { slug: 'brazilian-phonk', name: 'Brazilian Phonk', parentGenre: 'phonk', description: 'Brazilian phonk / baile funk crossover productions.' },
+  { slug: 'memphis-phonk', name: 'Memphis Phonk', parentGenre: 'phonk', description: 'Classic Memphis tape-rap inspired phonk.' },
+  { slug: 'aggressive-phonk', name: 'Aggressive Phonk', parentGenre: 'phonk', description: 'Heavier, distorted, high-energy phonk variants.' },
+  { slug: 'atmospheric-phonk', name: 'Atmospheric Phonk', parentGenre: 'phonk', description: 'Melodic, ambient-leaning phonk with wide textures.' },
+  // Additional genres
+  { slug: 'hindi-songs', name: 'Hindi Songs', parentGenre: '', description: 'Hindi-language songs across film, indie, and pop scenes.' },
+  { slug: 'english-songs', name: 'English Songs', parentGenre: '', description: 'English-language songs across all styles.' },
+  { slug: 'hindi-lo-fi', name: 'Hindi Lo-Fi', parentGenre: 'lo-fi', description: 'Hindi lo-fi and chillwave songs.' },
+  { slug: 'english-lo-fi', name: 'English Lo-Fi', parentGenre: 'lo-fi', description: 'English lo-fi and chillwave songs.' },
+  { slug: 'hip-hop', name: 'Hip-Hop', parentGenre: '', description: 'Hip-hop across eras and regions.' },
+  { slug: 'rap', name: 'Rap', parentGenre: 'hip-hop', description: 'Rap-forward vocal performances and mixtape cuts.' },
+  { slug: 'pop', name: 'Pop', parentGenre: '', description: 'Pop songwriting and chart productions.' },
+  { slug: 'rock', name: 'Rock', parentGenre: '', description: 'Rock in all its subgenres.' },
+  { slug: 'indie', name: 'Indie', parentGenre: '', description: 'Independent and alternative releases.' },
+  { slug: 'r-and-b', name: 'R&B', parentGenre: '', description: 'Rhythm and blues, soul, and funk-inflected music.' },
+  { slug: 'electronic', name: 'Electronic', parentGenre: '', description: 'Electronic music umbrella genre.' },
+  { slug: 'edm', name: 'EDM', parentGenre: 'electronic', description: 'Festival-oriented electronic dance music.' },
+  { slug: 'house', name: 'House', parentGenre: 'electronic', description: 'House music and its deeper variants.' },
+  { slug: 'techno', name: 'Techno', parentGenre: 'electronic', description: 'Techno and warehouse sounds.' },
+  { slug: 'ambient', name: 'Ambient', parentGenre: '', description: 'Ambient, drone, and atmospheric soundscapes.' },
+  { slug: 'instrumental', name: 'Instrumental', parentGenre: '', description: 'Instrumental music without lead vocals.' },
+  { slug: 'classical', name: 'Classical', parentGenre: '', description: 'Classical, orchestral, and chamber music.' },
+  { slug: 'other', name: 'Other', parentGenre: '', description: 'Other legitimate music genres not listed above.' },
+];
+
 /** Prettified slug → provider search text ('drift-phonk' → 'drift phonk music'). */
 export function slugToQuery(slug: string): string {
   return `${slug.replace(/-/g, ' ')} music`.trim();
@@ -22,8 +104,10 @@ const AUDIUS_GENRE_MAP: Array<{ match: RegExp; slug: string }> = [
   { match: /rock|metal|punk|grunge/i, slug: 'rock' },
   { match: /r&b|soul|funk/i, slug: 'r-and-b' },
   { match: /jazz/i, slug: 'other' },
-  { match: /classical|orchestral|piano|instrumental/i, slug: 'instrumental' },
+  { match: /instrumental|piano/i, slug: 'instrumental' },
   { match: /ambient|new age|soundtrack/i, slug: 'ambient' },
+  { match: /classical|orchestra/i, slug: 'classical' },
+  { match: /indie|alternative/i, slug: 'indie' },
   { match: /country/i, slug: 'other' },
   { match: /latin|reggaeton|dancehall/i, slug: 'other' },
   { match: /world|folk|reggae/i, slug: 'other' },
@@ -146,9 +230,17 @@ export function mapQueryToGenre(query: string): string {
   if (/(english)/.test(q) && /(lo-?fi|lofi)/.test(q)) return 'english-lo-fi';
   if (/(lo-?fi|lofi|chill)/.test(q)) return 'lo-fi';
   if (/(hindi|urdu|bollywood)/.test(q)) return 'hindi-songs';
-  if (/(hip[-\s]?hop|rap|trap|drill)/.test(q)) return 'hip-hop';
-  if (/(electronic|edm|techno|house|dubstep)/.test(q)) return 'electronic';
-  if (/(instrumental|piano|orchestral|classical)/.test(q)) return 'instrumental';
+  if (/\brap\b/.test(q) && !/hip[-\s]?hop/.test(q)) return 'rap';
+  if (/(hip[-\s]?hop|trap|drill)/.test(q)) return 'hip-hop';
+  if (/\btechno\b/.test(q)) return 'techno';
+  if (/\bhouse\b/.test(q)) return 'house';
+  if (/\bedm\b/.test(q)) return 'edm';
+  if (/(electronic|dubstep)/.test(q)) return 'electronic';
+  if (/\bclassical\b|orchestral/.test(q)) return 'classical';
+  if (/\bambient\b/.test(q)) return 'ambient';
+  if (/\bindie\b|alternative/.test(q)) return 'indie';
+  if (/\bpop\b/.test(q)) return 'pop';
+  if (/(instrumental|piano)/.test(q)) return 'instrumental';
   if (/(english|english songs)/.test(q)) return 'english-songs';
   if (/(anime)/.test(q)) return 'other';
   if (/(rock|metal)/.test(q)) return 'rock';

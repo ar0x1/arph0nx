@@ -28,24 +28,126 @@ export interface ContentJudgeInput {
   tags?: string[];
   /** YouTube video category id ('10' = Music). */
   youtubeCategoryId?: string;
+  /**
+   * Content-type / language context from the discovery query. These never
+   * rescue an item from a deny rule and never flip `uncertain` to `pass` —
+   * they are recorded as supporting context only (uncertain items always
+   * remain pending for human review).
+   */
+  contentType?: string;
+  language?: string;
+}
+
+/**
+ * Configurable, deterministic allow/deny rules (admin-editable, stored in
+ * localStorage — never server-side, never ML). Deny always wins over allow.
+ * Patterns are plain JS regular expression sources, validated on save.
+ */
+export interface ContentRuleConfig {
+  denyPatterns: Array<{ pattern: string; label: string }>;
+  allowPatterns: Array<{ pattern: string; label: string }>;
+}
+
+export const DEFAULT_CONTENT_RULE_CONFIG: ContentRuleConfig = {
+  denyPatterns: [
+    { pattern: '\\b(gameplay|walkthrough|lets play|let\'s play|playthrough|gaming highlight)\\b', label: 'gaming video' },
+    { pattern: '\\b(vlog|daily vlog|q&a|q and a)\\b', label: 'vlog' },
+    { pattern: '\\b(tutorial|how to (make|build|fix)|course|lesson \\d|walkthrough guide)\\b', label: 'tutorial' },
+    { pattern: '\\b(podcast|episode \\d+|full (episode|interview)|news (report|brief|update))\\b', label: 'podcast / news' },
+    { pattern: '\\b(unboxing|haul|tech review|car review|movie review|trailer breakdown)\\b', label: 'review / haul' },
+    { pattern: '\\b(highlights?|full match|football|soccer match|cricket|nba|wwe)\\b', label: 'sports content' },
+    { pattern: '\\b(recipe|cooking|food challenge|coding|programming|devlog)\\b', label: 'non-music topic' },
+    { pattern: '\\b(minecraft|fortnite|valorant|gta|roblox)\\b', label: 'gaming title' },
+  ],
+  allowPatterns: [],
+};
+
+const RULE_CACHE = new Map<string, RegExp>();
+
+function compileRule(pattern: string): RegExp | null {
+  const cached = RULE_CACHE.get(pattern);
+  if (cached) return cached;
+  try {
+    const re = new RegExp(pattern, 'i');
+    RULE_CACHE.set(pattern, re);
+    return re;
+  } catch {
+    return null;
+  }
+}
+
+/** Validate a config before saving (invalid regex → error list). */
+export function validateRuleConfig(config: ContentRuleConfig): string[] {
+  const errors: string[] = [];
+  for (const list of [
+    ['deny', config.denyPatterns],
+    ['allow', config.allowPatterns],
+  ] as const) {
+    const [name, rules] = list;
+    if (!Array.isArray(rules)) {
+      errors.push(`${name}Patterns must be an array`);
+      continue;
+    }
+    for (const r of rules) {
+      if (!r || typeof r.pattern !== 'string' || typeof r.label !== 'string') {
+        errors.push(`${name} rule entries need { pattern, label } strings`);
+        continue;
+      }
+      if (r.pattern.length > 300) {
+        errors.push(`${name} pattern too long: ${r.label}`);
+        continue;
+      }
+      if (compileRule(r.pattern) === null) {
+        errors.push(`invalid regex in ${name} rule "${r.label}": ${r.pattern}`);
+      }
+    }
+  }
+  return errors;
+}
+
+const RULES_KEY = 'arph0nx.contentRules';
+
+/** Load config (defaults when absent/corrupt). */
+export function loadContentRuleConfig(): ContentRuleConfig {
+  try {
+    const raw = window.localStorage.getItem(RULES_KEY);
+    if (!raw) return DEFAULT_CONTENT_RULE_CONFIG;
+    const parsed = JSON.parse(raw) as ContentRuleConfig;
+    if (!Array.isArray(parsed.denyPatterns) || !Array.isArray(parsed.allowPatterns)) {
+      return DEFAULT_CONTENT_RULE_CONFIG;
+    }
+    return parsed;
+  } catch {
+    return DEFAULT_CONTENT_RULE_CONFIG;
+  }
+}
+
+/** Persist a validated config. Throws with the error list when invalid. */
+export function saveContentRuleConfig(config: ContentRuleConfig): void {
+  const errors = validateRuleConfig(config);
+  if (errors.length > 0) {
+    throw new Error(`Content rules not saved: ${errors.join('; ')}`);
+  }
+  try {
+    window.localStorage.setItem(RULES_KEY, JSON.stringify(config));
+  } catch {
+    throw new Error('Content rules not saved: storage unavailable.');
+  }
+}
+
+/** Restore factory defaults. */
+export function resetContentRuleConfig(): void {
+  try {
+    window.localStorage.removeItem(RULES_KEY);
+  } catch {
+    // ignore
+  }
 }
 
 export interface ContentJudgeResult {
   verdict: ContentVerdict;
   reasons: string[];
 }
-
-/** Obvious non-music signals — matched against title + channel (+ description head). */
-const NON_MUSIC_PATTERNS: Array<{ re: RegExp; label: string }> = [
-  { re: /\b(gameplay|walkthrough|lets play|let's play|playthrough|gaming highlight)\b/i, label: 'gaming video' },
-  { re: /\b(vlog|daily vlog|q&a|q and a)\b/i, label: 'vlog' },
-  { re: /\b(tutorial|how to (make|build|fix)|course|lesson \d|walkthrough guide)\b/i, label: 'tutorial' },
-  { re: /\b(podcast|episode \d+|full (episode|interview)|news (report|brief|update))\b/i, label: 'podcast / news' },
-  { re: /\b(unboxing|haul|tech review|car review|movie review|trailer breakdown)\b/i, label: 'review / haul' },
-  { re: /\b(highlights?|full match|football|soccer match|cricket|nba|wwe)\b/i, label: 'sports content' },
-  { re: /\b(recipe|cooking|food challenge|coding|programming|devlog)\b/i, label: 'non-music topic' },
-  { re: /\b(minecraft|fortnite|valorant|gta|roblox)\b/i, label: 'gaming title' },
-];
 
 /** Strong music signals. */
 const MUSIC_PATTERNS: RegExp[] = [
@@ -77,8 +179,14 @@ const MUSIC_TAGS = new Set([
 
 /**
  * Judge a discovery item. Pure function — unit tested in scripts/providerTests.ts.
+ * `config` defaults to the admin-configurable rules (factory defaults when
+ * none saved). Deny rules win over allow rules; only an official music marker
+ * in the title can soften a deny match into "uncertain" review.
  */
-export function judgeContent(input: ContentJudgeInput): ContentJudgeResult {
+export function judgeContent(
+  input: ContentJudgeInput,
+  config: ContentRuleConfig = DEFAULT_CONTENT_RULE_CONFIG
+): ContentJudgeResult {
   const reasons: string[] = [];
   const title = input.title ?? '';
   const channel = input.channel ?? '';
@@ -93,14 +201,28 @@ export function judgeContent(input: ContentJudgeInput): ContentJudgeResult {
     /\b(music video|lyric video)\b/i,
   ];
 
-  // 1) Explicit non-music verdicts.
-  for (const { re, label } of NON_MUSIC_PATTERNS) {
+  // 1) Configurable deny rules (obvious non-music) — deny wins over allow.
+  for (const rule of config.denyPatterns) {
+    const re = compileRule(rule.pattern);
+    if (!re) continue;
     if (re.test(haystack)) {
-      const titleStrongMusic = OFFICIAL_TITLE_PATTERNS.some((m) => m.test(title));
-      if (!titleStrongMusic) {
-        return { verdict: 'reject', reasons: [`matched non-music rule: ${label}`] };
+      const officialMarker = OFFICIAL_TITLE_PATTERNS.some((m) => m.test(title));
+      if (!officialMarker) {
+        return { verdict: 'reject', reasons: [`matched deny rule: ${rule.label}`] };
       }
-      reasons.push(`non-music signal present but title carries an official music marker (${label})`);
+      // Official music upload that mentions a non-music topic → keep, review.
+      reasons.push(`deny rule matched but title carries an official music marker (${rule.label})`);
+      return { verdict: 'uncertain', reasons };
+    }
+  }
+
+  // 1b) Configurable allow rules (explicit music signals) — recorded only;
+  //     they never override a deny match and never force approval of metadata
+  //     the provider did not label as music (pass still needs §2/§3 signals).
+  for (const rule of config.allowPatterns) {
+    const re = compileRule(rule.pattern);
+    if (re && re.test(haystack)) {
+      reasons.push(`allow rule matched: ${rule.label}`);
     }
   }
 
@@ -128,7 +250,13 @@ export function judgeContent(input: ContentJudgeInput): ContentJudgeResult {
     return { verdict: 'uncertain', reasons: ['weak music signals — needs human review'] };
   }
 
-  return { verdict: 'uncertain', reasons: ['no decisive signals — needs human review'] };
+  const context: string[] = [];
+  if (input.contentType) context.push(`content type context: ${input.contentType}`);
+  if (input.language) context.push(`language context: ${input.language}`);
+  return {
+    verdict: 'uncertain',
+    reasons: ['no decisive signals — needs human review', ...context],
+  };
 }
 
 /** Convenience: should this item appear in discovery UI at all? */

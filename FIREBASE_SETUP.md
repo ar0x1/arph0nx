@@ -50,6 +50,18 @@ Discovery results from Audius/YouTube are **local-only** until an admin imports 
 `firestore.rules`, `firestore.indexes.json`, `firebase-blueprint.json`, and
 `src/services/validation.ts` were **not modified** for Milestone 2.
 
+## Discovery Engine Index (Milestone 3)
+
+One **additive** composite index was declared for provider-filtered
+catalogue queries (reviewed before implementation, documented in
+`API_ARCHITECTURE.md` §3 and `ARENA_HANDOFF.md` §11):
+
+- Collection `tracks`: `moderationStatus` ASC, `isMusicRelated` ASC,
+  `sourceProvider` ASC, `createdAt` DESC
+
+Deploy with the Firebase CLI: `firebase deploy --only firestore:indexes`.
+No rules, blueprint, database ID, or existing index was modified.
+
 ## Verification Steps
 
 1. Open **Settings → Firebase & Database** in the running app.

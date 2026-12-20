@@ -46,7 +46,9 @@ Every external music source implements `MusicProviderAdapter` and outputs normal
   `src/providers/youtube/YouTubeProvider.ts`, both implementing
   `MusicProviderAdapter` (`search`, `trending`, `discover`, `searchArtists`,
   `getArtist`, `getArtistTracks`, `getById`, `testConnection`), typed end to
-  end, provider code fully separated from UI.
+  end, provider code fully separated from UI. Milestone 3 added only optional
+  `publishedAfter`/`publishedBefore` parameters (`dateFrom`/`dateTo` discovery
+  queries) — the working M2 integrations were not rebuilt.
 - **Normalization:** every response becomes a `ProviderTrackCandidate`
   preserving `sourceProvider`, `externalProviderId`, `originalSourceUrl`,
   `attribution`, `playbackMode`, `playbackReference`, `rightsStatus`,
@@ -96,3 +98,42 @@ Designed for a future server-side Gemini route (`POST /api/classify` using `@goo
 - **Copyright Separation Invariant:** AI genre/music classification **never** sets `rightsStatus` or `creatorPermission`.
 
 The current `unconfiguredGeminiClassifier` deliberately throws a clear configuration message rather than fabricating classification results.
+
+## 3. Discovery Engine (Milestone 3)
+
+`src/services/musicDiscoveryService.ts` — the centralized coordinator layered
+on top of the adapters above:
+
+- `runDiscovery(query: DiscoveryQuery): Promise<DiscoveryResult>` —
+  provider fan-out (per-provider outcomes), unified normalization into
+  `DiscoveryItem`s, deterministic music-only re-screening (`contentRules`),
+  genre/language/content-type/date filters, catalogue cross-reference
+  (exact-id pre-import block, cross-provider flagging via
+  `duplicateDetection`), request deduplication, 10-minute result cache, and
+  activity logging.
+- `getDiscoverySettings()/saveDiscoverySettings()` — persisted limits,
+  debounce, and per-provider enable flags (`localStorage`, clamped 1–25).
+- Partial failure is first-class: disconnected or rate-limited providers
+  return honest `not_configured`/`rate_limit`/`quota`/`error` outcomes while
+  other providers keep working; warnings are surfaced in the UI.
+- Read-only by contract: the engine performs **zero writes** — catalogue
+  writes happen only through `trackService.importDiscoveredTrack` after
+  explicit admin review.
+- No AI/ML anywhere in the pipeline; filtering is pure rule logic.
+
+Supporting services:
+
+| Service | Purpose |
+| --- | --- |
+| `src/services/duplicateDetection.ts` | Normalized identity comparison + cross-provider flagging (pure functions) |
+| `src/services/discoveryLog.ts` | Last-50 discovery searches in `localStorage` (no Firestore collection) |
+| `src/services/trackService.ts` | + `buildPendingImportDoc`, `importDiscoveredTrack`, `ensureArtistSourceReference`, `buildMetadataPatch`, `adminUpdateTrackMetadata`, `listTracksByModeration`, provider-filtered catalogue queries, `verifyPlaybackReference` |
+
+### Firestore index declaration (reviewed)
+
+`firestore.indexes.json` gained one **additive** composite index required by
+provider-filtered catalogue queries —
+`tracks: moderationStatus ASC, isMusicRelated ASC, sourceProvider ASC,
+createdAt DESC`. Services include bounded fallbacks until it is deployed
+(`firebase deploy --only firestore:indexes`). No existing index, rule, or
+document was modified.

@@ -138,6 +138,8 @@ try {
     ['Library', 'Library'],
     ['Settings', 'Application information'],
     ['Admin', 'Administrator access required'],
+    ['Discovery', 'Music discovery engine'],
+    // Keep Discover last: the offline demo-fallback banner lives in that view.
     ['Discover', 'A universe of music'],
   ];
   for (const [navLabel, expectText] of viewChecks) {

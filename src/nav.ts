@@ -4,6 +4,7 @@ import {
   Flame,
   LayoutGrid,
   Library,
+  Radar,
   Search,
   Settings,
   Shield,
@@ -13,6 +14,7 @@ import {
 export type ViewKey =
   | 'discover'
   | 'phonk'
+  | 'discovery'
   | 'genres'
   | 'search'
   | 'edits'
@@ -28,6 +30,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { key: 'discover', label: 'Discover', icon: Compass },
+  { key: 'discovery', label: 'Discovery', icon: Radar },
   { key: 'phonk', label: 'Phonk', icon: Flame },
   { key: 'genres', label: 'Genres', icon: LayoutGrid },
   { key: 'search', label: 'Search', icon: Search },

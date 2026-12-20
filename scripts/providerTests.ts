@@ -72,7 +72,35 @@ import {
   inferContentType,
   splitProviderTags,
   DISCOVERY_PRESETS,
+  SUPPORTED_LANGUAGES,
+  languageMatches,
+  CORE_GENRE_SUGGESTIONS,
 } from '../src/providers/genreMapping';
+import {
+  DEFAULT_CONTENT_RULE_CONFIG,
+  judgeContent as judgeWithConfig,
+  loadContentRuleConfig,
+  saveContentRuleConfig,
+  resetContentRuleConfig,
+  validateRuleConfig,
+  type ContentRuleConfig,
+} from '../src/providers/contentRules';
+import {
+  normalizeIdentity,
+  identitiesMatch,
+  findIdentityMatches,
+  scanCatalogueDuplicates,
+  flagDiscoveryDuplicates,
+  sourceReferenceFor,
+} from '../src/services/duplicateDetection';
+import {
+  runDiscovery,
+  clearDiscoveryCache,
+  getDiscoverySettings,
+  saveDiscoverySettings,
+} from '../src/services/musicDiscoveryService';
+import { appendDiscoveryLog, listDiscoveryLog, clearDiscoveryLog } from '../src/services/discoveryLog';
+import { buildMetadataPatch, verifyPlaybackReference } from '../src/services/trackService';
 import { judgeContent, isDiscoverable } from '../src/providers/contentRules';
 import { AudiusProvider } from '../src/providers/audius/AudiusProvider';
 import { YouTubeProvider } from '../src/providers/youtube/YouTubeProvider';
@@ -94,7 +122,14 @@ import {
 } from '../src/providers/providerStatus';
 import { buildPendingImportDoc } from '../src/services/trackService';
 import { isBootstrappedAdmin } from '../src/services/authService';
-import { ContentType, CreatorPermission, PlaybackMode, RightsStatus, SourceProvider } from '../src/types/models';
+import {
+  ContentType,
+  CreatorPermission,
+  PlaybackMode,
+  RightsStatus,
+  SourceProvider,
+  type Track,
+} from '../src/types/models';
 
 // ---------------------------------------------------------------------------
 // Tiny assertion harness
@@ -501,6 +536,321 @@ async function main(): Promise<void> {
   recordProviderSuccess('youtube');
   const ytHealth = getProviderHealth().youtube;
   ok(ytHealth && ytHealth.lastSuccessAt !== null, 'youtube success recorded for dashboard');
+
+  // =========================================================================
+  // Milestone 3 — discovery engine, filtering, duplicates, catalogue tools
+  // =========================================================================
+
+  console.log('── Configurable content rules ──');
+  resetContentRuleConfig();
+  eq(loadContentRuleConfig().denyPatterns.length, DEFAULT_CONTENT_RULE_CONFIG.denyPatterns.length, 'default rules load when none saved');
+  const customCfg: ContentRuleConfig = {
+    denyPatterns: [...DEFAULT_CONTENT_RULE_CONFIG.denyPatterns, { pattern: 'unlisted reaction', label: 'reaction video' }],
+    allowPatterns: [{ pattern: 'night drive', label: 'night-drive marker' }],
+  };
+  const cfgErrors = validateRuleConfig(customCfg);
+  eq(cfgErrors, [], 'valid custom config passes validation');
+  ok(validateRuleConfig({ denyPatterns: [{ pattern: '[invalid(', label: 'bad' }], allowPatterns: [] }).length > 0, 'invalid regex rejected');
+  saveContentRuleConfig(customCfg);
+  eq(loadContentRuleConfig().denyPatterns.length, DEFAULT_CONTENT_RULE_CONFIG.denyPatterns.length + 1, 'custom config persists');
+  eq(judgeWithConfig({ title: 'My unlisted reaction video' }, loadContentRuleConfig()).verdict, 'reject', 'custom deny rule applies');
+  eq(judgeWithConfig({ title: 'Some Vague Upload', description: 'random' }, loadContentRuleConfig()).verdict, 'uncertain', 'uncertain stays pending-review under custom config');
+  // Deny wins over allow (no official marker involved):
+  eq(
+    judgeWithConfig({ title: 'gameplay night drive' }, loadContentRuleConfig()).verdict,
+    'reject',
+    'deny rule wins over allow rule'
+  );
+  resetContentRuleConfig();
+  eq(loadContentRuleConfig().denyPatterns.length, DEFAULT_CONTENT_RULE_CONFIG.denyPatterns.length, 'reset restores defaults');
+
+  console.log('── Language engine ──');
+  eq(SUPPORTED_LANGUAGES.length, 9, 'nine supported language filter values');
+  ok(languageMatches('Hindi', 'hindi'), 'language exact case-insensitive');
+  ok(!languageMatches('Hindi', 'English'), 'language mismatch rejected');
+  ok(languageMatches('Tamil', 'Other'), 'Other matches non-listed language');
+  ok(!languageMatches('Hindi', 'Other'), 'Other does not match listed language');
+  ok(languageMatches('Unknown', 'Unknown'), 'Unknown matches unknown');
+  ok(!languageMatches('', 'English'), 'empty language does not match English');
+  ok(languageMatches('English', ''), 'empty filter matches everything');
+
+  console.log('── Genre taxonomy suggestions ──');
+  const suggestedSlugs = CORE_GENRE_SUGGESTIONS.map((g) => g.slug);
+  for (const required of [
+    'phonk', 'drift-phonk', 'brazilian-phonk', 'memphis-phonk',
+    'aggressive-phonk', 'atmospheric-phonk',
+    'hindi-songs', 'english-songs', 'hindi-lo-fi', 'english-lo-fi',
+    'hip-hop', 'rap', 'pop', 'rock', 'indie', 'r-and-b',
+    'electronic', 'edm', 'house', 'techno', 'ambient', 'instrumental', 'classical', 'other',
+  ]) {
+    ok(suggestedSlugs.includes(required), `suggestion includes ${required}`);
+  }
+  eq(new Set(suggestedSlugs).size, suggestedSlugs.length, 'suggestions have unique slugs');
+  eq(mapQueryToGenre('techno warehouse mix'), 'techno', 'query techno → techno');
+  eq(mapQueryToGenre('deep house set'), 'house', 'query house → house');
+  eq(mapQueryToGenre('edm festival'), 'edm', 'query edm → edm');
+  eq(mapQueryToGenre('indie pop'), 'indie', 'query indie → indie (before pop)');
+  eq(mapQueryToGenre('classical piano'), 'classical', 'query classical → classical');
+  eq(mapQueryToGenre('rap cypher'), 'rap', 'query rap → rap');
+  eq(mapAudiusGenre('Classical'), 'classical', 'audius classical → classical');
+  eq(mapAudiusGenre('Indie'), 'indie', 'audius indie → indie');
+
+  console.log('── Duplicate detection (pure) ──');
+  eq(
+    normalizeIdentity('Midnight Drift (Official Audio)', 'Some Artist'),
+    normalizeIdentity('midnight drift', 'some artist'),
+    'identity normalization strips suffixes/case/punctuation'
+  );
+  ok(identitiesMatch('NEVER TOO MUCH (DRIFT PHONK MUSIC)', 'weaver beats', 'never too much drift phonk music', 'Weaver Beats'), 'identitiesMatch true for equivalent strings');
+  ok(!identitiesMatch('Track A', 'Artist X', 'Track B', 'Artist X'), 'different titles do not match');
+  const catTrack: Track = {
+    ...localTrack,
+    id: 'imp-100-abc',
+    title: 'Midnight Drift',
+    artistName: 'Some Artist',
+    sourceProvider: SourceProvider.CREATOR_SUBMISSION,
+    externalProviderId: 'sub-1',
+    submittedBy: 'admin-uid-1',
+  };
+  const idMatches = findIdentityMatches('Midnight Drift (Official Audio)', 'Some Artist', [catTrack]);
+  eq(idMatches.length, 1, 'findIdentityMatches finds normalized match');
+  eq(idMatches[0].trackId, 'imp-100-abc', 'match reports catalogue id');
+  const dupGroups = scanCatalogueDuplicates([
+    catTrack,
+    { ...catTrack, id: 'imp-101-abc', sourceProvider: SourceProvider.AUDIUS, externalProviderId: 'NlV7dpp' },
+    { ...catTrack, id: 'imp-102-xyz', title: 'Completely Different Song' },
+  ]);
+  eq(dupGroups.length, 1, 'scan finds one identity group');
+  eq(dupGroups[0].tracks.length, 2, 'group contains both duplicates');
+  ok(dupGroups[0].crossProvider, 'mixed providers flagged as cross-provider');
+  const flagged = flagDiscoveryDuplicates(
+    [
+      { title: 'Midnight Drift', artistName: 'Some Artist' },
+      { title: 'Midnight Drift', artistName: 'Some Artist' },
+      { title: 'Other Song', artistName: 'X' },
+    ],
+    [catTrack]
+  );
+  eq(flagged.catalogueMatches.size, 2, 'both identity matches against catalogue flagged');
+  eq(flagged.crossProviderIds.size, 2, 'cross-result identity pair flagged (never merged)');
+  eq(sourceReferenceFor('audius', 'NlV7dpp'), 'audius:NlV7dpp', 'source reference format');
+
+  console.log('── MusicDiscoveryService (mocked fetch, offline) ──');
+  resetYtQuota();
+  clearDiscoveryCache();
+  clearDiscoveryLog();
+  delete (process.env as Record<string, string | undefined>).VITE_YOUTUBE_DATA_API_KEY;
+
+  // Audius-only search through the centralized engine.
+  fetchHandler = (url) => {
+    if (url.includes('/v1/tracks/search')) {
+      return jsonRes({ data: [AUDIUS_TRACK_STREAMABLE] });
+    }
+    return jsonRes({ error: 'unexpected' }, 404);
+  };
+  const disc1 = await runDiscovery({ text: 'phonk', providers: ['audius'], limitPerProvider: 5 });
+  eq(disc1.outcomes.length, 1, 'single-provider query → one outcome');
+  eq(disc1.outcomes[0].ok, true, 'audius outcome ok');
+  eq(disc1.items.length, 1, 'engine returns normalized items');
+  const d1 = disc1.items[0];
+  eq(d1.providerLabel, 'Audius', 'unified item identifies provider');
+  eq(d1.track.moderationStatus, 'pending', 'unified item is pending (never auto-approved)');
+  eq(d1.availability, 'streamable', 'availability derived from playback mode');
+  ok(d1.track.id.startsWith('aud-'), 'unified track keeps discovery id');
+  eq(d1.contentVerdict, 'pass', 'verdict carried into unified item');
+
+  // YouTube disconnected → partial failure, Audius unaffected.
+  const disc2 = await runDiscovery({ text: 'phonk', providers: ['audius', 'youtube'], limitPerProvider: 5 });
+  const ytOutcome = disc2.outcomes.find((o) => o.provider === 'youtube');
+  ok(ytOutcome && !ytOutcome.ok && ytOutcome.errorKind === 'not_configured', 'youtube disconnected → honest not_configured outcome');
+  ok(disc2.outcomes.find((o) => o.provider === 'audius')?.ok, 'audius still ok when youtube disconnected');
+  ok(disc2.warnings.some((w) => w.includes('disconnected')), 'warning surfaced for disconnected provider');
+  ok(disc2.items.length >= 1, 'partial results still returned');
+
+  // Configure YouTube → both providers fan out.
+  process.env.VITE_YOUTUBE_DATA_API_KEY = 'TEST_KEY_NOT_A_REAL_SECRET';
+  resetYtQuota();
+  clearDiscoveryCache();
+  fetchHandler = (url) => {
+    if (url.includes('/v1/tracks/search')) return jsonRes({ data: [AUDIUS_TRACK_STREAMABLE] });
+    if (url.includes('/youtube/v3/search')) return jsonRes({ items: [YT_SEARCH_ITEM] });
+    return jsonRes({ error: 'unexpected' }, 404);
+  };
+  const disc3 = await runDiscovery({ text: 'phonk', providers: ['audius', 'youtube'], limitPerProvider: 5 });
+  eq(disc3.outcomes.filter((o) => o.ok).length, 2, 'both providers ok after fan-out');
+  eq(disc3.items.length, 2, 'merged results from both providers');
+  const labels = disc3.items.map((i) => i.providerLabel).sort();
+  eq(labels, ['Audius', 'YouTube'], 'merged items preserve both provider identities');
+
+  // Request deduplication: identical query again → served from cache (no new fetch).
+  const fetchCountBefore = fetchCalls.length;
+  const disc3again = await runDiscovery({ text: 'phonk', providers: ['audius', 'youtube'], limitPerProvider: 5 });
+  eq(fetchCalls.length, fetchCountBefore, 'cached result spends no provider requests');
+  eq(disc3again.items.length, disc3.items.length, 'cache returns same item count');
+
+  // Cross-provider same-title pair → both kept, both flagged (never merged).
+  clearDiscoveryCache();
+  const sameAudius = { ...AUDIUS_TRACK_STREAMABLE, id: 'same1', title: 'Shared Song', user: { id: 'u1', name: 'Same Artist', handle: 'sa' } };
+  const sameYt = { ...YT_SEARCH_ITEM, id: { videoId: 'shared01' }, snippet: { ...YT_SEARCH_ITEM.snippet, title: 'Shared Song', channelTitle: 'Same Artist' } };
+  fetchHandler = (url) => {
+    if (url.includes('/v1/tracks/search')) return jsonRes({ data: [sameAudius] });
+    if (url.includes('/youtube/v3/search')) return jsonRes({ items: [sameYt] });
+    return jsonRes({ error: 'unexpected' }, 404);
+  };
+  const disc4 = await runDiscovery({ text: 'shared', providers: ['audius', 'youtube'], limitPerProvider: 5 });
+  eq(disc4.items.length, 2, 'same title across providers NOT merged');
+  ok(disc4.items.every((i) => i.crossProviderDuplicate), 'both flagged as cross-provider duplicate');
+
+  // Genre filter applied by the engine.
+  clearDiscoveryCache();
+  const otherGenre = {
+    ...AUDIUS_TRACK_STREAMABLE,
+    id: 'jazz1',
+    title: 'Smooth Jazz Night',
+    genre: 'Jazz',
+    tags: 'jazz',
+    description: '',
+  };
+  fetchHandler = (url) => {
+    if (url.includes('/v1/tracks/search')) return jsonRes({ data: [AUDIUS_TRACK_STREAMABLE, otherGenre] });
+    return jsonRes({ error: 'unexpected' }, 404);
+  };
+  const disc5 = await runDiscovery({ text: 'music', providers: ['audius'], genreSlug: 'phonk', limitPerProvider: 10 });
+  ok(disc5.items.every((i) => i.track.genres.some((g) => g.includes('phonk'))), 'genre filter keeps only phonk-family');
+  const disc6 = await runDiscovery({ text: 'music', providers: ['audius'], genreSlug: 'other', limitPerProvider: 10 });
+  ok(disc6.items.every((i) => i.track.primaryGenre === 'other'), 'genre filter other → non-phonk only');
+
+  // Language filter uses provider/query metadata (inference from query).
+  clearDiscoveryCache();
+  fetchHandler = (url) => {
+    if (url.includes('/v1/tracks/search')) return jsonRes({ data: [AUDIUS_TRACK_STREAMABLE] });
+    return jsonRes({ error: 'unexpected' }, 404);
+  };
+  const disc7 = await runDiscovery({ text: 'phonk hindi', providers: ['audius'], language: 'Hindi', limitPerProvider: 5 });
+  eq(disc7.outcomes[0].ok, true, 'language query runs');
+  ok(disc7.items.every((i) => i.track.language === 'Hindi'), 'language filter matches inferred metadata');
+
+  // Content-type filter.
+  clearDiscoveryCache();
+  const editItem = { ...AUDIUS_TRACK_STREAMABLE, id: 'edit1', title: 'Anime phonk edit', tags: 'phonk,edit,anime' };
+  fetchHandler = (url) => {
+    if (url.includes('/v1/tracks/search')) return jsonRes({ data: [AUDIUS_TRACK_STREAMABLE, editItem] });
+    return jsonRes({ error: 'unexpected' }, 404);
+  };
+  const disc8 = await runDiscovery({ text: 'edit', providers: ['audius'], contentType: 'music_edit' as never, limitPerProvider: 10 });
+  ok(disc8.items.length >= 1, 'edit content type filter returns edits');
+  ok(disc8.items.every((i) => i.track.contentType === 'music_edit' || i.track.contentType.includes('edit')), 'content type filter applied');
+
+  // Latest sorting by provider publication date.
+  clearDiscoveryCache();
+  const older = { ...AUDIUS_TRACK_STREAMABLE, id: 'old1', title: 'Older Song', release_date: '2020-01-01' };
+  fetchHandler = (url) => {
+    if (url.includes('/v1/tracks/search')) return jsonRes({ data: [older, AUDIUS_TRACK_STREAMABLE] });
+    return jsonRes({ error: 'unexpected' }, 404);
+  };
+  const disc9 = await runDiscovery({ text: 'song', providers: ['audius'], mode: 'latest', limitPerProvider: 10 });
+  eq(disc9.items[0].candidate.publishedAt, '2026-01-05', 'latest mode sorts newest first');
+
+  // Date range filter (client-side for Audius metadata).
+  clearDiscoveryCache();
+  const disc10 = await runDiscovery({ text: 'song', providers: ['audius'], dateFrom: '2025-01-01', limitPerProvider: 10 });
+  ok(disc10.items.every((i) => (i.candidate.publishedAt ?? '') >= '2025-01-01'), 'date-from filter applied');
+  const disc11 = await runDiscovery({ text: 'song', providers: ['audius'], dateFrom: '2027-01-01', limitPerProvider: 10 });
+  eq(disc11.items.length, 0, 'future date-from excludes everything honestly');
+
+  // Provider failure inside the engine → outcome error, no throw.
+  clearDiscoveryCache();
+  fetchHandler = () => jsonRes({ error: 'rate' }, 429);
+  const disc12 = await runDiscovery({ text: 'x', providers: ['audius'], limitPerProvider: 5 });
+  eq(disc12.outcomes[0].ok, false, 'engine survives provider 429');
+  eq(disc12.outcomes[0].errorKind, 'rate_limit', 'rate_limit surfaced in outcome');
+  eq(disc12.items.length, 0, 'no fabricated items on failure');
+
+  // Activity log written.
+  const logEntries = listDiscoveryLog(50);
+  ok(logEntries.length > 0, 'discovery activity log recorded');
+  ok(logEntries.some((e) => e.mode === 'latest'), 'log includes latest-mode searches');
+
+  // Settings clamps.
+  const saved = saveDiscoverySettings({ limitPerProvider: 999, debounceMs: 5 });
+  eq(saved.limitPerProvider, 25, 'limit clamped to max 25');
+  eq(saved.debounceMs, 150, 'debounce clamped to min 150');
+  saveDiscoverySettings({ limitPerProvider: 12, debounceMs: 400 });
+  delete (process.env as Record<string, string | undefined>).VITE_YOUTUBE_DATA_API_KEY;
+  clearDiscoveryCache();
+
+  console.log('── Catalogue tools: metadata patch + playback verification ──');
+  const patch = buildMetadataPatch({
+    title: '  New Title  ',
+    primaryGenre: 'drift-phonk',
+    genres: ['Some Genre!', 'drift-phonk', 'drift-phonk'],
+    language: 'Hindi',
+    tags: ['a', 'b', 'a'],
+  });
+  eq(patch.title, 'New Title', 'patch trims title');
+  eq(patch.primaryGenre, 'drift-phonk', 'primary genre kept');
+  eq(patch.genres, ['drift-phonk', 'some-genre'], 'genres slugified + deduped');
+  eq(patch.genres![0], 'drift-phonk', 'primary genre first in genres');
+  eq(patch.language, 'Hindi', 'language set');
+  eq(patch.tags, ['a', 'b'], 'tags deduped');
+  eq(buildMetadataPatch({}), {}, 'empty patch is empty');
+  let slugError = false;
+  try {
+    buildMetadataPatch({ primaryGenre: 'BAD_SLUG' });
+  } catch {
+    slugError = true;
+  }
+  ok(slugError, 'invalid primaryGenre slug throws before any write');
+
+  const brokenRef = await verifyPlaybackReference({
+    ...localTrack,
+    playbackMode: 'unavailable' as never,
+  });
+  eq(brokenRef.status, 'unsupported', 'unavailable track → unsupported');
+  const emptyNative = await verifyPlaybackReference({
+    ...localTrack,
+    playbackMode: 'native_audio' as never,
+    playbackReference: '',
+  });
+  eq(emptyNative.status, 'broken', 'empty native ref → broken');
+  const badExternal = await verifyPlaybackReference({
+    ...localTrack,
+    playbackMode: 'external_link' as never,
+    originalSourceUrl: 'not a url',
+  });
+  eq(badExternal.status, 'broken', 'invalid external URL → broken');
+  const okExternal = await verifyPlaybackReference({
+    ...localTrack,
+    playbackMode: 'external_link' as never,
+    originalSourceUrl: 'https://audius.co/x/y',
+  });
+  eq(okExternal.status, 'format_only', 'valid https external → format_only (honest CORS limit)');
+  const noEmbedId = await verifyPlaybackReference({
+    ...localTrack,
+    playbackMode: 'embed_video' as never,
+    originalSourceUrl: 'https://example.com/no-id',
+    playbackReference: 'https://example.com/no-id',
+  });
+  eq(noEmbedId.status, 'broken', 'embed without video id → broken');
+  // Live provider verification (mocked):
+  fetchHandler = (url) => {
+    if (url.includes('/v1/tracks/NlV7dpp')) return jsonRes({ data: AUDIUS_TRACK_STREAMABLE });
+    return jsonRes({ error: 'nope' }, 404);
+  };
+  const audVerified = await verifyPlaybackReference(localTrack);
+  eq(audVerified.status, 'verified', 'audius-backed native ref verified via provider lookup');
+
+  console.log('── Pending import overrides (Step 6) ──');
+  const overridden = buildPendingImportDoc('admin-uid-1', a1, {
+    primaryGenre: 'drift-phonk',
+    language: 'Hindi',
+    tags: ['curated', 'manual'],
+  });
+  eq(overridden.language, 'Hindi', 'import language override applied');
+  ok(overridden.tags.includes('curated') && overridden.tags.includes('manual'), 'import tags merged');
+  ok(overridden.tags.includes('provider-discovery'), 'existing tags preserved');
+  eq(overridden.primaryGenre, 'drift-phonk', 'primary genre override applied');
+  eq(overridden.moderationStatus, 'pending', 'overrides never change pending status');
 
   // ---------------------------------------------------------------------------
   console.log('');

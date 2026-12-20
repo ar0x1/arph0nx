@@ -106,3 +106,67 @@ See `/.env.example` and [`PROVIDER_SETUP.md`](./PROVIDER_SETUP.md). Do **not** c
 4. **Admin Custom Claims / Moderation Dashboard:** Admin UI currently covers genre creation, starter seeding, and diagnostics. Full moderation queue triage UI can be built in Arena AI against `/moderationQueue` and `/reports`.
 5. **Composite Indexes:** Declared in `firestore.indexes.json` (client services include safe fallbacks while indexes deploy).
 6. **GitHub Sync:** Push to `https://github.com/ar0x1/arph0nx` via the AI Studio GitHub panel. Never commit secret credentials.
+
+## 11. Milestone 3 — Music Discovery & Catalogue Management (2026-12-20)
+
+Built on the M1/M2 foundation **without rebuilding provider integrations**;
+`firestore.rules` and `firebase-blueprint.json` are untouched (index change
+noted below). Branch note: the milestone spec asked for
+`feat/music-discovery-engine`; this session's fixed branch
+`arena/1367ec46-arph0nx` was used instead (PR #1 updated).
+
+### New services & modules
+
+| Path | Purpose |
+| --- | --- |
+| `src/services/musicDiscoveryService.ts` | Centralized discovery coordinator: provider fan-out, normalization, deterministic filtering, dedup/cache, settings, activity hooks |
+| `src/services/duplicateDetection.ts` | Normalized identity comparison + cross-provider duplicate flagging (pure) |
+| `src/services/discoveryLog.ts` | Last-50 discovery searches in `localStorage` (browser-local by design — no Firestore collection) |
+| `src/services/trackService.ts` (extended) | `buildPendingImportDoc`, `importDiscoveredTrack`, `ensureArtistSourceReference`, `buildMetadataPatch`, `adminUpdateTrackMetadata`, `listTracksByModeration`, provider-filtered catalogue queries, `verifyPlaybackReference` |
+| `src/providers/contentRules.ts` (extended) | Configurable allow/deny rule engine (`judgeContent(input, config)`), localStorage-persisted |
+| `src/providers/genreMapping.ts` (extended) | `SUPPORTED_LANGUAGES`, `languageMatches`, `CORE_GENRE_SUGGESTIONS`, extended genre maps |
+| `src/providers/*Provider.ts` (extended) | `dateFrom`/`dateTo` (`publishedAfter`/`publishedBefore`) only |
+
+### New UI
+
+- `src/views/DiscoveryView.tsx` + `src/components/DiscoveryPanel.tsx`,
+  `DiscoveryCard.tsx`, `src/hooks/useDiscovery.ts` — public discovery section
+  with nine dynamic collections (provider rows visibly badged Audius/YouTube,
+  catalogue rows badged Catalogue).
+- `src/components/ImportWizardModal.tsx` — 8-step admin import workflow
+  (review → duplicate check → source verification → genre/language/tags →
+  pending submit), used by both ProviderSection ("Review & import") and the
+  admin discovery panel.
+- `src/components/admin/CatalogueManager.tsx` — admin catalogue interface
+  (status tabs, search, provider/genre/language filters, cursor paging,
+  metadata edit modal, approve/reject/archive, playback-reference
+  verification, duplicate scan).
+- `src/components/admin/DiscoveryDashboard.tsx` — dedicated admin Discovery
+  section (pipeline counts, activity log, last success/error, quota
+  warnings, provider status, embedded discovery panel).
+- `src/nav.ts` / `src/views/AdminView.tsx` — `discovery` view + admin
+  section; Genres tab gains suggested-taxonomy chips (never overwrites
+  existing slugs).
+
+### Reviewed schema/index change (the only one)
+
+`firestore.indexes.json` += additive composite index
+`tracks(moderationStatus, isMusicRelated, sourceProvider, createdAt)` for
+provider-filtered catalogue queries. Deploy with
+`firebase deploy --only firestore:indexes`; services keep bounded fallbacks
+until deployed. **No rules changes** (`npx eslint firestore.rules` → 0).
+
+### Verification (2026-12-20)
+
+`npm run lint` 0 · `npm run build` OK · `npm run test:providers`
+**228 passed** · `npx eslint firestore.rules` 0 · `node scripts/smoke.mjs`
+SMOKE OK (all views incl. Discovery) · live Audius discovery verified.
+
+### Known limitations
+
+YouTube needs `VITE_YOUTUBE_DATA_API_KEY` for discovery (honest
+`not_configured` without it — unreachable from this sandbox for live
+testing); YT "trending" is relevance-ordered (no YT trending endpoint) and
+labelled as such; duplicate scans cover loaded pages (exact provider-id
+uniqueness is server-side); discovery activity log is browser-local.
+
