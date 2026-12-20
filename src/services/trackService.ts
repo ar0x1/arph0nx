@@ -273,6 +273,145 @@ export async function submitTrackForReview(
   }
 }
 
+/**
+ * Paginated catalogue search used by the Search view.
+ *
+ * - Equality filters (genre / content type / language) run server-side so the
+ *   entire database is never fetched — results are bounded by `pageSize` and
+ *   advanced with the returned cursor.
+ * - Free-text matching (title, artist, subgenres, tags, language) runs against
+ *   the current page. Full-text search engines require paid infrastructure,
+ *   which the zero-budget policy prohibits, so text recall is bounded to the
+ *   scanned pages (the UI surfaces how many entries were scanned).
+ * - Falls back to a bounded scan when a composite index is still deploying.
+ */
+export interface TrackSearchOptions {
+  query?: string;
+  primaryGenre?: string;
+  genreSlug?: string;
+  contentType?: ContentType;
+  language?: string;
+  pageSize?: number;
+  cursor?: unknown | null;
+}
+
+export interface TrackSearchResult extends PaginatedResult<Track> {
+  /** True when the indexed query failed and a bounded scan was used instead. */
+  boundedScan: boolean;
+  /** How many entries this call scanned (server page size). */
+  scannedCount: number;
+}
+
+function trackMatchesText(track: Track, needle: string): boolean {
+  if (!needle) return true;
+  return (
+    track.title.toLowerCase().includes(needle) ||
+    track.artistName.toLowerCase().includes(needle) ||
+    track.primaryGenre.toLowerCase().includes(needle) ||
+    track.genres.some((g) => g.toLowerCase().includes(needle)) ||
+    track.subgenres.some((s) => s.toLowerCase().includes(needle)) ||
+    track.language.toLowerCase().includes(needle) ||
+    track.tags.some((tag) => tag.toLowerCase().includes(needle))
+  );
+}
+
+export async function searchApprovedTracksPaged(
+  options: TrackSearchOptions = {}
+): Promise<TrackSearchResult> {
+  const pageSize = Math.min(Math.max(options.pageSize ?? 30, 1), 50);
+  const needle = (options.query ?? '').trim().toLowerCase();
+  const constraints: QueryConstraint[] = [
+    where('moderationStatus', '==', ModerationStatus.APPROVED),
+    where('isMusicRelated', '==', true),
+  ];
+
+  if (options.primaryGenre) {
+    constraints.push(where('primaryGenre', '==', assertValidSlug(options.primaryGenre, 'primaryGenre')));
+  } else if (options.genreSlug) {
+    constraints.push(where('genres', 'array-contains', assertValidSlug(options.genreSlug, 'genreSlug')));
+  }
+  if (options.contentType) {
+    constraints.push(where('contentType', '==', options.contentType));
+  }
+  if (options.language) {
+    constraints.push(where('language', '==', sanitizeString(options.language, 32)));
+  }
+
+  constraints.push(orderBy('createdAt', 'desc'), limit(pageSize));
+  if (options.cursor) {
+    constraints.push(startAfter(options.cursor as QueryDocumentSnapshot));
+  }
+
+  try {
+    const q = query(collection(db, TRACKS_COL), ...constraints);
+    const snap = await getDocs(q);
+    const page = snap.docs.map((d) => d.data() as Track).filter((t) => trackMatchesText(t, needle));
+    return {
+      items: page,
+      lastCursor: snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null,
+      hasMore: snap.docs.length === pageSize,
+      boundedScan: false,
+      scannedCount: snap.docs.length,
+    };
+  } catch {
+    // Bounded fallback (max 50 most recent approved entries) while indexes deploy.
+    try {
+      const baseQ = query(
+        collection(db, TRACKS_COL),
+        where('moderationStatus', '==', ModerationStatus.APPROVED),
+        where('isMusicRelated', '==', true),
+        limit(50)
+      );
+      const snap = await getDocs(baseQ);
+      let items = snap.docs.map((d) => d.data() as Track);
+      if (options.primaryGenre) items = items.filter((t) => t.primaryGenre === options.primaryGenre);
+      if (options.genreSlug) items = items.filter((t) => t.genres.includes(options.genreSlug!));
+      if (options.contentType) items = items.filter((t) => t.contentType === options.contentType);
+      if (options.language) {
+        items = items.filter((t) => t.language.toLowerCase() === options.language!.toLowerCase());
+      }
+      items = items.filter((t) => trackMatchesText(t, needle));
+      return {
+        items: items.slice(0, pageSize),
+        lastCursor: null,
+        hasMore: false,
+        boundedScan: true,
+        scannedCount: snap.docs.length,
+      };
+    } catch (innerError) {
+      handleFirestoreError(innerError, OperationType.LIST, TRACKS_COL);
+    }
+  }
+}
+
+/** Admin: pending creator submissions awaiting moderation (never self-approved). */
+export async function listPendingTracks(maxItems = 30): Promise<Track[]> {
+  const safeLimit = Math.min(Math.max(maxItems, 1), 50);
+  try {
+    const q = query(
+      collection(db, TRACKS_COL),
+      where('moderationStatus', '==', ModerationStatus.PENDING),
+      orderBy('createdAt', 'desc'),
+      limit(safeLimit)
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => d.data() as Track);
+  } catch {
+    try {
+      // Single-field fallback when the (moderationStatus, createdAt) index is deploying.
+      const fallbackQ = query(
+        collection(db, TRACKS_COL),
+        where('moderationStatus', '==', ModerationStatus.PENDING),
+        limit(safeLimit)
+      );
+      const snap = await getDocs(fallbackQ);
+      return snap.docs.map((d) => d.data() as Track);
+    } catch (innerError) {
+      handleFirestoreError(innerError, OperationType.LIST, TRACKS_COL);
+    }
+  }
+}
+
 export async function adminUpdateTrackModeration(
   trackId: string,
   moderationStatus: ModerationStatus,

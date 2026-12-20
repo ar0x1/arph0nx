@@ -25,6 +25,46 @@
   h4 {
     font-family: var(--font-display);
   }
+
+  /* Consistent monochrome focus treatment across all interactive elements */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #f5f5f5;
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: #f5f5f5;
+    color: #090909;
+  }
+
+  /* Restrained monochrome scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #3a3a3a #0b0b0b;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0b0b0b;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #2e2e2e;
+    border: 2px solid #0b0b0b;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #454545;
+  }
 }
 
 /* Subtle Xerox scanned-paper grain overlay without hurting WCAG contrast */
@@ -41,4 +81,73 @@
     transparent 2px,
     transparent 6px
   );
+}
+
+/* Photocopy-style halftone dot field used as artwork fallback */
+.halftone-dots {
+  background-color: #141414;
+  background-image: radial-gradient(rgba(245, 245, 245, 0.35) 1.2px, transparent 1.4px);
+  background-size: 9px 9px;
+}
+
+/* Thresholded print edge: used on artwork to push contrast toward Xerox look */
+.xerox-contrast {
+  filter: grayscale(1) contrast(1.35) brightness(1.02);
+}
+
+/* Native range inputs styled as thin monochrome bars */
+input[type="range"].range-mono {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 16px;
+  cursor: pointer;
+}
+
+input[type="range"].range-mono::-webkit-slider-runnable-track {
+  height: 3px;
+  background: #2e2e2e;
+}
+
+input[type="range"].range-mono::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  margin-top: -4px;
+  background: #f5f5f5;
+  border: none;
+}
+
+input[type="range"].range-mono::-moz-range-track {
+  height: 3px;
+  background: #2e2e2e;
+}
+
+input[type="range"].range-mono::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  background: #f5f5f5;
+  border: none;
+  border-radius: 0;
+}
+
+/* No horizontal page scroll: keep overflow clipped on media-heavy grids */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

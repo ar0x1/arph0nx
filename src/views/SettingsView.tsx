@@ -1,0 +1,609 @@
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import {
+  firebaseProjectId,
+  firestoreDatabaseId,
+  type ConnectionCheckResult,
+} from '../services/firebase';
+import { isBootstrappedAdmin, logout } from '../services/authService';
+import {
+  runFirestoreVerification,
+  seedStarterGenresAndCatalog,
+  type DiagnosticReport,
+} from '../services/seedService';
+import { updateUserProfile } from '../services/userService';
+import { useApp } from '../app/appContext';
+import { usePlayer } from '../player/playerContext';
+import type { UserProfile } from '../types/models';
+import { SectionHeader } from '../components/ui/SectionHeader';
+import { Chip } from '../components/ui/Chip';
+
+const COMMON_LANGUAGES = ['English', 'Hindi', 'Instrumental', 'Portuguese', 'Spanish'];
+
+interface SettingsSection {
+  id: string;
+  label: string;
+}
+
+const SECTIONS: SettingsSection[] = [
+  { id: 'account', label: 'Account' },
+  { id: 'profile', label: 'Profile' },
+  { id: 'genres', label: 'Genres' },
+  { id: 'languages', label: 'Languages' },
+  { id: 'playback', label: 'Playback' },
+  { id: 'firebase', label: 'Firebase' },
+  { id: 'about', label: 'About' },
+];
+
+function SectionShell({
+  id,
+  title,
+  subtitle,
+  children,
+}: {
+  id: string;
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section id={`settings-${id}`} className="space-y-4 scroll-mt-32">
+      <div className="border-b border-[#262626] pb-3">
+        <h3 className="text-lg font-bold text-[#F5F5F5]">{title}</h3>
+        {subtitle && <p className="text-xs text-[#9E9E9E] mt-1">{subtitle}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function SettingsView() {
+  const app = useApp();
+  const player = usePlayer();
+  const user = app.user;
+  const profile = app.profile;
+  const connection: ConnectionCheckResult | null = app.connection;
+  const isAdmin = isBootstrappedAdmin(user);
+
+  const [displayName, setDisplayName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [diag, setDiag] = useState<DiagnosticReport | null>(null);
+
+  // Preference drafts
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
+  const [customGenre, setCustomGenre] = useState('');
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+  const [customLanguage, setCustomLanguage] = useState('');
+
+  useEffect(() => {
+    if (profile) {
+      setDisplayName(profile.displayName || '');
+      setSelectedGenres(profile.preferredGenres || []);
+      setSelectedLanguages(profile.preferredLanguages || []);
+    } else if (user) {
+      setDisplayName(user.displayName || '');
+    }
+  }, [profile, user]);
+
+  const genreOptions = useMemo(() => {
+    const slugs = new Set(app.genres.map((g) => g.slug));
+    for (const s of selectedGenres) slugs.add(s);
+    return [...slugs].sort();
+  }, [app.genres, selectedGenres]);
+
+  const languageOptions = useMemo(() => {
+    const set = new Set<string>(COMMON_LANGUAGES);
+    for (const l of selectedLanguages) set.add(l);
+    return [...set].sort();
+  }, [selectedLanguages]);
+
+  const requireSignIn = () => app.openAuth();
+
+  const handleSaveProfile = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!user) return requireSignIn();
+    setBusy(true);
+    setMessage(null);
+    try {
+      await updateUserProfile(user.uid, { displayName });
+      await app.refreshLibrary();
+      setMessage('Profile saved to Firestore.');
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Unable to save profile.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSavePreferences = async () => {
+    if (!user) return requireSignIn();
+    setBusy(true);
+    setMessage(null);
+    try {
+      await updateUserProfile(user.uid, {
+        preferredGenres: selectedGenres,
+        preferredLanguages: selectedLanguages,
+      });
+      await app.refreshLibrary();
+      setMessage('Genre and language preferences saved to Firestore.');
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Unable to save preferences.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRunDiagnostics = async () => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const report = await runFirestoreVerification(user?.uid, user?.emailVerified);
+      setDiag(report);
+      setMessage(
+        report.publicReadOk
+          ? 'Firestore verification check finished.'
+          : report.error || 'Verification failed.'
+      );
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Diagnostics failed.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSeed = async () => {
+    if (!user || !isAdmin) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      const res = await seedStarterGenresAndCatalog(user.uid);
+      await app.reloadCatalog();
+      setMessage(
+        `Seeded ${res.genresWritten} genres, ${res.artistsWritten} artists, and ${res.tracksWritten} reference entries.`
+      );
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Seeding failed.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleIn = (list: string[], value: string): string[] =>
+    list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
+
+  return (
+    <div className="space-y-10 max-w-4xl">
+      <div className="border-b border-[#262626] pb-5 space-y-4">
+        <SectionHeader
+          title="Settings"
+          subtitle="Account, preferences, Firebase diagnostics, and application information."
+        />
+        <nav className="flex flex-wrap gap-1.5" aria-label="Settings sections">
+          {SECTIONS.map((s) => (
+            <a
+              key={s.id}
+              href={`#settings-${s.id}`}
+              className="px-3 py-1.5 border border-[#333333] text-[11px] font-semibold text-[#B3B3B3] hover:border-[#F5F5F5] hover:text-[#F5F5F5] transition-colors"
+            >
+              {s.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+
+      {message && (
+        <p className="text-xs text-[#F5F5F5] border border-[#404040] bg-[#141414] px-4 py-3" role="status">
+          {message}
+        </p>
+      )}
+
+      {/* ACCOUNT */}
+      <SectionShell id="account" title="Account" subtitle="Authentication and session.">
+        {!user ? (
+          <div className="border border-[#262626] bg-[#0F0F0F] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-sm text-[#A3A3A3]">Browsing anonymously with read-only public access.</p>
+            <button
+              type="button"
+              onClick={app.openAuth}
+              className="px-4 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] whitespace-nowrap cursor-pointer"
+            >
+              Sign in
+            </button>
+          </div>
+        ) : (
+          <div className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-4">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div>
+                <dt className="text-[#8C8C8C]">Email</dt>
+                <dd className="font-mono text-[#F5F5F5] mt-1 break-all">{user.email}</dd>
+              </div>
+              <div>
+                <dt className="text-[#8C8C8C]">Verification</dt>
+                <dd className="font-mono text-[#F5F5F5] mt-1">
+                  {user.emailVerified ? 'verified' : 'unverified — required for writes'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[#8C8C8C]">Role</dt>
+                <dd className="font-mono text-[#F5F5F5] mt-1">
+                  {isAdmin ? 'Verified admin' : 'Standard listener'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[#8C8C8C]">User ID</dt>
+                <dd className="font-mono text-[#F5F5F5] mt-1 break-all">{user.uid}</dd>
+              </div>
+            </dl>
+            <div className="border-t border-[#222222] pt-4">
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className="px-5 py-2 border border-[#404040] text-[#F5F5F5] text-xs font-semibold hover:border-[#F5F5F5] cursor-pointer"
+              >
+                Sign out
+              </button>
+            </div>
+          </div>
+        )}
+      </SectionShell>
+
+      {/* PROFILE */}
+      <SectionShell
+        id="profile"
+        title="Profile"
+        subtitle="Public-facing display name stored at /users/{uid}."
+      >
+        {!user ? (
+          <p className="text-sm text-[#A3A3A3]">Sign in to edit your profile.</p>
+        ) : (
+          <form onSubmit={handleSaveProfile} className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-4">
+            <div>
+              <label htmlFor="set-name" className="block text-xs text-[#A3A3A3] mb-1">
+                Display name
+              </label>
+              <input
+                id="set-name"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                maxLength={80}
+                className="w-full px-3 py-2 bg-[#090909] border border-[#303030] text-sm text-[#F5F5F5]"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={busy}
+              className="px-5 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+            >
+              Save profile
+            </button>
+          </form>
+        )}
+      </SectionShell>
+
+      {/* GENRE PREFERENCES */}
+      <SectionShell
+        id="genres"
+        title="Genre preferences"
+        subtitle="Saved to your Firestore profile and used to shape recommendations."
+      >
+        {!user ? (
+          <p className="text-sm text-[#A3A3A3]">Sign in to save genre preferences.</p>
+        ) : (
+          <div className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-4">
+            <div className="flex flex-wrap gap-2">
+              {genreOptions.map((slug) => (
+                <Chip
+                  key={slug}
+                  label={slug}
+                  active={selectedGenres.includes(slug)}
+                  onClick={() => setSelectedGenres((prev) => toggleIn(prev, slug))}
+                />
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2 items-center">
+              <label htmlFor="pref-genre" className="text-xs text-[#A3A3A3]">
+                Add genre slug:
+              </label>
+              <input
+                id="pref-genre"
+                value={customGenre}
+                onChange={(e) => setCustomGenre(e.target.value)}
+                placeholder="wave"
+                className="px-3 py-1.5 bg-[#090909] border border-[#303030] text-xs text-[#F5F5F5] w-36"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const v = customGenre.trim().toLowerCase().replace(/\s+/g, '-');
+                  if (v) setSelectedGenres((prev) => toggleIn(prev, v));
+                  setCustomGenre('');
+                }}
+                className="px-3 py-1.5 border border-[#404040] text-xs font-semibold text-[#F5F5F5] hover:border-[#F5F5F5] cursor-pointer"
+              >
+                Add
+              </button>
+            </div>
+            <p className="font-mono text-[11px] text-[#9E9E9E]">
+              Selected: {selectedGenres.length ? selectedGenres.join(', ') : 'none'}
+            </p>
+            <button
+              type="button"
+              onClick={() => void handleSavePreferences()}
+              disabled={busy}
+              className="px-5 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+            >
+              Save preferences
+            </button>
+          </div>
+        )}
+      </SectionShell>
+
+      {/* LANGUAGE PREFERENCES */}
+      <SectionShell
+        id="languages"
+        title="Language preferences"
+        subtitle="Preferred languages for discovery sections."
+      >
+        {!user ? (
+          <p className="text-sm text-[#A3A3A3]">Sign in to save language preferences.</p>
+        ) : (
+          <div className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-4">
+            <div className="flex flex-wrap gap-2">
+              {languageOptions.map((lang) => (
+                <Chip
+                  key={lang}
+                  label={lang}
+                  active={selectedLanguages.includes(lang)}
+                  onClick={() => setSelectedLanguages((prev) => toggleIn(prev, lang))}
+                />
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2 items-center">
+              <label htmlFor="pref-lang" className="text-xs text-[#A3A3A3]">
+                Add language:
+              </label>
+              <input
+                id="pref-lang"
+                value={customLanguage}
+                onChange={(e) => setCustomLanguage(e.target.value)}
+                placeholder="Tamil"
+                className="px-3 py-1.5 bg-[#090909] border border-[#303030] text-xs text-[#F5F5F5] w-36"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const v = customLanguage.trim();
+                  if (v) setSelectedLanguages((prev) => toggleIn(prev, v));
+                  setCustomLanguage('');
+                }}
+                className="px-3 py-1.5 border border-[#404040] text-xs font-semibold text-[#F5F5F5] hover:border-[#F5F5F5] cursor-pointer"
+              >
+                Add
+              </button>
+            </div>
+            <p className="font-mono text-[11px] text-[#9E9E9E]">
+              Selected: {selectedLanguages.length ? selectedLanguages.join(', ') : 'none'}
+            </p>
+            <button
+              type="button"
+              onClick={() => void handleSavePreferences()}
+              disabled={busy}
+              className="px-5 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+            >
+              Save preferences
+            </button>
+          </div>
+        )}
+      </SectionShell>
+
+      {/* PLAYBACK PREFERENCES */}
+      <SectionShell
+        id="playback"
+        title="Playback preferences"
+        subtitle="Stored locally in this browser — no paid infrastructure involved."
+      >
+        <div className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-semibold text-[#F5F5F5]">Default volume</p>
+              <p className="text-xs text-[#9E9E9E] mt-0.5">Applies to authorized native audio.</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={player.volume}
+                onChange={(e) => player.setVolume(Number(e.target.value))}
+                aria-label="Default volume"
+                className="range-mono w-36"
+              />
+              <span className="font-mono text-xs text-[#B3B3B3] tabular-nums w-9 text-right">
+                {Math.round(player.volume * 100)}%
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#222222] pt-4">
+            <div>
+              <p className="text-sm font-semibold text-[#F5F5F5]">Auto-advance queue</p>
+              <p className="text-xs text-[#9E9E9E] mt-0.5">
+                Continue to the next queued track when one ends.
+              </p>
+            </div>
+            <Chip
+              label={player.autoAdvance ? 'On' : 'Off'}
+              active={player.autoAdvance}
+              onClick={() => player.setAutoAdvance(!player.autoAdvance)}
+            />
+          </div>
+
+          <div className="border-t border-[#222222] pt-4 space-y-2">
+            <div>
+              <p className="text-sm font-semibold text-[#F5F5F5]">Demo catalogue content</p>
+              <p className="text-xs text-[#9E9E9E] mt-1 leading-relaxed">
+                Clearly labelled local demo entries appear only when the Firestore catalogue is
+                empty (Auto). They are never presented as real releases.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Demo content mode">
+              {(
+                [
+                  ['auto', 'Auto (when empty)'],
+                  ['on', 'Always show'],
+                  ['off', 'Never show'],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={app.demoPref === value}
+                  onClick={() => app.setDemoPref(value)}
+                  className={`px-3.5 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+                    app.demoPref === value
+                      ? 'border-[#F5F5F5] bg-[#F5F5F5] text-[#090909]'
+                      : 'border-[#333333] text-[#B3B3B3] hover:border-[#F5F5F5]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </SectionShell>
+
+      {/* FIREBASE DIAGNOSTICS */}
+      <SectionShell
+        id="firebase"
+        title="Firebase & Database"
+        subtitle="Connection diagnostics and administrator tools."
+      >
+        <div className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-5">
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <dt className="text-[#8C8C8C]">Project ID</dt>
+              <dd className="font-mono text-[#F5F5F5] mt-1">{firebaseProjectId}</dd>
+            </div>
+            <div>
+              <dt className="text-[#8C8C8C]">Firestore Database ID</dt>
+              <dd className="font-mono text-[#F5F5F5] mt-1 break-all">{firestoreDatabaseId}</dd>
+            </div>
+            <div>
+              <dt className="text-[#8C8C8C]">Startup Connection Check</dt>
+              <dd className="font-mono text-[#F5F5F5] mt-1">
+                {connection
+                  ? connection.connected
+                    ? `Connected (${connection.latencyMs}ms)`
+                    : `Failed: ${connection.error}`
+                  : 'Checking…'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[#8C8C8C]">Billing plan</dt>
+              <dd className="font-mono text-[#F5F5F5] mt-1">
+                Spark (free) · billing never enabled
+              </dd>
+            </div>
+          </dl>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[#222222]">
+            <button
+              type="button"
+              onClick={() => void handleRunDiagnostics()}
+              disabled={busy}
+              className="px-4 py-2 border border-[#F5F5F5] text-[#F5F5F5] text-xs font-semibold hover:bg-[#F5F5F5] hover:text-[#090909] disabled:opacity-50 cursor-pointer"
+            >
+              Verify read/write
+            </button>
+
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => void handleSeed()}
+                disabled={busy}
+                className="px-4 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+              >
+                Seed starter catalog (23 genres + 7 refs)
+              </button>
+            )}
+          </div>
+
+          {diag && (
+            <div className="border-t border-[#222222] pt-4 text-xs font-mono text-[#D4D4D4] space-y-1">
+              <p>connection: {diag.connectionOk ? 'OK' : 'FAIL'}</p>
+              <p>public_read: {diag.publicReadOk ? 'OK' : 'FAIL'}</p>
+              <p>active_genres_read: {diag.genresCount}</p>
+              <p>approved_tracks_read: {diag.tracksCount}</p>
+              <p>
+                auth_write_read_delete:{' '}
+                {diag.writeRoundTripOk === null
+                  ? 'skipped (sign in with verified email to test)'
+                  : diag.writeRoundTripOk
+                    ? 'OK (cleaned up)'
+                    : 'FAIL'}
+              </p>
+            </div>
+          )}
+        </div>
+      </SectionShell>
+
+      {/* APPLICATION INFO */}
+      <SectionShell id="about" title="Application information" subtitle="arph0nx · ar0x.">
+        <div className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-3 text-xs">
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <dt className="text-[#8C8C8C]">Application</dt>
+              <dd className="text-[#F5F5F5] mt-1 font-semibold">arph0nx — A universe of music.</dd>
+            </div>
+            <div>
+              <dt className="text-[#8C8C8C]">Developer</dt>
+              <dd className="text-[#F5F5F5] mt-1">ar0x</dd>
+            </div>
+            <div>
+              <dt className="text-[#8C8C8C]">Milestone</dt>
+              <dd className="text-[#F5F5F5] mt-1">Milestone 1 — functional frontend</dd>
+            </div>
+            <div>
+              <dt className="text-[#8C8C8C]">Repository</dt>
+              <dd className="mt-1">
+                <a
+                  href="https://github.com/ar0x1/arph0nx"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 text-[#F5F5F5] hover:text-[#DFDFDF]"
+                >
+                  github.com/ar0x1/arph0nx
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[#8C8C8C]">Design identity</dt>
+              <dd className="text-[#F5F5F5] mt-1">Grainy Xerox monochrome anime · editorial B/W</dd>
+            </div>
+            <div>
+              <dt className="text-[#8C8C8C]">Cost policy</dt>
+              <dd className="text-[#F5F5F5] mt-1">
+                Strict ₹0 budget — Firebase Spark only, no billing, no paid APIs, no Cloud
+                Functions, no Storage.
+              </dd>
+            </div>
+          </dl>
+          <p className="text-[#9E9E9E] leading-relaxed border-t border-[#222222] pt-3">
+            Provider readiness, moderation queue triage, and catalogue management live in the
+            <button
+              type="button"
+              onClick={() => app.navigate('admin')}
+              className="underline underline-offset-4 text-[#F5F5F5] hover:text-[#DFDFDF] cursor-pointer mx-1"
+            >
+              Admin
+            </button>
+            {app.isAdmin ? 'view.' : 'view (administrators only).'}
+          </p>
+        </div>
+      </SectionShell>
+    </div>
+  );
+}
