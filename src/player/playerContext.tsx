@@ -22,6 +22,7 @@ import {
   type ReactNode,
 } from 'react';
 import { PlaybackMode, SourceProvider, type Track } from '../types/models';
+import { isEligibleForNativePlayback } from '../providers/providerInterfaces';
 
 export type PlaybackStatus =
   | 'idle'
@@ -106,7 +107,14 @@ export function isNativePlayable(track: Track): boolean {
     typeof ref === 'string' &&
     ref.length > 0 &&
     // Authorized direct sources: https URLs or project-owned root-relative assets.
-    (/^https?:\/\//.test(ref) || ref.startsWith('/'))
+    (/^https?:\/\//.test(ref) || ref.startsWith('/')) &&
+    // Rights gate: licensed/CC content with granted or platform-not-required
+    // permission. Unverified native sources are honestly unsupported.
+    isEligibleForNativePlayback({
+      playbackMode: track.playbackMode,
+      rightsStatus: track.rightsStatus,
+      creatorPermission: track.creatorPermission,
+    })
   );
 }
 

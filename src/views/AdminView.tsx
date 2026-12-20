@@ -19,6 +19,7 @@ import {
 } from '../services/adminService';
 import { runFirestoreVerification, type DiagnosticReport } from '../services/seedService';
 import { PROVIDER_ADAPTER_REGISTRY } from '../providers/providerInterfaces';
+import { ProviderStatusPanel } from '../components/ProviderStatusPanel';
 import { ModerationStatus, ReportStatus, type Artist, type Genre, type Track } from '../types/models';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { EmptyState, LoadingState } from '../components/ui/States';
@@ -724,8 +725,23 @@ export function AdminView() {
               <div className="space-y-3">
                 <SectionHeader
                   as="h3"
-                  title="Provider readiness"
-                  subtitle="Adapter registry — credentials stay server-side; nothing paid is enabled."
+                  title="Live provider status"
+                  subtitle="Audius + YouTube connection state, quota usage, and manual connection tests. No credential values are ever displayed."
+                />
+                <ProviderStatusPanel />
+                <p className="text-[11px] text-[#737373] leading-relaxed border-t border-[#1F1F1F] pt-3">
+                  Discovery items imported from providers land in the catalogue as{' '}
+                  <span className="font-mono text-[#B3B3B3]">pending</span> entries — approve or
+                  reject them under Catalogue using the existing moderation permissions. Nothing is
+                  ever auto-published or bulk-imported.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <SectionHeader
+                  as="h3"
+                  title="Adapter registry"
+                  subtitle="Adapter contract — read-only integrations; nothing paid is enabled."
                 />
                 <div className="border-t border-[#262626] divide-y divide-[#1F1F1F]">
                   {PROVIDER_ADAPTER_REGISTRY.map((provider) => (

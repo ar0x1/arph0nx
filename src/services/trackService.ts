@@ -34,6 +34,8 @@ import {
   type Track,
 } from '../types/models';
 import { db, handleFirestoreError, OperationType } from './firebase';
+import { candidateToTrack } from '../providers/discovery';
+import type { ProviderTrackCandidate } from '../providers/providerInterfaces';
 import {
   assertValidId,
   assertValidSlug,
@@ -381,6 +383,72 @@ export async function searchApprovedTracksPaged(
     } catch (innerError) {
       handleFirestoreError(innerError, OperationType.LIST, TRACKS_COL);
     }
+  }
+}
+
+/**
+ * Pure builder for the pending import document — the shape MUST satisfy
+ * firestore.rules `isValidTrack` (exact key allowlist) and always lands with
+ * moderationStatus=pending so nothing auto-publishes. Unit-tested in
+ * scripts/providerTests.ts.
+ */
+export function buildPendingImportDoc(
+  adminUid: string,
+  candidate: ProviderTrackCandidate,
+  options: { primaryGenre?: string } = {}
+): Track {
+  const local = candidateToTrack(candidate);
+  const trackId = `imp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const now = serverTimestamp();
+
+  const pendingDoc: Track = {
+    ...local,
+    id: trackId,
+    submittedBy: assertValidId(adminUid, 'submittedBy'),
+    moderationStatus: ModerationStatus.PENDING,
+    aiConfidence: 0,
+    createdAt: now,
+    updatedAt: now,
+    discoveredAt: now,
+    lastVerifiedAt: now,
+  };
+
+  if (options.primaryGenre) {
+    const slug = assertValidSlug(options.primaryGenre, 'primaryGenre');
+    pendingDoc.primaryGenre = slug;
+    pendingDoc.genres = [slug, ...pendingDoc.genres.filter((g) => g !== slug)].slice(0, 8);
+  }
+
+  return pendingDoc;
+}
+
+/**
+ * Admin-only import of a provider discovery result as a PENDING catalogue
+ * entry (Milestone 2). The document is created with full server timestamps
+ * under the admin RBAC branch of firestore.rules, then flows through the
+ * existing approve/reject path — discovery results never become public
+ * catalogue entries automatically.
+ */
+export async function importDiscoveredTrack(
+  adminUid: string,
+  candidate: ProviderTrackCandidate,
+  options: { primaryGenre?: string } = {}
+): Promise<Track> {
+  const safeUid = assertValidId(adminUid, 'submittedBy');
+
+  // Duplicate guard on the (sourceProvider, externalProviderId) index.
+  const existing = await findDuplicateTrack(candidate.sourceProvider, candidate.externalProviderId);
+  if (existing) {
+    throw new Error(`"${candidate.title}" is already in the catalogue (id: ${existing.id}).`);
+  }
+
+  const pendingDoc = buildPendingImportDoc(safeUid, candidate, options);
+
+  try {
+    await setDoc(doc(db, TRACKS_COL, pendingDoc.id), pendingDoc);
+    return pendingDoc;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `${TRACKS_COL}/${pendingDoc.id}`);
   }
 }
 

@@ -18,16 +18,69 @@ Every external music source implements `MusicProviderAdapter` and outputs normal
 | --- | --- | --- |
 | Creator Submissions | `ready` | Enters Firestore `/tracks` as `pending` + `unverified` |
 | arph0nx Archive | `ready` | Metadata-only curated reference records |
-| Audius Open API | `planned` | Native playback only after per-track rights/CC verification |
-| YouTube Data API v3 | `awaiting_credentials` | Requires server-side `YOUTUBE_DATA_API_KEY`; embed-only |
-| SoundCloud API | `awaiting_credentials` | Requires approved SoundCloud partner credentials |
+| Audius Open API | `ready` (live, Milestone 2) | Keyless read-only: search, trending, artists, official `/stream` playback |
+| YouTube Data API v3 | `ready` when `VITE_YOUTUBE_DATA_API_KEY` is set, else `awaiting_credentials` | Referrer-restricted browser key; music-category search + official embed playback |
+| SoundCloud API | `awaiting_credentials` | Requires approved SoundCloud partner credentials (paid/partner program — stays disabled under the ₹0 rule) |
 
 ### Strict Compliance Rules
 
 - Never scrape restricted endpoints or bypass advertisements.
 - Never collect user browser cookies or extract unauthorized audio files.
-- Never expose provider API keys to the Vite client bundle (use server-side `/api/*` proxy routes).
-- Native audio playback requires `isEligibleForNativePlayback()` to pass (`authorized`/`licensed`/`creative_commons` AND `granted`/`not_required`).
+- **API keys in the client bundle:** secrets never live in code or git. The
+  YouTube key is a *referrer-restricted browser key* (Google's supported
+  pattern for static SPAs) held in gitignored `.env.local` — a deliberate,
+  documented deviation from the original "server proxy only" rule because the
+  permanent ₹0 budget forbids Cloud Functions/Blaze. HTTP-referrer + API
+  restrictions are mandatory; see `PROVIDER_SETUP.md` §2. Audius needs no key
+  at all, and no secret Bearer tokens are ever embedded.
+- Native audio playback requires `isEligibleForNativePlayback()` to pass
+  (`authorized`/`licensed`/`creative_commons` AND `granted`/`not_required`);
+  the global player enforces this gate before playing any `native_audio` URL.
+- Never download, re-encode, or re-host third-party audio/video. Audius plays
+  through the official `/v1/tracks/{id}/stream` endpoint; YouTube plays only
+  through the official embedded player.
+
+### Live Integration Details (Milestone 2)
+
+- **Adapters:** `src/providers/audius/AudiusProvider.ts` and
+  `src/providers/youtube/YouTubeProvider.ts`, both implementing
+  `MusicProviderAdapter` (`search`, `trending`, `discover`, `searchArtists`,
+  `getArtist`, `getArtistTracks`, `getById`, `testConnection`), typed end to
+  end, provider code fully separated from UI.
+- **Normalization:** every response becomes a `ProviderTrackCandidate`
+  preserving `sourceProvider`, `externalProviderId`, `originalSourceUrl`,
+  `attribution`, `playbackMode`, `playbackReference`, `rightsStatus`,
+  `creatorPermission`, plus optional `publishedAt`/`channel`/`providerExtra`.
+  `src/providers/discovery.ts` then builds local, Track-shaped discovery
+  records with `moderationStatus=pending` and prefixed ids (`aud-*`, `yt-*`)
+  that are never written to Firestore directly.
+- **Deterministic content rules:** `src/providers/contentRules.ts` (rule
+  based, no ML) rejects obvious non-music (gaming/vlogs/tutorials/podcasts/
+  news), passes strong music signals (provider genre, YouTube music category
+  10, official-audio titles), and marks the rest `uncertain` → "needs review".
+  Keyword matching never claims to verify content; non-Phonk and non-English
+  music is never rejected for being unfamiliar.
+- **Genre/language/content-type mapping:** `src/providers/genreMapping.ts`
+  maps provider genre strings and search intent onto the Firestore slug
+  taxonomy, with the 12 required targeted-search presets (Latest/Drift/
+  Brazilian Phonk, Hindi/English Songs, Hindi/English Lo-Fi, Hip-Hop,
+  Electronic, Instrumental, Anime/Automotive Edits).
+- **Quota & health:** `src/providers/providerStatus.ts` records last
+  success/error per provider (dashboard data) and counts YouTube units in
+  localStorage with a 5,000/day self-cap, reserving 100 units *before* each
+  `search.list`. Results cache for 20 minutes (`useProviderTracks` hook).
+- **Import flow:** admins import a result via
+  `trackService.importDiscoveredTrack()` → duplicate check on
+  `(sourceProvider, externalProviderId)` → `buildPendingImportDoc()` (pure,
+  rules-allowlist-verified) → `moderationStatus=pending` under the admin RBAC
+  branch → existing approve/reject. No bulk imports, no auto-approval.
+- **UI:** `ProviderSection` (Discover, Phonk Universe, Search, Music Edits)
+  with source badges, loading/empty/error/retry states, honest
+  disconnected/quota states, and admin import buttons;
+  `ProviderStatusPanel` in Admin → Providers (full) and Settings → Providers
+  (compact).
+- **Tests:** `npm run test:providers` (`scripts/providerTests.ts`, mocked
+  fetch, offline) — see `PROVIDER_SETUP.md` §5.
 
 ## 2. AI Classification Architecture (`/src/services/aiClassificationService.ts`)
 

@@ -9,6 +9,7 @@ Phonk is the flagship genre, alongside Drift Phonk, Brazilian Phonk, Memphis Pho
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4
 - **Backend Foundation:** Firebase (Cloud Firestore Enterprise Edition, Firebase Authentication, Firestore Security Rules)
+- **Discovery Providers:** Audius Open API (live, keyless) + YouTube Data API v3 (live behind a free referrer-restricted key; official-embed playback only) — see [`PROVIDER_SETUP.md`](./PROVIDER_SETUP.md)
 - **Visual Direction:** Black and white, high-contrast, grainy Xerox monochrome anime aesthetic
 
 ## Local Development
@@ -26,6 +27,7 @@ App runs on `http://localhost:3000`.
 npm run lint
 npm run build
 npx eslint firestore.rules
+npm run test:providers   # offline provider suite (Audius + YouTube adapters)
 ```
 
 ## Key Documentation
@@ -35,4 +37,5 @@ npx eslint firestore.rules
 - [`DATABASE_SCHEMA.md`](./DATABASE_SCHEMA.md) — Complete Firestore collection & field reference
 - [`FIRESTORE_RULES.md`](./FIRESTORE_RULES.md) — Security architecture, RBAC, and Red Team summary
 - [`API_ARCHITECTURE.md`](./API_ARCHITECTURE.md) — Music provider adapters, compliance rules, and AI classification interface
+- [`PROVIDER_SETUP.md`](./PROVIDER_SETUP.md) — Audius + YouTube setup, API key restrictions, quotas, playback rules, troubleshooting
 - [`security_spec.md`](./security_spec.md) — Phase 0 invariants and Dirty Dozen adversarial payloads

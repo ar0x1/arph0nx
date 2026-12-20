@@ -108,7 +108,7 @@ export function GenresView() {
       <div className="border-b border-[#262626] pb-5 space-y-4">
         <SectionHeader
           title="Genre Explorer"
-          subtitle="Dynamic taxonomy stored in Firestore — artwork, descriptions, subgenres, and loaded track counts. Administrators can add categories without code changes."
+          subtitle="Dynamic taxonomy stored in Firestore — artwork, descriptions, subgenres, and loaded track counts. Administrators can add categories without code changes. Opening a genre searches the catalogue plus live Audius and YouTube provider results."
           meta={`${app.genres.length} active`}
         />
 

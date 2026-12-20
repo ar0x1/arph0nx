@@ -6,6 +6,8 @@ import { phonkFamilySlugs } from '../utils/genreHelpers';
 import { MUSIC_EDIT_TYPES, type ContentType, type Genre } from '../types/models';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { TrackCard } from '../components/TrackCard';
+import { useProviderTracks } from '../hooks/useProviderTracks';
+import { ProviderSection } from '../components/ProviderSection';
 
 const DRIFT_IMG = '/src/assets/images/art_drift_phonk_1797757504590.jpg';
 const BRAZIL_IMG = '/src/assets/images/art_brazilian_phonk_1797757504148.jpg';
@@ -76,6 +78,20 @@ export function PhonkView() {
 
   // Phonk edits: music-edit content types inside the phonk family.
   const phonkEdits = useSectionTracks({ genreSlugs: slugs, limit: 12 });
+  // Live provider feeds: Audius is free/keyless; YouTube is cached + quota-guarded.
+  const audiusPhonk = useProviderTracks({
+    provider: 'audius',
+    mode: 'discover',
+    genreSlug: 'phonk',
+    limit: 8,
+  });
+  const ytLatestPhonk = useProviderTracks({
+    provider: 'youtube',
+    mode: 'discover',
+    preset: 'latest-phonk',
+    limit: 8,
+    order: 'date',
+  });
 
   const editTracks = useMemo(
     () =>
@@ -134,6 +150,23 @@ export function PhonkView() {
           />
         </div>
       </section>
+
+      {/* Live provider discovery */}
+      <ProviderSection
+        title="Phonk on Audius"
+        subtitle="Live search on Audius — official API, streamed from source with attribution."
+        provider="audius"
+        state={audiusPhonk}
+        className="space-y-4"
+      />
+
+      <ProviderSection
+        title="Latest Phonk on YouTube"
+        subtitle="Newest music-category phonk uploads via the YouTube Data API — playback uses the official embedded player."
+        provider="youtube"
+        state={ytLatestPhonk}
+        className="space-y-4"
+      />
 
       {/* Dynamic subgenre sections */}
       {slugs.map((slug) => (

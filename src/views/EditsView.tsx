@@ -9,6 +9,8 @@ import { SectionHeader } from '../components/ui/SectionHeader';
 import { Chip } from '../components/ui/Chip';
 import { EmptyState } from '../components/ui/States';
 import { EmbedPreview } from '../components/EmbedPreview';
+import { useProviderTracks } from '../hooks/useProviderTracks';
+import { ProviderSection } from '../components/ProviderSection';
 
 type CategoryKey = 'all' | 'anime' | 'automotive' | 'drift' | 'cinematic' | 'aesthetic';
 
@@ -175,6 +177,24 @@ export function EditsView() {
 
   const activeCategory = CATEGORIES.find((c) => c.key === category)!;
 
+  // Live YouTube discovery for the visual-edit categories (quota-guarded,
+  // cached, official embedded playback only). Other categories skip the
+  // provider call entirely to protect the daily API quota.
+  const ytPreset: 'anime-edits' | 'automotive-edits' | null =
+    category === 'anime'
+      ? 'anime-edits'
+      : category === 'automotive' || category === 'drift'
+        ? 'automotive-edits'
+        : null;
+  const ytEdits = useProviderTracks({
+    provider: 'youtube',
+    mode: 'discover',
+    preset: ytPreset ?? 'anime-edits',
+    limit: 8,
+    order: 'date',
+    enabled: ytPreset !== null,
+  });
+
   return (
     <div className="space-y-7">
       {/* Header artwork */}
@@ -249,6 +269,16 @@ export function EditsView() {
           ))}
         </div>
       )}
+
+      {ytPreset ? (
+        <ProviderSection
+          title={`Live ${activeCategory.label} on YouTube`}
+          subtitle="YouTube Data API music search — official embedded playback with ads intact; nothing is downloaded or re-hosted."
+          provider="youtube"
+          state={ytEdits}
+          className="space-y-4 pt-2 border-t border-[#1F1F1F]"
+        />
+      ) : null}
 
       <p className="text-[11px] text-[#737373] leading-relaxed border-t border-[#1F1F1F] pt-4">
         Previews use each provider's official embed player only. arph0nx never extracts, downloads,

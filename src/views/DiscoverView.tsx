@@ -13,6 +13,8 @@ import { getTrackById } from '../services/trackService';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { EmptyState, LoadingState } from '../components/ui/States';
 import { TrackCard } from '../components/TrackCard';
+import { useProviderTracks } from '../hooks/useProviderTracks';
+import { ProviderSection } from '../components/ProviderSection';
 
 const HERO_IMG = '/src/assets/images/hero_phonk_xerox_1797757503088.jpg';
 const DRIFT_IMG = '/src/assets/images/art_drift_phonk_1797757504590.jpg';
@@ -115,6 +117,8 @@ export function DiscoverView() {
     limit: 6,
   });
   const edits = useSectionTracks({ contentTypes: MUSIC_EDIT_TYPES, limit: 6 });
+  // Live provider results (read-only, zero-cost): Audius trending is keyless.
+  const audiusTrending = useProviderTracks({ provider: 'audius', mode: 'trending', limit: 8 });
 
   const featuredSlugs = useMemo(
     () => app.genres.filter((g) => g.isFeatured).map((g) => g.slug),
@@ -352,6 +356,14 @@ export function DiscoverView() {
             meta={`${latestTracks.length} loaded`}
             tracks={latestTracks}
             emptyMessage={emptyCatalogMsg}
+          />
+
+          <ProviderSection
+            title="Live on Audius"
+            subtitle="Trending tracks from the official Audius API — streamed from source with attribution. Not catalogue entries until an admin imports them."
+            provider="audius"
+            state={audiusTrending}
+            className="space-y-4 pt-2"
           />
 
           <CardSection

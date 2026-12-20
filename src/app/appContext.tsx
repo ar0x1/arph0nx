@@ -31,6 +31,7 @@ import { addFavorite, listFavorites, removeFavorite } from '../services/favorite
 import { listUserPlaylists } from '../services/playlistService';
 import { listListeningHistory, recordListeningEvent } from '../services/historyService';
 import { DEMO_TRACKS, isDemoTrack } from '../data/demoCatalog';
+import { isDiscoveryTrackId } from '../providers/providerInterfaces';
 import { withTimeout } from '../utils/withTimeout';
 import { usePlayer } from '../player/playerContext';
 import type { ViewKey } from '../nav';
@@ -214,6 +215,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const { currentTrack, status } = player;
   useEffect(() => {
     if (!user?.emailVerified || !currentTrack || status !== 'playing') return;
+    if (isDemoTrack(currentTrack) || isDiscoveryTrackId(currentTrack.id)) return;
     if (lastLoggedTrackRef.current === currentTrack.id) return;
     lastLoggedTrackRef.current = currentTrack.id;
     void recordListeningEvent(user.uid, currentTrack, 0, false)
@@ -236,6 +238,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
       if (isDemoTrack(track)) {
         notify('Demo entries are local preview content and cannot be saved.');
+        return;
+      }
+      if (isDiscoveryTrackId(track.id)) {
+        notify('Discovery results are not catalogue entries yet — admins can import them into the catalogue first.');
         return;
       }
       try {

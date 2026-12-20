@@ -15,6 +15,7 @@ import { useApp } from '../app/appContext';
 import { usePlayer } from '../player/playerContext';
 import type { UserProfile } from '../types/models';
 import { SectionHeader } from '../components/ui/SectionHeader';
+import { ProviderStatusPanel } from '../components/ProviderStatusPanel';
 import { Chip } from '../components/ui/Chip';
 
 const COMMON_LANGUAGES = ['English', 'Hindi', 'Instrumental', 'Portuguese', 'Spanish'];
@@ -31,6 +32,7 @@ const SECTIONS: SettingsSection[] = [
   { id: 'languages', label: 'Languages' },
   { id: 'playback', label: 'Playback' },
   { id: 'firebase', label: 'Firebase' },
+  { id: 'providers', label: 'Providers' },
   { id: 'about', label: 'About' },
 ];
 
@@ -551,6 +553,19 @@ export function SettingsView() {
       </SectionShell>
 
       {/* APPLICATION INFO */}
+      {/* PROVIDERS */}
+      <SectionShell
+        id="providers"
+        title="Live providers"
+        subtitle="Zero-cost music discovery integrations (Audius + YouTube Data API)."
+      >
+        <ProviderStatusPanel compact />
+        <p className="text-[11px] text-[#737373] leading-relaxed">
+          Full connection tests, quota details, and import controls live in Admin → Providers.
+          Setup guide: PROVIDER_SETUP.md.
+        </p>
+      </SectionShell>
+
       <SectionShell id="about" title="Application information" subtitle="arph0nx · ar0x.">
         <div className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-3 text-xs">
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4">

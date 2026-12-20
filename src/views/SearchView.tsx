@@ -22,6 +22,8 @@ import { SectionHeader } from '../components/ui/SectionHeader';
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States';
 import { TrackList } from '../components/TrackList';
 import { Chip } from '../components/ui/Chip';
+import { useProviderTracks } from '../hooks/useProviderTracks';
+import { ProviderSection } from '../components/ProviderSection';
 
 const PAGE_SIZE = 30;
 const MAX_AUTO_PAGES = 5;
@@ -55,9 +57,29 @@ export function SearchView() {
   const [language, setLanguage] = useState('');
 
   const [items, setItems] = useState<Track[]>([]);
+  const [ytEnabled, setYtEnabled] = useState(false);
   const [cursor, setCursor] = useState<unknown | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  // Live provider search — Audius always (free), YouTube only when opted in.
+  const hasProviderIntent = query.trim().length >= 2 || Boolean(genre);
+  const audiusSearch = useProviderTracks({
+    provider: 'audius',
+    mode: query.trim().length >= 2 ? 'search' : 'discover',
+    query: query.trim().length >= 2 ? query.trim() : undefined,
+    genreSlug: genre || undefined,
+    limit: 12,
+    enabled: hasProviderIntent,
+  });
+  const ytSearch = useProviderTracks({
+    provider: 'youtube',
+    mode: query.trim().length >= 2 ? 'search' : 'discover',
+    query: query.trim().length >= 2 ? query.trim() : undefined,
+    genreSlug: genre || undefined,
+    limit: 12,
+    enabled: hasProviderIntent && ytEnabled,
+  });
   const [scanning, setScanning] = useState(false);
   const [scanned, setScanned] = useState(0);
   const [bounded, setBounded] = useState(false);
@@ -497,6 +519,51 @@ export function SearchView() {
           </div>
         </>
       )}
+
+      {/* Live provider results — Audius is free/keyless and always on;
+          YouTube is opt-in so API quota is only ever spent on demand. */}
+      {hasProviderIntent ? (
+        <div className="border-t border-[#1F1F1F] pt-7 space-y-8">
+          <ProviderSection
+            title="Live on Audius"
+            subtitle="Real results from the official Audius API — streamed from source with attribution. These are not catalogue entries until an admin imports them."
+            provider="audius"
+            state={audiusSearch}
+          />
+
+          {ytEnabled ? (
+            hasProviderIntent ? (
+              <ProviderSection
+                title="Live on YouTube"
+                subtitle="YouTube Data API music search — official embedded playback with ads intact. Results are cached briefly to protect the daily quota."
+                provider="youtube"
+                state={ytSearch}
+              />
+            ) : (
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+                Type a search (or pick a genre) to query YouTube.
+              </p>
+            )
+          ) : (
+            <div className="border border-dashed border-[#333333] bg-[#0D0D0D] p-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#F5F5F5]">Also search YouTube</p>
+                <p className="text-xs text-[#9E9E9E] mt-0.5">
+                  Uses ~100 units of the 10,000/day YouTube Data API quota (counted locally, never
+                  over the safety cap). Results play through the official embedded player.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setYtEnabled(true)}
+                className="px-4 py-2 bg-[#F5F5F5] text-[#090909] font-mono text-[10px] font-bold uppercase tracking-widest border border-[#F5F5F5] hover:bg-white transition-colors cursor-pointer"
+              >
+                Search YouTube
+              </button>
+            </div>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

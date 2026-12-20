@@ -74,9 +74,11 @@ File: `/firestore.rules` (deployed & linted clean with `@firebase/eslint-plugin-
 
 ## 8. Environment Variables
 
-See `/.env.example`. Do **not** commit real secrets or service account JSON files.
+See `/.env.example` and [`PROVIDER_SETUP.md`](./PROVIDER_SETUP.md). Do **not** commit real secrets or service account JSON files.
+- `VITE_YOUTUBE_DATA_API_KEY` — **live** YouTube Data API v3 browser key, HTTP-referrer restricted, gitignored `.env.local` only (Milestone 2; a deliberate zero-budget deviation from "server proxy only" — documented in API_ARCHITECTURE.md)
+- `VITE_AUDIUS_API_BASE`, `VITE_AUDIUS_APP_NAME` — optional Audius overrides (defaults work; read-only Audius needs **no key**)
 - `GEMINI_API_KEY` (server-side only, future `/api/classify` route)
-- `YOUTUBE_DATA_API_KEY`, `SOUNDCLOUD_CLIENT_ID` (server-side only, future provider proxies)
+- `SOUNDCLOUD_CLIENT_ID` (server-side only, future provider proxy — provider stays disabled until free credentials exist)
 - `VITE_FIREBASE_*` (optional for external non-AI-Studio hosting)
 
 ## 9. Connecting New UI Components to Firestore
@@ -89,8 +91,17 @@ See `/.env.example`. Do **not** commit real secrets or service account JSON file
 
 ## 10. Known Limitations & Unfinished Integrations
 
+> Milestone 2 (provider integrations) is complete: `src/providers/*`
+> (Audius + YouTube adapters, deterministic content rules, genre mapping,
+> status/quota store), `src/hooks/useProviderTracks.ts`,
+> `src/components/{ProviderSection,ProviderStatusPanel}.tsx`,
+> `trackService.importDiscoveredTrack()`, provider sections wired into
+> Discover/Phonk/Genres/Search/Edits, Admin + Settings dashboards,
+> `scripts/providerTests.ts` (`npm run test:providers`), `PROVIDER_SETUP.md`,
+> `.env.example`. No Firestore schema, rules, or billing changes.
+
 1. **Email/Password Auth Provider:** Code is ready, but the provider must be toggled ON manually inside Firebase Console → Authentication → Sign-in method.
-2. **External Music Streaming:** Audius, YouTube Data API v3, and SoundCloud adapters are interfaces only (no live credentials configured). The global player bar is intentionally an honest placeholder until authorized streams are wired.
+2. **External Music Streaming (updated — Milestone 2):** Audius is **live** (keyless read-only: search, trending, artists, official stream playback). YouTube Data API v3 is **live** once `VITE_YOUTUBE_DATA_API_KEY` is set (music-category search, official embedded playback, quota-guarded); without a key it shows an honest disconnected state. SoundCloud remains disabled (partner credentials unavailable at ₹0). Provider results are local-only until an admin imports them as `pending` catalogue entries — see `PROVIDER_SETUP.md`.
 3. **AI Classification Backend:** `/api/classify` server route using Gemini is not yet implemented; `unconfiguredGeminiClassifier` throws explicitly until connected.
 4. **Admin Custom Claims / Moderation Dashboard:** Admin UI currently covers genre creation, starter seeding, and diagnostics. Full moderation queue triage UI can be built in Arena AI against `/moderationQueue` and `/reports`.
 5. **Composite Indexes:** Declared in `firestore.indexes.json` (client services include safe fallbacks while indexes deploy).
