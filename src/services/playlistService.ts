@@ -177,6 +177,33 @@ export async function removeTrackFromPlaylist(playlistId: string, trackId: strin
   }
 }
 
+/**
+ * Persist a new track order for a playlist. Uses the existing `trackIds`
+ * field only — no schema or security-rules change. The caller re-resolves
+ * track documents from the local catalogue afterwards.
+ */
+export async function reorderPlaylistTracks(playlistId: string, trackIds: string[]): Promise<void> {
+  const safeId = assertValidId(playlistId, 'playlistId');
+  const clean = sanitizeStringArray(trackIds, LIMITS.PLAYLIST_TRACKS_MAX, LIMITS.ID_MAX);
+  const unique = [...new Set(clean)];
+  if (unique.length !== clean.length) {
+    throw new Error('Playlist order contains duplicate track ids.');
+  }
+  try {
+    const ref = doc(db, PLAYLISTS_COL, safeId);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) throw new Error('Playlist not found.');
+    // Ownership is enforced by Firestore security rules — a non-owner write
+    // fails server-side; no client-side bypass exists or is attempted.
+    await updateDoc(ref, {
+      trackIds: unique,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `${PLAYLISTS_COL}/${safeId}`);
+  }
+}
+
 export async function deletePlaylist(playlistId: string): Promise<void> {
   const safeId = assertValidId(playlistId, 'playlistId');
   try {

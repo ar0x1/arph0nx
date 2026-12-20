@@ -441,6 +441,97 @@ export function SettingsView() {
             />
           </div>
 
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#222222] pt-4">
+            <div>
+              <p className="text-sm font-semibold text-[#F5F5F5]">Repeat mode</p>
+              <p className="text-xs text-[#9E9E9E] mt-0.5">
+                Off, repeat the queue, or repeat the current track.
+              </p>
+            </div>
+            <div className="flex border border-[#303030]" role="radiogroup" aria-label="Repeat mode">
+              {(
+                [
+                  ['off', 'Off'],
+                  ['queue', 'Queue'],
+                  ['track', 'Track'],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={player.repeatMode === value}
+                  onClick={() => player.setRepeatMode(value)}
+                  className={`px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    player.repeatMode === value
+                      ? 'bg-[#F5F5F5] text-[#090909]'
+                      : 'text-[#A3A3A3] hover:text-[#F5F5F5]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#222222] pt-4">
+            <div>
+              <p className="text-sm font-semibold text-[#F5F5F5]">Shuffle new queues</p>
+              <p className="text-xs text-[#9E9E9E] mt-0.5">
+                Automatically shuffle playlists and lists when they start playing.
+              </p>
+            </div>
+            <Chip
+              label={player.shufflePref ? 'On' : 'Off'}
+              active={player.shufflePref}
+              onClick={() => player.setShufflePref(!player.shufflePref)}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#222222] pt-4">
+            <div>
+              <p className="text-sm font-semibold text-[#F5F5F5]">Player display</p>
+              <p className="text-xs text-[#9E9E9E] mt-0.5">
+                Auto-open the full-screen player when a track starts, or keep the mini bar.
+              </p>
+            </div>
+            <div className="flex border border-[#303030]" role="radiogroup" aria-label="Player display">
+              {(
+                [
+                  [false, 'Mini bar'],
+                  [true, 'Auto full player'],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  role="radio"
+                  aria-checked={player.autoExpand === value}
+                  onClick={() => player.setAutoExpand(value)}
+                  className={`px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    player.autoExpand === value
+                      ? 'bg-[#F5F5F5] text-[#090909]'
+                      : 'text-[#A3A3A3] hover:text-[#F5F5F5]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#222222] pt-4">
+            <div>
+              <p className="text-sm font-semibold text-[#F5F5F5]">Keyboard controls</p>
+              <p className="text-xs text-[#9E9E9E] mt-0.5">
+                Space play/pause · ←/→ seek · ↑/↓ volume · M mute · N/P next/previous · Esc minimize.
+              </p>
+            </div>
+            <span className="font-mono text-[10px] uppercase tracking-widest border border-[#303030] px-2 py-1 text-[#9E9E9E]">
+              Enabled
+            </span>
+          </div>
+
           <div className="border-t border-[#222222] pt-4 space-y-2">
             <div>
               <p className="text-sm font-semibold text-[#F5F5F5]">Demo catalogue content</p>

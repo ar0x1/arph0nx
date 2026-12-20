@@ -170,3 +170,64 @@ testing); YT "trending" is relevance-ordered (no YT trending endpoint) and
 labelled as such; duplicate scans cover loaded pages (exact provider-id
 uniqueness is server-side); discovery activity log is browser-local.
 
+## 12. Milestone 4 — Advanced Music Player & Playlists (2026-12-20)
+
+Implementation milestone on the existing foundation — no redesign, no schema
+or rules changes, ₹0/Spark only. Branch note: spec asked for
+`feat/advanced-music-player`; session rules fixed work on
+`arena/1367ec46-arph0nx` (PR #1 updated).
+
+### Player core (`src/player/`)
+
+| File | Purpose |
+| --- | --- |
+| `playerContext.tsx` | Centralized state above the views: single shared `<audio>`, queue + repeat/shuffle/mute/expanded state, persisted prefs (localStorage), keyboard transport, embed host attachment, failure-skip recovery (`attemptedRef`), one-retry native stream handling |
+| `queueLogic.ts` | Pure queue ops: append/play-next/remove/move (index-correcting)/shuffle (current preserved)/`endedNextIndex` repeat+auto-advance decisions |
+| `audiusPlayback.ts` | Audius adapter: rights-gated `resolveAudiusStream` (official API endpoint, re-resolved per play, never persisted/downloaded) + `shouldRetryStream` |
+| `youtubePlayback.ts` | Official IFrame Player API controller with nocookie-embed fallback, state/error mapping, volume/seek, autoplay-honesty timer |
+
+### UI
+
+- `GlobalPlayerBar` — mini player: seekable timeline (native + controllable
+  embed), context mute, expand button (desktop + mobile), QueueList flyout.
+- `ExpandedPlayer` (NEW) — full-screen dialog: hero artwork or docked embed
+  stage, badges, timeline, transport (shuffle/repeat cycle), volume, source
+  link, favorite, add-to-playlist, inline queue, attribution. Esc minimizes,
+  body scroll locked.
+- `YouTubeStage` (NEW) — the single official-player mount (mini bottom-right
+  / expanded hero), never duplicated.
+- `QueueList` (NEW) — shared upcoming list: play, move up/down, remove
+  (current protected), shuffle, clear.
+- `TrackCard` / `TrackList` — add-to-queue + play-next actions with toasts.
+- `LibraryView` — favorites: Play favorites / Add all to queue; playlists:
+  Edit (title/desc/visibility), Add to queue, per-row reorder (persisted via
+  `reorderPlaylistTracks`); history: Completed/progress badges, Play again,
+  Clear history.
+- `SettingsView` — repeat mode, shuffle-on-load, player display (auto full
+  player), keyboard-controls reference; volume + auto-advance already there.
+
+### Services (additive only)
+
+- `playlistService.reorderPlaylistTracks` — full ordered `trackIds` write
+  (existing field, validated/deduped; no schema change).
+- `historyService.clearListeningHistory` — bounded (≤100) delete pass.
+- `services/historyPolicy.ts` (NEW, pure) — start/progress/completion
+  thresholds: **max 3 writes per track play**, never per-tick.
+- `appContext` — history effect rewritten around `historyWritePlan`
+  (synchronous slot reservation, throttled progress, one completion write).
+
+### Verification (2026-12-20)
+
+`npm run lint` 0 · `npm run build` OK · `npm run test` → **test:providers
+228 passed + test:player 116 passed** · `npx eslint firestore.rules` 0 ·
+`node scripts/smoke.mjs` SMOKE OK (20 checks incl. play → bar title →
+expand → Esc minimize) · dev preview :3000 → 200.
+
+### Known limitations
+
+Fallback (no-API) YouTube iframe has no programmatic seek/volume — the
+official player's own controls remain; player prefs are per-device
+(localStorage); jsdom stubs media, so real Audius/YouTube playback needs a
+browser (YouTube search still needs `VITE_YOUTUBE_DATA_API_KEY`; embeds do
+not).
+

@@ -29,7 +29,12 @@ import { listActiveGenres } from '../services/genreService';
 import { listApprovedTracks } from '../services/trackService';
 import { addFavorite, listFavorites, removeFavorite } from '../services/favoriteService';
 import { listUserPlaylists } from '../services/playlistService';
-import { listListeningHistory, recordListeningEvent } from '../services/historyService';
+import {
+  listListeningHistory,
+  recordListeningEvent,
+  updateListeningProgress,
+} from '../services/historyService';
+import { historyWritePlan } from '../services/historyPolicy';
 import { DEMO_TRACKS, isDemoTrack } from '../data/demoCatalog';
 import { isDiscoveryTrackId } from '../providers/providerInterfaces';
 import { withTimeout } from '../utils/withTimeout';
@@ -210,21 +215,77 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return unsub;
   }, [reloadCatalog, refreshLibrary]);
 
-  // Log listening history when playback starts (verified emails only, per rules).
-  const lastLoggedTrackRef = useRef<string | null>(null);
-  const { currentTrack, status } = player;
+  // Listening history with write thresholds (historyPolicy): at most
+  // start + one progress update + completion per track play — never a
+  // Firestore write on every progress event. Verified emails only.
+  const { currentTrack, status, elapsed, duration } = player;
+  const historyEntryRef = useRef<{
+    trackId: string;
+    entryId: string;
+    lastWritten: number;
+    completed: boolean;
+  } | null>(null);
+
   useEffect(() => {
-    if (!user?.emailVerified || !currentTrack || status !== 'playing') return;
+    if (!user?.emailVerified || !currentTrack) return;
     if (isDemoTrack(currentTrack) || isDiscoveryTrackId(currentTrack.id)) return;
-    if (lastLoggedTrackRef.current === currentTrack.id) return;
-    lastLoggedTrackRef.current = currentTrack.id;
-    void recordListeningEvent(user.uid, currentTrack, 0, false)
-      .then(() => listListeningHistory(user.uid))
-      .then((latest) => setHistory(latest))
-      .catch(() => {
-        // Non-blocking history log.
+    if (status !== 'playing' && status !== 'paused') return;
+
+    const entry = historyEntryRef.current;
+    const sameTrack = entry?.trackId === currentTrack.id;
+    const plan = historyWritePlan(
+      elapsed,
+      duration,
+      sameTrack,
+      sameTrack ? entry.lastWritten : 0,
+      sameTrack ? entry.completed : false
+    );
+
+    if (plan.shouldRecordStart) {
+      if (status !== 'playing') return;
+      // Reserve the slot synchronously so a fast track-skip cannot double-log.
+      historyEntryRef.current = {
+        trackId: currentTrack.id,
+        entryId: '',
+        lastWritten: 0,
+        completed: false,
+      };
+      const track = currentTrack;
+      void recordListeningEvent(user.uid, track, 0, false)
+        .then((created) => {
+          const cur = historyEntryRef.current;
+          if (cur && cur.trackId === track.id) cur.entryId = created.id;
+          return listListeningHistory(user.uid);
+        })
+        .then((latest) => setHistory(latest))
+        .catch(() => {
+          // Non-blocking history log.
+        });
+      return;
+    }
+
+    if (!sameTrack || !entry || !entry.entryId || entry.completed) return;
+
+    if (plan.shouldComplete) {
+      entry.completed = true;
+      const entryId = entry.entryId;
+      void updateListeningProgress(user.uid, entryId, Math.round(elapsed), true)
+        .then(() => listListeningHistory(user.uid))
+        .then((latest) => setHistory(latest))
+        .catch(() => {
+          // Non-blocking.
+        });
+      return;
+    }
+
+    if (plan.shouldWriteProgress) {
+      entry.lastWritten = elapsed;
+      const entryId = entry.entryId;
+      void updateListeningProgress(user.uid, entryId, Math.round(elapsed), false).catch(() => {
+        // Non-blocking.
       });
-  }, [user, currentTrack, status]);
+    }
+  }, [user, currentTrack, status, elapsed, duration]);
 
   const toggleFavorite = useCallback(
     async (track: Track) => {

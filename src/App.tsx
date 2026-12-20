@@ -7,6 +7,8 @@ import { MobileNav } from './components/layout/MobileNav';
 import { AuthModal } from './components/AuthModal';
 import { AddToPlaylistModal } from './components/AddToPlaylistModal';
 import { GlobalPlayerBar } from './components/GlobalPlayerBar';
+import { ExpandedPlayer } from './components/ExpandedPlayer';
+import { YouTubeStage } from './components/YouTubeStage';
 import { ErrorState } from './components/ui/States';
 import { DiscoverView } from './views/DiscoverView';
 import { PhonkView } from './views/PhonkView';
@@ -125,6 +127,12 @@ function Shell() {
         isFavorite={Boolean(player.currentTrack && app.favoriteIds.has(player.currentTrack.id))}
         onToggleFavorite={() => player.currentTrack && void app.toggleFavorite(player.currentTrack)}
       />
+
+      {/* Full-screen expanded listening experience (also the mobile player). */}
+      <ExpandedPlayer />
+
+      {/* Single official YouTube player mount — mini stage or expanded hero. */}
+      <YouTubeStage />
 
       <Toast />
 

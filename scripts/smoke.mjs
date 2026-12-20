@@ -149,6 +149,59 @@ try {
     checks.push([`view ${navLabel}`, ok]);
   }
 
+  // ---------------------------------------------------------------------------
+  // Milestone 4: universal player interaction (single shared <audio> instance).
+  // jsdom has no media engine — stub play/pause/load like a browser would.
+  // ---------------------------------------------------------------------------
+  const mediaProto = window.HTMLMediaElement.prototype;
+  for (const [name, fn] of [
+    ['play', () => Promise.resolve()],
+    ['pause', () => {}],
+    ['load', () => {}],
+  ]) {
+    Object.defineProperty(mediaProto, name, {
+      configurable: true,
+      writable: true,
+      value: fn,
+    });
+  }
+
+  const firstPlay = [...window.document.querySelectorAll('button[aria-label^="Play "]')].find(
+    (b) => !b.disabled
+  );
+  // Capture the title BEFORE clicking — the label flips to "Pause …" once
+  // the track starts playing.
+  const playedTitle = firstPlay
+    ? (firstPlay.getAttribute('aria-label') || '').replace(/^Play /, '')
+    : '';
+  if (firstPlay) {
+    firstPlay.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+  }
+  await wait(700);
+  const playerRegion = window.document.querySelector(
+    '[role="region"][aria-label="Music player"]'
+  );
+  checks.push([
+    'player: selected track appears in bar',
+    Boolean(firstPlay && playerRegion && (playerRegion.textContent || '').includes(playedTitle)),
+  ]);
+
+  const expandBtn = window.document.querySelector('button[aria-label="Expand player"]');
+  if (expandBtn) {
+    expandBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+  }
+  await wait(450);
+  const fullDialog = () =>
+    window.document.querySelector('[role="dialog"][aria-label="Full player"]');
+  checks.push([
+    'player: expanded full player opens',
+    Boolean(fullDialog() && (fullDialog().textContent || '').includes('Now playing')),
+  ]);
+
+  window.dispatchEvent(new window.KeyboardEvent('keydown', { code: 'Escape', bubbles: true }));
+  await wait(450);
+  checks.push(['player: escape minimizes full player', !fullDialog()]);
+
   // Let the catalogue request timeout fire (offline) and confirm the honest
   // demo-content fallback appears with its label.
   await wait(9500);

@@ -99,6 +99,24 @@ export async function updateListeningProgress(
   }
 }
 
+/**
+ * Clear the entire listening history (bounded to the most recent 100
+ * entries per pass — the same cap as listListeningHistory).
+ */
+export async function clearListeningHistory(userId: string): Promise<number> {
+  const safeUid = assertValidId(userId, 'userId');
+  try {
+    const snap = await getDocs(
+      query(historyCollection(safeUid), orderBy('playedAt', 'desc'), limit(100))
+    );
+    const docs = snap.docs;
+    await Promise.all(docs.map((d) => deleteDoc(d.ref)));
+    return docs.length;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `users/${safeUid}/listeningHistory`);
+  }
+}
+
 export async function deleteHistoryEntry(userId: string, entryId: string): Promise<void> {
   const safeUid = assertValidId(userId, 'userId');
   const safeEntryId = assertValidId(entryId, 'entryId');

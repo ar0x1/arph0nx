@@ -1,7 +1,8 @@
-import { Heart, Pause, Play, Video, ExternalLink } from 'lucide-react';
+import { Heart, Pause, Play, Video, ExternalLink, ListPlus } from 'lucide-react';
 import { CONTENT_TYPE_LABELS, type Track } from '../types/models';
 import { isDemoTrack } from '../data/demoCatalog';
-import { isEmbedPlayable, playbackSupport } from '../player/playerContext';
+import { isEmbedPlayable, playbackSupport, usePlayer } from '../player/playerContext';
+import { useApp } from '../app/appContext';
 
 interface TrackCardProps {
   track: Track;
@@ -32,6 +33,9 @@ export function TrackCard({
   onToggleFavorite,
   className = '',
 }: TrackCardProps) {
+  const player = usePlayer();
+  const app = useApp();
+
   const active = track.id === currentTrackId;
   const demo = isDemoTrack(track);
   const support = playbackSupport(track);
@@ -113,16 +117,30 @@ export function TrackCard({
             {track.primaryGenre} · {formatDuration(track.durationSec)}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => onToggleFavorite(track)}
-          aria-label={isFavorite ? `Remove ${track.title} from favorites` : `Save ${track.title} to favorites`}
-          className={`p-1.5 shrink-0 transition-colors cursor-pointer ${
-            isFavorite ? 'text-[#F5F5F5]' : 'text-[#737373] hover:text-[#F5F5F5]'
-          }`}
-        >
-          <Heart className={`w-4 h-4 ${isFavorite ? 'fill-[#F5F5F5]' : ''}`} aria-hidden="true" />
-        </button>
+        <div className="flex items-center shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              const added = player.addToQueue(track);
+              app.notify(added > 0 ? 'Added to queue.' : 'Could not add to queue.');
+            }}
+            aria-label={`Add ${track.title} to queue`}
+            title="Add to queue"
+            className="p-1.5 text-[#737373] hover:text-[#F5F5F5] transition-colors cursor-pointer"
+          >
+            <ListPlus className="w-4 h-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onToggleFavorite(track)}
+            aria-label={isFavorite ? `Remove ${track.title} from favorites` : `Save ${track.title} to favorites`}
+            className={`p-1.5 shrink-0 transition-colors cursor-pointer ${
+              isFavorite ? 'text-[#F5F5F5]' : 'text-[#737373] hover:text-[#F5F5F5]'
+            }`}
+          >
+            <Heart className={`w-4 h-4 ${isFavorite ? 'fill-[#F5F5F5]' : ''}`} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {track.playbackMode === 'external_link' && (

@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  ChevronUp,
   Disc3,
   Heart,
   ListMusic,
   Loader2,
   Pause,
   Play,
+  Shuffle,
   SkipBack,
   SkipForward,
+  Trash2,
   Volume2,
   VolumeX,
   X,
@@ -18,7 +21,7 @@ import {
   playbackSupport,
   usePlayer,
 } from '../player/playerContext';
-import { EmbedPreview } from './EmbedPreview';
+import { QueueList } from './QueueList';
 
 interface GlobalPlayerBarProps {
   isFavorite: boolean;
@@ -42,27 +45,27 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
   const {
     currentTrack,
     queue,
-    queueIndex,
     isPlaying,
     status,
     errorMessage,
     elapsed,
     duration,
     volume,
+    muted,
     source,
-    embedActive,
+    embedControllable,
     togglePlay,
     next,
     prev,
     seek,
     setVolume,
-    closeEmbed,
-    playQueue,
+    toggleMute,
+    setExpanded,
+    shuffleQueueNow,
+    clearQueue,
   } = player;
 
   const [queueOpen, setQueueOpen] = useState(false);
-  const [muted, setMuted] = useState(false);
-  const lastVolumeRef = useRef(volume);
   const queueRef = useRef<HTMLDivElement | null>(null);
 
   // Close the queue panel on outside click / Escape.
@@ -86,6 +89,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
 
   const support = currentTrack ? playbackSupport(currentTrack) : null;
   const native = currentTrack ? isNativePlayable(currentTrack) : false;
+  const timelineLive = native || embedControllable;
   const demo = currentTrack ? isDemoTrack(currentTrack) : false;
   const progressPct = duration > 0 ? Math.min((elapsed / duration) * 100, 100) : 0;
 
@@ -99,28 +103,8 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
     return support?.label ?? 'Ready';
   })();
 
-  const toggleMute = () => {
-    if (muted) {
-      setVolume(lastVolumeRef.current || 0.8);
-      setMuted(false);
-    } else {
-      lastVolumeRef.current = volume || 0.8;
-      setVolume(0);
-      setMuted(true);
-    }
-  };
-
   return (
     <div className="fixed bottom-0 inset-x-0 z-40" role="region" aria-label="Music player">
-      {/* Official embed panel */}
-      {embedActive && currentTrack && (
-        <div className="px-4 pb-2 flex justify-end pointer-events-none">
-          <div className="pointer-events-auto w-full sm:w-96 border border-[#3A3A3A] bg-[#0B0B0B] shadow-2xl">
-            <EmbedPreview track={currentTrack} onClose={closeEmbed} label="Now playing · embed" />
-          </div>
-        </div>
-      )}
-
       {/* Queue panel */}
       {queueOpen && (
         <div
@@ -135,49 +119,36 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
                 Queue · {queue.length} track{queue.length === 1 ? '' : 's'}
                 {source ? ` · ${source}` : ''}
               </p>
-              <button
-                type="button"
-                onClick={() => setQueueOpen(false)}
-                aria-label="Close queue"
-                className="p-1 text-[#A3A3A3] hover:text-[#F5F5F5] cursor-pointer"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={shuffleQueueNow}
+                  disabled={queue.length < 2}
+                  aria-label="Shuffle queue"
+                  className="p-1 text-[#A3A3A3] hover:text-[#F5F5F5] disabled:opacity-30 cursor-pointer"
+                >
+                  <Shuffle className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={clearQueue}
+                  disabled={queue.length === 0}
+                  aria-label="Clear queue"
+                  className="p-1 text-[#A3A3A3] hover:text-[#F5F5F5] disabled:opacity-30 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setQueueOpen(false)}
+                  aria-label="Close queue"
+                  className="p-1 text-[#A3A3A3] hover:text-[#F5F5F5] cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
-            {queue.length === 0 ? (
-              <p className="px-4 py-5 text-xs text-[#A3A3A3]">The queue is empty.</p>
-            ) : (
-              <ul className="divide-y divide-[#1A1A1A]">
-                {queue.map((t, idx) => (
-                  <li key={`${t.id}-${idx}`}>
-                    <button
-                      type="button"
-                      onClick={() => playQueue(queue, idx, source ?? 'Queue')}
-                      className={`w-full text-left px-4 py-2.5 flex items-center gap-3 transition-colors cursor-pointer ${
-                        idx === queueIndex ? 'bg-[#171717]' : 'hover:bg-[#121212]'
-                      }`}
-                    >
-                      <span className="font-mono text-[10px] text-[#737373] tabular-nums w-5 shrink-0">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-xs font-semibold text-[#F5F5F5] truncate">
-                          {t.title}
-                        </span>
-                        <span className="block text-[11px] text-[#9E9E9E] truncate">
-                          {t.artistName}
-                        </span>
-                      </span>
-                      {idx === queueIndex && isPlaying && (
-                        <span className="font-mono text-[9px] uppercase tracking-widest text-[#F5F5F5] shrink-0">
-                          On
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <QueueList compact onPick={() => setQueueOpen(false)} />
           </div>
         </div>
       )}
@@ -187,16 +158,16 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
         {/* Progress line (seekable for native audio) */}
         <div className="relative h-[3px] w-full bg-[#1F1F1F] group">
           <div
-            className={`h-full ${native ? 'bg-[#F5F5F5]' : 'bg-[#525252]'}`}
+            className={`h-full ${timelineLive ? 'bg-[#F5F5F5]' : 'bg-[#525252]'}`}
             style={{ width: `${progressPct}%` }}
           />
-          {native && (
+          {timelineLive && duration > 0 && (
             <input
               type="range"
               min={0}
               max={Math.max(duration, 1)}
               step={0.5}
-              value={elapsed}
+              value={Math.min(elapsed, duration)}
               onChange={(e) => seek(Number(e.target.value))}
               aria-label="Playback position"
               className="absolute left-0 right-0 top-0 w-full h-3 opacity-0 hover:opacity-100 focus:opacity-100 cursor-pointer"
@@ -284,7 +255,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
           {/* Time, volume, queue, favorite */}
           <div className="hidden md:flex items-center justify-end gap-2 flex-1">
             <span className="font-mono text-xs text-[#9E9E9E] tabular-nums mr-1">
-              {native && duration > 0
+              {timelineLive && duration > 0
                 ? `${formatTime(elapsed)} / ${formatTime(duration)}`
                 : '--:-- / --:--'}
             </span>
@@ -292,9 +263,9 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
             <button
               type="button"
               onClick={toggleMute}
-              disabled={!native}
+              disabled={!timelineLive}
               aria-label={muted ? 'Unmute' : 'Mute'}
-              title={native ? 'Volume' : 'Volume applies to native audio playback'}
+              title={timelineLive ? 'Mute' : 'Volume applies to native audio and official YouTube playback'}
               className="p-2 text-[#9E9E9E] hover:text-[#F5F5F5] disabled:opacity-30 cursor-pointer"
             >
               {muted || volume === 0 ? (
@@ -310,10 +281,11 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
               step={0.05}
               value={muted ? 0 : volume}
               onChange={(e) => {
-                setVolume(Number(e.target.value));
-                setMuted(Number(e.target.value) === 0);
+                const v = Number(e.target.value);
+                setVolume(v);
+                if (muted && v > 0) toggleMute();
               }}
-              disabled={!native}
+              disabled={!timelineLive}
               aria-label="Volume"
               className="range-mono w-20 disabled:opacity-30"
             />
@@ -342,6 +314,17 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
             >
               <ListMusic className="w-4 h-4" aria-hidden="true" />
             </button>
+
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              disabled={!currentTrack}
+              aria-label="Expand player"
+              title="Full player"
+              className="p-2 text-[#9E9E9E] hover:text-[#F5F5F5] disabled:opacity-30 cursor-pointer"
+            >
+              <ChevronUp className="w-4 h-4" aria-hidden="true" />
+            </button>
           </div>
 
           {/* Compact mobile utilities */}
@@ -366,6 +349,15 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
               className={`p-2 cursor-pointer ${queueOpen ? 'text-[#F5F5F5]' : 'text-[#9E9E9E]'}`}
             >
               <ListMusic className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              disabled={!currentTrack}
+              aria-label="Expand player"
+              className="p-2 text-[#9E9E9E] hover:text-[#F5F5F5] disabled:opacity-30 cursor-pointer"
+            >
+              <ChevronUp className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>

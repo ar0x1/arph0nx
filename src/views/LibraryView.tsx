@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ArrowLeft, Play, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, ListPlus, Pencil, Play, Trash2 } from 'lucide-react';
 import { useApp } from '../app/appContext';
 import { usePlayer } from '../player/playerContext';
 import {
@@ -11,10 +11,16 @@ import {
   type Track,
 } from '../types/models';
 import { resendVerificationEmail } from '../services/authService';
-import { createPlaylist, deletePlaylist, removeTrackFromPlaylist } from '../services/playlistService';
+import {
+  createPlaylist,
+  deletePlaylist,
+  removeTrackFromPlaylist,
+  reorderPlaylistTracks,
+  updatePlaylistMetadata,
+} from '../services/playlistService';
 import { submitTrackForReview, getTrackById } from '../services/trackService';
 import { removeFavorite } from '../services/favoriteService';
-import { deleteHistoryEntry } from '../services/historyService';
+import { clearListeningHistory, deleteHistoryEntry } from '../services/historyService';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { EmptyState } from '../components/ui/States';
 import { TrackList } from '../components/TrackList';
@@ -49,6 +55,12 @@ export function LibraryView() {
   const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
   const [playlistTracks, setPlaylistTracks] = useState<Track[]>([]);
   const [playlistLoading, setPlaylistLoading] = useState(false);
+
+  // Playlist metadata editing (rename / description / visibility)
+  const [editingPlaylist, setEditingPlaylist] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDesc, setEditDesc] = useState('');
+  const [editVisibility, setEditVisibility] = useState<PlaylistVisibility>(PlaylistVisibility.PRIVATE);
 
   // Submission form
   const [subTitle, setSubTitle] = useState('');
@@ -170,6 +182,62 @@ export function LibraryView() {
       await app.refreshLibrary();
     } catch (err) {
       setFeedback(err instanceof Error ? err.message : 'Could not remove track.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleReorderTrack = async (trackId: string, dir: -1 | 1) => {
+    if (!selectedPlaylist) return;
+    const ids = [...selectedPlaylist.trackIds];
+    const idx = ids.indexOf(trackId);
+    const target = idx + dir;
+    if (idx === -1 || target < 0 || target >= ids.length) return;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const tmp = ids[idx];
+      ids[idx] = ids[target];
+      ids[target] = tmp;
+      await reorderPlaylistTracks(selectedPlaylist.playlistId, ids);
+      await app.refreshLibrary();
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'Could not reorder tracks.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSavePlaylistMeta = async () => {
+    if (!selectedPlaylist) return;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      await updatePlaylistMetadata(selectedPlaylist.playlistId, {
+        title: editTitle,
+        description: editDesc,
+        visibility: editVisibility,
+      });
+      setEditingPlaylist(false);
+      setFeedback('Playlist updated in Firestore.');
+      await app.refreshLibrary();
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'Could not update playlist.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleClearHistory = async () => {
+    if (!window.confirm('Clear your entire listening history?')) return;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const cleared = await clearListeningHistory(user.uid);
+      setFeedback(`Cleared ${cleared} history entr${cleared === 1 ? 'y' : 'ies'}.`);
+      await app.refreshLibrary();
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'Could not clear history.');
     } finally {
       setBusy(false);
     }
@@ -297,6 +365,32 @@ export function LibraryView() {
             <EmptyState message="No favorites saved yet. Use the heart button on any catalog entry." />
           ) : (
             <>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={resolvedFavTracks.length === 0}
+                  onClick={() =>
+                    resolvedFavTracks.length > 0 &&
+                    player.playQueue(resolvedFavTracks, 0, 'Favorites')
+                  }
+                  className="px-4 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+                >
+                  Play favorites
+                </button>
+                <button
+                  type="button"
+                  disabled={resolvedFavTracks.length === 0}
+                  onClick={() => {
+                    const added = player.addToQueue(resolvedFavTracks);
+                    app.notify(
+                      added > 0 ? `Added ${added} favorite${added === 1 ? '' : 's'} to queue.` : 'Nothing to queue.'
+                    );
+                  }}
+                  className="flex items-center gap-1.5 px-4 py-2 border border-[#404040] text-[#F5F5F5] text-xs font-semibold hover:border-[#F5F5F5] disabled:opacity-50 cursor-pointer"
+                >
+                  <ListPlus className="w-3.5 h-3.5" aria-hidden="true" /> Add all to queue
+                </button>
+              </div>
               <TrackList
                 tracks={resolvedFavTracks}
                 currentTrackId={player.currentTrack?.id ?? null}
@@ -453,7 +547,7 @@ export function LibraryView() {
                 >
                   <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" /> All playlists
                 </button>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     disabled={playlistTracks.length === 0}
@@ -467,6 +561,34 @@ export function LibraryView() {
                   </button>
                   <button
                     type="button"
+                    disabled={playlistTracks.length === 0}
+                    onClick={() => {
+                      const added = player.addToQueue(playlistTracks);
+                      app.notify(
+                        added > 0
+                          ? `Added ${added} track${added === 1 ? '' : 's'} to queue.`
+                          : 'Nothing to queue.'
+                      );
+                    }}
+                    className="flex items-center gap-1.5 px-4 py-2 border border-[#404040] text-[#F5F5F5] text-xs font-semibold hover:border-[#F5F5F5] disabled:opacity-50 cursor-pointer"
+                  >
+                    <ListPlus className="w-3.5 h-3.5" aria-hidden="true" /> Add to queue
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditTitle(selectedPlaylist.title);
+                      setEditDesc(selectedPlaylist.description);
+                      setEditVisibility(selectedPlaylist.visibility);
+                      setEditingPlaylist((v) => !v);
+                    }}
+                    aria-expanded={editingPlaylist}
+                    className="flex items-center gap-1.5 px-4 py-2 border border-[#404040] text-[#F5F5F5] text-xs font-semibold hover:border-[#F5F5F5] cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" aria-hidden="true" /> Edit
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => void handleDeletePlaylist(selectedPlaylist)}
                     className="px-4 py-2 border border-[#404040] text-[#F5F5F5] text-xs font-semibold hover:border-[#F5F5F5] cursor-pointer"
                   >
@@ -474,6 +596,79 @@ export function LibraryView() {
                   </button>
                 </div>
               </div>
+
+              {editingPlaylist && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void handleSavePlaylistMeta();
+                  }}
+                  className="border border-[#262626] bg-[#0F0F0F] p-4 space-y-3"
+                >
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+                    Edit playlist details
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="pl-edit-title" className="block text-xs text-[#A3A3A3] mb-1">
+                        Title
+                      </label>
+                      <input
+                        id="pl-edit-title"
+                        required
+                        maxLength={120}
+                        value={editTitle}
+                        onChange={(e) => setEditTitle(e.target.value)}
+                        className="w-full px-3 py-2 bg-[#090909] border border-[#303030] text-sm text-[#F5F5F5]"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="pl-edit-vis" className="block text-xs text-[#A3A3A3] mb-1">
+                        Visibility
+                      </label>
+                      <select
+                        id="pl-edit-vis"
+                        value={editVisibility}
+                        onChange={(e) => setEditVisibility(e.target.value as PlaylistVisibility)}
+                        className="w-full px-3 py-2 bg-[#090909] border border-[#303030] text-sm text-[#F5F5F5]"
+                      >
+                        <option value={PlaylistVisibility.PRIVATE}>Private</option>
+                        <option value={PlaylistVisibility.UNLISTED}>Unlisted</option>
+                        <option value={PlaylistVisibility.PUBLIC}>Public</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label htmlFor="pl-edit-desc" className="block text-xs text-[#A3A3A3] mb-1">
+                      Description
+                    </label>
+                    <textarea
+                      id="pl-edit-desc"
+                      rows={2}
+                      maxLength={500}
+                      value={editDesc}
+                      onChange={(e) => setEditDesc(e.target.value)}
+                      className="w-full px-3 py-2 bg-[#090909] border border-[#303030] text-sm text-[#F5F5F5]"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="submit"
+                      disabled={busy}
+                      className="px-4 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+                    >
+                      Save changes
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingPlaylist(false)}
+                      className="px-4 py-2 border border-[#404040] text-[#F5F5F5] text-xs font-semibold hover:border-[#F5F5F5] cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
 
               <SectionHeader
                 as="h3"
@@ -505,18 +700,43 @@ export function LibraryView() {
                   <p className="px-1 py-2 font-mono text-[10px] uppercase tracking-widest text-[#737373]">
                     Manage tracks
                   </p>
-                  {playlistTracks.map((t) => (
+                  {playlistTracks.map((t, manageIdx) => (
                     <div key={t.id} className="flex items-center justify-between gap-3 px-1 py-2.5">
-                      <span className="text-xs text-[#B3B3B3] truncate">{t.title}</span>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void handleRemoveFromPlaylist(t.id)}
-                        aria-label={`Remove ${t.title} from playlist`}
-                        className="p-1.5 text-[#8C8C8C] hover:text-[#F5F5F5] cursor-pointer disabled:opacity-50"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
+                      <span className="text-xs text-[#B3B3B3] truncate">
+                        <span className="font-mono text-[10px] text-[#737373] tabular-nums mr-2">
+                          {String(manageIdx + 1).padStart(2, '0')}
+                        </span>
+                        {t.title}
+                      </span>
+                      <div className="flex items-center shrink-0">
+                        <button
+                          type="button"
+                          disabled={busy || manageIdx === 0}
+                          onClick={() => void handleReorderTrack(t.id, -1)}
+                          aria-label={`Move ${t.title} up`}
+                          className="p-1.5 text-[#8C8C8C] hover:text-[#F5F5F5] cursor-pointer disabled:opacity-30 disabled:cursor-default"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy || manageIdx === playlistTracks.length - 1}
+                          onClick={() => void handleReorderTrack(t.id, 1)}
+                          aria-label={`Move ${t.title} down`}
+                          className="p-1.5 text-[#8C8C8C] hover:text-[#F5F5F5] cursor-pointer disabled:opacity-30 disabled:cursor-default"
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleRemoveFromPlaylist(t.id)}
+                          aria-label={`Remove ${t.title} from playlist`}
+                          className="p-1.5 text-[#8C8C8C] hover:text-[#F5F5F5] cursor-pointer disabled:opacity-50"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -529,12 +749,24 @@ export function LibraryView() {
       {/* HISTORY */}
       {tab === 'history' && (
         <div className="space-y-4">
-          <SectionHeader
-            as="h3"
-            title="Listening history"
-            subtitle="Every play while signed in is logged to your Firestore subcollection."
-            meta={`${app.history.length} entries`}
-          />
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <SectionHeader
+              as="h3"
+              title="Listening history"
+              subtitle="Logged with write thresholds: start, throttled progress, completion — never a write per tick."
+              meta={`${app.history.length} entries`}
+            />
+            {app.history.length > 0 && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleClearHistory()}
+                className="px-4 py-2 border border-[#404040] text-[#F5F5F5] text-xs font-semibold hover:border-[#F5F5F5] disabled:opacity-50 cursor-pointer"
+              >
+                Clear history
+              </button>
+            )}
+          </div>
           {app.history.length === 0 ? (
             <EmptyState message="No listening history recorded yet. Select a track while signed in to log an entry." />
           ) : (
@@ -544,6 +776,7 @@ export function LibraryView() {
                   <button
                     type="button"
                     onClick={() => void handlePlayHistory(entry.trackId)}
+                    aria-label={`Play again: ${entry.title || entry.trackId}`}
                     className="min-w-0 text-left flex-1 cursor-pointer group"
                   >
                     <p className="text-sm font-semibold text-[#F5F5F5] truncate group-hover:underline">
@@ -552,6 +785,10 @@ export function LibraryView() {
                     <p className="text-xs text-[#9E9E9E] mt-0.5 truncate">
                       {entry.artistName || 'Unknown'} · {entry.primaryGenre || 'music'} ·{' '}
                       {entry.sourceProvider || 'archive'}
+                      {entry.completed ? ' · Completed' : ''}
+                      {!entry.completed && entry.progressSec > 0
+                        ? ` · ${entry.progressSec}s in`
+                        : ''}
                     </p>
                   </button>
                   <button
