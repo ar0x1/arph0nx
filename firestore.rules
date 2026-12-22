@@ -60,14 +60,13 @@ service cloud.firestore {
         (listVal.size() == 0 || listVal[0] is string);
     }
 
-    // Trusted RBAC: never trusts client booleans or unverified emails.
-    // Primary source of truth is /admins/{uid} managed out-of-band via Console/Admin SDK.
-    // Bootstrapped owner email requires email_verified == true.
+    // Trusted RBAC (Milestone 7): never trusts client booleans or emails.
+    // Admin = verified account WITH an /admins/{uid} allowlist document,
+    // provisioned out-of-band via the Firebase Console. The former hardcoded
+    // owner-email fallback was removed — no email can ever grant admin.
     function isAdmin() {
-      return isVerified() && (
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
-        request.auth.token.email == 'killtoneizuku@gmail.com'
-      );
+      return isVerified() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
     // -------------------------------------------------------------------------

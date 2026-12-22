@@ -12,6 +12,7 @@ import { assertReason, canApproveTrack, trackDecisionStatus } from '../../servic
 import { CONTENT_TYPE_LABELS, ModerationStatus, RightsStatus, type Track } from '../../types/models';
 import { SectionHeader } from '../ui/SectionHeader';
 import { EmptyState, LoadingState } from '../ui/States';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 interface Props {
   notify?: (msg: string) => void;
@@ -35,6 +36,10 @@ export function SubmissionsPanel({ notify }: Props) {
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<ReasonDraft | null>(null);
   const [edit, setEdit] = useState<{ track: Track; title: string; artistName: string; primaryGenre: string; language: string } | null>(null);
+  useEscapeKey(() => {
+    setDraft(null);
+    setEdit(null);
+  });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -265,6 +270,7 @@ export function SubmissionsPanel({ notify }: Props) {
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4"
           role="dialog"
+        data-app-modal
           aria-modal="true"
           aria-label="Correct submission metadata"
         >

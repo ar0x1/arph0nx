@@ -954,7 +954,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       } else if (e.code === 'KeyP') {
         prevRef.current();
       } else if (e.code === 'Escape') {
-        if (expandedRef.current) setExpandedState(false);
+        // Milestone 7: app modals own Escape while open (the expanded player
+        // itself is a dialog surface and must stay minimizable).
+        const modalOpen =
+          document.querySelector('[role="dialog"][data-app-modal]') !== null;
+        if (expandedRef.current && !modalOpen) setExpandedState(false);
       }
     };
     window.addEventListener('keydown', onKey);

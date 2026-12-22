@@ -4,6 +4,7 @@ import { useApp } from '../app/appContext';
 import { updateUserProfile } from '../services/userService';
 import { SUPPORTED_LANGUAGES } from '../providers/genreMapping';
 import { CONTENT_TYPE_LABELS, ContentType } from '../types/models';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 /**
  * First-run preference onboarding (Milestone 5).
@@ -71,6 +72,14 @@ export function OnboardingModal() {
     return [...names].slice(0, 12);
   }, [app.favorites, app.history, artists]);
 
+  const dismiss = () => {
+    app.updateRecoPrefs({ onboarded: true });
+    setOpen(false);
+  };
+  useEscapeKey(() => {
+    if (open) dismiss();
+  });
+
   if (!open || !shouldOffer || !user) return null;
 
   const toggle = <T,>(list: T[], value: T, set: (v: T[]) => void): void => {
@@ -83,11 +92,6 @@ export function OnboardingModal() {
         ? 'bg-[#F5F5F5] text-[#090909] border-[#F5F5F5]'
         : 'border-[#3A3A3A] text-[#B3B3B3] hover:border-[#F5F5F5] hover:text-[#F5F5F5]'
     }`;
-
-  const dismiss = () => {
-    app.updateRecoPrefs({ onboarded: true });
-    setOpen(false);
-  };
 
   const save = async () => {
     setBusy(true);
@@ -117,6 +121,7 @@ export function OnboardingModal() {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 overflow-y-auto"
       role="dialog"
+        data-app-modal
       aria-modal="true"
       aria-labelledby="onboarding-title"
     >

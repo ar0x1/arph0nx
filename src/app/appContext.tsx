@@ -24,7 +24,7 @@ import {
 } from '../types/models';
 import { doc, getDoc } from 'firebase/firestore';
 import { db, testConnection, type ConnectionCheckResult } from '../services/firebase';
-import { isBootstrappedAdmin, subscribeToAuthState } from '../services/authService';
+import { subscribeToAuthState } from '../services/authService';
 import { getUserProfile } from '../services/userService';
 import { listActiveGenres } from '../services/genreService';
 import { listApprovedTracks } from '../services/trackService';
@@ -144,10 +144,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       : loadRecoPrefs()
   );
 
-  // Admin = bootstrapped owner email OR an /admins/{uid} allowlist document
-  // provisioned out-of-band via the Firebase Console. The frontend gate only
-  // controls visibility — every admin read/write is enforced server-side by
-  // firestore.rules (isAdmin()), never by this boolean.
+  // Admin = an /admins/{uid} allowlist document provisioned out-of-band via
+  // the Firebase Console (Milestone 7 removed the owner-email fallback — no
+  // email can grant admin). The frontend gate only controls visibility;
+  // every admin read/write is enforced server-side by firestore.rules
+  // (isAdmin()), never by this boolean.
   const [allowlistedAdmin, setAllowlistedAdmin] = useState(false);
   useEffect(() => {
     let cancelled = false;
@@ -168,7 +169,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, [user]);
 
-  const isAdmin = isBootstrappedAdmin(user) || allowlistedAdmin;
+  const isAdmin = allowlistedAdmin;
   const favoriteIds = useMemo(() => new Set(favorites.map((f) => f.trackId)), [favorites]);
 
   const notify = useCallback((message: string) => {

@@ -4,7 +4,7 @@ import {
   firestoreDatabaseId,
   type ConnectionCheckResult,
 } from '../services/firebase';
-import { isBootstrappedAdmin, logout } from '../services/authService';
+import { logout } from '../services/authService';
 import {
   runFirestoreVerification,
   seedStarterGenresAndCatalog,
@@ -64,7 +64,7 @@ export function SettingsView() {
   const user = app.user;
   const profile = app.profile;
   const connection: ConnectionCheckResult | null = app.connection;
-  const isAdmin = isBootstrappedAdmin(user);
+  const isAdmin = app.isAdmin;
 
   const [displayName, setDisplayName] = useState('');
   const [busy, setBusy] = useState(false);

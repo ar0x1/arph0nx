@@ -46,8 +46,9 @@ node scripts/smoke.mjs      # runtime render + player interaction smoke test
 - [`PLAYLIST_SYSTEM.md`](./PLAYLIST_SYSTEM.md) — Playlists, favorites, listening history, and their write thresholds
 - [`RECOMMENDATION_ENGINE.md`](./RECOMMENDATION_ENGINE.md) — Rule-based personalised discovery: exact weights, similarity formula, sections, limitations
 - [`USER_PREFERENCES.md`](./USER_PREFERENCES.md) — Where preferences live (Firestore vs device), caps, onboarding, privacy
-- [`ADMIN_GUIDE.md`](./ADMIN_GUIDE.md) — Admin provisioning (owner email + /admins Console steps), the 11 console sections, permission boundaries
+- [`ADMIN_GUIDE.md`](./ADMIN_GUIDE.md) — Admin provisioning (`/admins/{uid}` Console steps only — the owner-email fallback was removed in M7), the 11 console sections, permission boundaries
 - [`MODERATION_GUIDE.md`](./MODERATION_GUIDE.md) — Music-only policy, statuses, required-reason workflows, audit trail
 - [`RIGHTS_MANAGEMENT.md`](./RIGHTS_MANAGEMENT.md) — Report categories, resolutions, rights archiving, provider boundaries
 - [`PROVIDER_SETUP.md`](./PROVIDER_SETUP.md) — Audius + YouTube setup, API key restrictions, quotas, playback rules, troubleshooting
 - [`security_spec.md`](./security_spec.md) — Phase 0 invariants and Dirty Dozen adversarial payloads
+- [`QUALITY_AUDIT.md`](./QUALITY_AUDIT.md) — Milestone 7 prioritized security/performance/a11y audit with final statuses

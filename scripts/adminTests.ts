@@ -20,8 +20,8 @@
  * No network, no Firestore, no AI.
  */
 
-import { isBootstrappedAdmin } from '../src/services/authService';
-import { BOOTSTRAPPED_ADMIN_EMAIL } from '../src/services/firebase';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   EMPTY_ADMIN_STATS,
   assertReason,
@@ -39,6 +39,10 @@ import {
   requiresReasonForReportStatus,
   trackDecisionStatus,
 } from '../src/services/adminPolicy';
+import {
+  CLASSIFICATION_THRESHOLDS,
+  routeClassificationToModerationStatus,
+} from '../src/services/aiClassificationService';
 import { buildMetadataPatch } from '../src/services/trackService';
 import { buildReportDraft, createContentReport } from '../src/services/reportService';
 import {
@@ -75,37 +79,58 @@ function throws(fn: () => unknown, label: string): void {
   }
 }
 
-const adminUser = {
-  uid: 'admin-uid-1',
-  email: BOOTSTRAPPED_ADMIN_EMAIL,
-  emailVerified: true,
-};
-
 async function main(): Promise<void> {
   // ---------------------------------------------------------------------------
-  // 1. Dashboard access gates
+  // 1. Dashboard access gates — /admins allowlist ONLY (Milestone 7)
+  //
+  // The owner-email fallback was removed from rules, client code, and docs.
+  // These regression scans fail if it is ever reintroduced.
   // ---------------------------------------------------------------------------
-  eq(
-    BOOTSTRAPPED_ADMIN_EMAIL,
-    'killtoneizuku@gmail.com',
-    'bootstrapped admin email is killtoneizuku@gmail.com'
-  );
-  ok(isBootstrappedAdmin(adminUser as never), 'verified owner email → admin');
+  const rulesText = readFileSync(join(process.cwd(), 'firestore.rules'), 'utf8');
+  const isAdminIdx = rulesText.indexOf('function isAdmin()');
+  ok(isAdminIdx > -1, 'firestore.rules defines isAdmin()');
+  const isAdminBlock = rulesText.slice(isAdminIdx, isAdminIdx + 300);
   ok(
-    isBootstrappedAdmin({ ...adminUser, email: 'KillToneIzuku@Gmail.Com' } as never),
-    'admin email comparison is case-insensitive'
+    isAdminBlock.includes('exists(/databases/$(database)/documents/admins/$(request.auth.uid))'),
+    'isAdmin() requires the /admins/{uid} allowlist document'
   );
-  ok(!isBootstrappedAdmin(null), 'anonymous user is not admin');
+  ok(!isAdminBlock.includes('token.email'), 'isAdmin() contains NO email-based authorization');
+  ok(!/email\s*==/.test(rulesText), 'firestore.rules has no email-equality admin path anywhere');
+  ok(!rulesText.includes('killtoneizuku'), 'no hardcoded owner email remains in firestore.rules');
   ok(
-    !isBootstrappedAdmin({ ...adminUser, emailVerified: false } as never),
-    'unverified email never grants admin'
+    rulesText.includes('allow list, create, update, delete: if false'),
+    '/admins allowlist has zero client writes'
+  );
+
+  // Client source must not reintroduce email-based admin either.
+  const srcFiles: string[] = [];
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(ts|tsx)$/.test(entry.name)) srcFiles.push(full);
+    }
+  };
+  walk(join(process.cwd(), 'src'));
+  const emailAdminHits = srcFiles.filter((f) => {
+    const text = readFileSync(f, 'utf8');
+    return text.includes('killtoneizuku') || text.includes('BOOTSTRAPPED_ADMIN_EMAIL');
+  });
+  eq(emailAdminHits, [], 'no owner-email admin material anywhere in src/');
+
+  const appContextText = readFileSync(
+    join(process.cwd(), 'src/app/appContext.tsx'),
+    'utf8'
   );
   ok(
-    !isBootstrappedAdmin({ ...adminUser, email: 'attacker@example.com' } as never),
-    'any other email is not admin'
+    appContextText.includes('const isAdmin = allowlistedAdmin'),
+    'frontend isAdmin derives solely from the /admins allowlist lookup'
   );
-  // Client-side gate is visibility only — server rules are the authority
-  // (verified by reading firestore.rules: isAdmin() = /admins doc OR owner email).
+  ok(
+    !appContextText.includes('isBootstrappedAdmin'),
+    'frontend no longer imports any email-based admin helper'
+  );
+
   ok(isReasonRequired('reject') && isReasonRequired('flag'), 'reject/flag require reasons');
   ok(!isReasonRequired('approve'), 'approve does not force a reason');
 
@@ -152,6 +177,33 @@ async function main(): Promise<void> {
   ok(
     !canApproveTrack({ isMusicRelated: true, blockingCategory: 'copyright' }).allowed,
     'open copyright report blocks approval'
+  );
+
+  // Deterministic classifier routing (music-only; no AI inference runs in M7):
+  // non-music must route to REJECTED and never reach approval via confidence.
+  ok(
+    routeClassificationToModerationStatus({ isMusicRelated: false, confidence: 0.99 }) ===
+      ModerationStatus.REJECTED,
+    'non-music classification rejects even at max confidence'
+  );
+  ok(
+    routeClassificationToModerationStatus({
+      isMusicRelated: true,
+      confidence: CLASSIFICATION_THRESHOLDS.AUTO_APPROVE_MIN,
+    }) === ModerationStatus.APPROVED,
+    'music at auto-approve threshold routes to approved'
+  );
+  ok(
+    routeClassificationToModerationStatus({
+      isMusicRelated: true,
+      confidence: CLASSIFICATION_THRESHOLDS.MODERATION_QUEUE_MIN,
+    }) === ModerationStatus.PENDING,
+    'music at queue threshold routes to pending (manual review)'
+  );
+  ok(
+    routeClassificationToModerationStatus({ isMusicRelated: true, confidence: 0.1 }) ===
+      ModerationStatus.FLAGGED,
+    'low-confidence music routes to flagged, not approved'
   );
 
   // ---------------------------------------------------------------------------

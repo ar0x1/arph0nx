@@ -74,6 +74,7 @@ export function AddToPlaylistModal({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
       role="dialog"
+        data-app-modal
       aria-modal="true"
       aria-labelledby="add-to-playlist-title"
     >

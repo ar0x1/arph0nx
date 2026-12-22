@@ -26,11 +26,14 @@ Provisioned via Google AI Studio's native Firebase integration (`ProvisionFireba
 
 ## Admin Access Setup
 
-Security Rules check:
+Security Rules check (Milestone 7 — allowlist only):
 1. `request.auth.token.email_verified == true`
-2. Either `/admins/{uid}` exists in Firestore **OR** the verified bootstrapped owner email matches (`killtoneizuku@gmail.com`).
+2. `/admins/{uid}` exists in Firestore.
 
-Client writes to `/admins/*` are strictly denied. Add additional administrators out-of-band via the Firebase Console or Firebase Admin SDK (outside Starter Tier projects).
+There is **no email-based admin fallback** — it was removed in Milestone 7;
+`/admins/{uid}` documents are the single source of administrator authority.
+Client writes to `/admins/*` are strictly denied. Administrators are added
+out-of-band via the Firebase Console (procedure in ADMIN_GUIDE.md §3).
 
 ## Provider Import Flow (Milestone 2) — no rules/schema changes
 

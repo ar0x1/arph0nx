@@ -11,8 +11,7 @@
  *   5. Provider failure handling (network / 429 / 5xx / not configured)
  *   6. Quota-limit handling (YouTube daily cap enforced BEFORE fetching)
  *   7. Firestore pending submission shape (rules allowlist + pending status)
- *   8. Admin approval permission gate (isBootstrappedAdmin)
- *   9. Playback source selection / native rights eligibility
+ *   8. Playback source selection / native rights eligibility
  *
  * No network access: every fetch is mocked; localStorage is shimmed.
  */
@@ -121,7 +120,6 @@ import {
   getProviderHealth,
 } from '../src/providers/providerStatus';
 import { buildPendingImportDoc } from '../src/services/trackService';
-import { isBootstrappedAdmin } from '../src/services/authService';
 import {
   ContentType,
   CreatorPermission,
@@ -479,29 +477,6 @@ async function main(): Promise<void> {
   const ytPending = buildPendingImportDoc('admin-uid-1', y1);
   eq(ytPending.playbackMode, PlaybackMode.EMBED_VIDEO, 'youtube import keeps embed playback');
   eq(ytPending.rightsStatus, RightsStatus.EMBED_ONLY, 'youtube import keeps embed_only rights');
-
-  console.log('── Admin approval permission gate ──');
-  const adminUser = {
-    uid: 'admin1',
-    email: 'killtoneizuku@gmail.com',
-    emailVerified: true,
-    isAnonymous: false,
-    displayName: 'Admin',
-    photoURL: null,
-    providerId: 'password',
-    phoneNumber: null,
-    deleteAccount: async () => undefined,
-    reload: async () => undefined,
-    getIdToken: async () => 'x',
-  } as any;
-  ok(isBootstrappedAdmin(adminUser), 'bootstrapped admin accepted');
-  ok(!isBootstrappedAdmin({ ...adminUser, email: 'someone@example.com' }), 'non-admin email rejected');
-  ok(!isBootstrappedAdmin({ ...adminUser, emailVerified: false }), 'unverified admin rejected');
-  ok(!isBootstrappedAdmin(null), 'anonymous rejected');
-  ok(
-    isBootstrappedAdmin({ ...adminUser, email: 'KillToneIzuku@Gmail.com' }),
-    'admin email case-insensitive'
-  );
 
   console.log('── Playback source selection / rights gate ──');
   ok(

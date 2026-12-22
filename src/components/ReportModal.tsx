@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { createContentReport, countMyReportsForTrack, ReportCategory } from '../services/reportService';
 import { REPORT_CATEGORY_LABELS, REPORT_CATEGORY_ORDER, type Track } from '../types/models';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface Props {
   track: Track;
@@ -15,6 +16,7 @@ interface Props {
  * (enforced by firestore.rules); the reporterId is always the caller.
  */
 export function ReportModal({ track, onClose }: Props) {
+  useEscapeKey(onClose);
   const [category, setCategory] = useState<ReportCategory>(ReportCategory.WRONG_GENRE);
   const [details, setDetails] = useState('');
   const [busy, setBusy] = useState(false);
@@ -42,6 +44,7 @@ export function ReportModal({ track, onClose }: Props) {
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4"
       role="dialog"
+        data-app-modal
       aria-modal="true"
       aria-label="Report track"
     >

@@ -11,23 +11,22 @@ APIs, no AI**.
 
 ### How authorization actually works
 
-There is **no client-trusted `isAdmin` boolean**. Two server-side signals
-gate every admin read/write in `firestore.rules`:
+There is **no client-trusted `isAdmin` boolean** and (since Milestone 7)
+**no email-based admin path of any kind**. One server-side signal gates
+every admin read/write in `firestore.rules`:
 
 ```
-isAdmin() = isVerified() && (
-  exists(/admins/{request.auth.uid})            // allowlist doc, Console-managed
-  || request.auth.token.email == 'killtoneizuku@gmail.com'   // bootstrapped owner
-)
+isAdmin() = isVerified() && exists(/admins/{request.auth.uid})
 ```
 
-1. **Bootstrapped owner** — the email `killtoneizuku@gmail.com` is hardcoded
-   in `firestore.rules` (`isAdmin()`) and mirrored in
-   `src/services/firebase.ts` (`BOOTSTRAPPED_ADMIN_EMAIL`) for UI visibility.
-   The account must be **email-verified**; rules read the verified token, not
-   anything the client sends.
-2. **Allowlist document** — `/admins/{uid}` exists → that user is an admin.
-   **Zero client writes** are possible (`allow create/update/delete: if false`),
+1. **Allowlist document** — `/admins/{uid}` exists → that user is an admin.
+   The account must also be **email-verified**; rules read the verified auth
+   token, never anything the client sends. **Zero client writes** are
+   possible (`allow create/update/delete: if false`),
+   provisioning is Console-only (see §3), and the former hardcoded
+   owner-email fallback was **removed in Milestone 7** — reintroducing any
+   email-based admin check is a security regression (covered by an automated
+   scan in `scripts/adminTests.ts`).
    so no user can ever grant themselves admin.
 
 The frontend `app.isAdmin` (owner email OR own `/admins/{uid}` doc) only
@@ -48,11 +47,8 @@ To grant a second administrator:
    - `note`: `"full admin"` (string)
 5. Save. The user must sign out/in (or refresh) to see the console.
 
-To **revoke**: delete the document (owner email remains admin regardless).
-
-To change the bootstrapped owner email: edit BOTH `firestore.rules`
-(`isAdmin()`) and `src/services/firebase.ts` (`BOOTSTRAPPED_ADMIN_EMAIL`),
-then redeploy rules — see FIRESTORE_RULES.md.
+To **revoke**: delete the document — that user immediately loses admin on
+their next rules evaluation (no other path to admin exists).
 
 ---
 

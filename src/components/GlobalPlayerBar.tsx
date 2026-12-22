@@ -77,7 +77,12 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setQueueOpen(false);
+      if (
+        e.key === 'Escape' &&
+        document.querySelector('[role="dialog"][data-app-modal]') === null
+      ) {
+        setQueueOpen(false);
+      }
     };
     window.addEventListener('mousedown', onClick);
     window.addEventListener('keydown', onKey);

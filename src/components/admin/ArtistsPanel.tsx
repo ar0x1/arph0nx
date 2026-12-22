@@ -7,6 +7,7 @@ import { findDuplicateArtistName } from '../../services/adminPolicy';
 import type { Artist, Track } from '../../types/models';
 import { SectionHeader } from '../ui/SectionHeader';
 import { EmptyState, LoadingState } from '../ui/States';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 interface Props {
   notify?: (msg: string) => void;
@@ -32,6 +33,7 @@ export function ArtistsPanel({ notify }: Props) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [edit, setEdit] = useState<EditState | null>(null);
+  useEscapeKey(() => setEdit(null));
   const [expanded, setExpanded] = useState<string | null>(null);
 
   const [aName, setAName] = useState('');
@@ -306,6 +308,7 @@ export function ArtistsPanel({ notify }: Props) {
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4"
           role="dialog"
+        data-app-modal
           aria-modal="true"
           aria-label="Edit artist"
         >

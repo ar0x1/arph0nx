@@ -33,6 +33,12 @@ export default defineConfig(() => {
     optimizeDeps: {
       include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
     },
+    build: {
+      // Milestone 7: native dynamic imports are supported by all target
+      // browsers; the modulepreload polyfill fetches chunks eagerly and
+      // breaks offline/jsdom execution of the smoke test.
+      modulePreload: { polyfill: false },
+    },
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {

@@ -12,6 +12,7 @@ import { assertReason, playlistArchivePlan, playlistFeaturePlan } from '../../se
 import { PlaylistVisibility, type Playlist } from '../../types/models';
 import { SectionHeader } from '../ui/SectionHeader';
 import { EmptyState, LoadingState } from '../ui/States';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 interface Props {
   notify?: (msg: string) => void;
@@ -33,6 +34,10 @@ export function PlaylistsPanel({ notify }: Props) {
   const [edit, setEdit] = useState<{ playlist: Playlist; title: string; description: string } | null>(
     null
   );
+  useEscapeKey(() => {
+    setEdit(null);
+    setArchiveDraft(null);
+  });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -288,6 +293,7 @@ export function PlaylistsPanel({ notify }: Props) {
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4"
           role="dialog"
+        data-app-modal
           aria-modal="true"
           aria-label="Edit playlist"
         >

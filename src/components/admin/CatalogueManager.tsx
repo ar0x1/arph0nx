@@ -35,6 +35,7 @@ import {
 import { SectionHeader } from '../ui/SectionHeader';
 import { EmptyState, ErrorState, LoadingState } from '../ui/States';
 import { CONTENT_TYPE_LABELS } from '../../types/models';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 type StatusFilter = 'approved' | 'pending' | 'flagged' | 'rejected' | 'archived';
 
@@ -89,6 +90,7 @@ export function CatalogueManager({ notify }: Props) {
   const [message, setMessage] = useState<string | null>(null);
 
   const [edit, setEdit] = useState<EditState | null>(null);
+  useEscapeKey(() => setEdit(null));
   const [verify, setVerify] = useState<Record<string, PlaybackVerification>>({});
   const [dupGroups, setDupGroups] = useState<DuplicateGroup[] | null>(null);
 
@@ -512,6 +514,7 @@ export function CatalogueManager({ notify }: Props) {
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4"
           role="dialog"
+        data-app-modal
           aria-modal="true"
           aria-label="Edit track metadata"
         >

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { PlayerProvider, usePlayer } from './player/playerContext';
 import { AppProvider, useApp } from './app/appContext';
 import { Sidebar } from './components/layout/Sidebar';
@@ -10,16 +10,20 @@ import { AddToPlaylistModal } from './components/AddToPlaylistModal';
 import { GlobalPlayerBar } from './components/GlobalPlayerBar';
 import { ExpandedPlayer } from './components/ExpandedPlayer';
 import { YouTubeStage } from './components/YouTubeStage';
-import { ErrorState } from './components/ui/States';
+import { ErrorState, LoadingState } from './components/ui/States';
 import { DiscoverView } from './views/DiscoverView';
-import { PhonkView } from './views/PhonkView';
-import { GenresView } from './views/GenresView';
-import { SearchView } from './views/SearchView';
-import { DiscoveryView } from './views/DiscoveryView';
-import { EditsView } from './views/EditsView';
-import { LibraryView } from './views/LibraryView';
-import { SettingsView } from './views/SettingsView';
-import { AdminView } from './views/AdminView';
+
+// Route-level code splitting (Milestone 7): Discover stays eager as the
+// landing view; every other route loads on demand to keep the initial
+// bundle small.
+const PhonkView = lazy(() => import('./views/PhonkView').then((m) => ({ default: m.PhonkView })));
+const GenresView = lazy(() => import('./views/GenresView').then((m) => ({ default: m.GenresView })));
+const SearchView = lazy(() => import('./views/SearchView').then((m) => ({ default: m.SearchView })));
+const DiscoveryView = lazy(() => import('./views/DiscoveryView').then((m) => ({ default: m.DiscoveryView })));
+const EditsView = lazy(() => import('./views/EditsView').then((m) => ({ default: m.EditsView })));
+const LibraryView = lazy(() => import('./views/LibraryView').then((m) => ({ default: m.LibraryView })));
+const SettingsView = lazy(() => import('./views/SettingsView').then((m) => ({ default: m.SettingsView })));
+const AdminView = lazy(() => import('./views/AdminView').then((m) => ({ default: m.AdminView })));
 
 function Toast() {
   const { toast } = useApp();
@@ -41,6 +45,12 @@ function Shell() {
   const [topQuery, setTopQuery] = useState('');
 
   const renderView = () => {
+    const fallback = (
+      <div className="py-16" aria-busy="true">
+        <LoadingState message="Loading view…" />
+      </div>
+    );
+    const view = (() => {
     switch (app.view) {
       case 'discover':
         return <DiscoverView />;
@@ -63,6 +73,8 @@ function Shell() {
       default:
         return <DiscoverView />;
     }
+    })();
+    return <Suspense fallback={fallback}>{view}</Suspense>;
   };
 
   return (

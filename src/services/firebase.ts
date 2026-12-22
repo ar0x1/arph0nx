@@ -36,7 +36,9 @@ export interface FirestoreErrorInfo {
 
 export const firebaseProjectId: string = firebaseConfig.projectId;
 export const firestoreDatabaseId: string = firebaseConfig.firestoreDatabaseId;
-export const BOOTSTRAPPED_ADMIN_EMAIL = 'killtoneizuku@gmail.com';
+// NOTE (Milestone 7): no bootstrapped admin email exists. Administrator
+// authorization is exclusively /admins/{uid} (Console-provisioned); see
+// ADMIN_GUIDE.md. Never reintroduce email-based admin fallbacks.
 
 const app: FirebaseApp = initializeApp(firebaseConfig);
 

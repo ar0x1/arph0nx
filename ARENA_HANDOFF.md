@@ -32,7 +32,8 @@ File: `/src/services/authService.ts`
 - `signInWithGoogle()` — uses `signInWithPopup` (pre-configured and active).
 - `signInWithEmail(email, password)` — implemented; requires enabling Email/Password in Firebase Console.
 - `registerWithEmail({ email, password, displayName })` — sends verification email (`sendEmailVerification`).
-- `logout()`, `subscribeToAuthState()`, `isBootstrappedAdmin(user)`.
+- `logout()`, `subscribeToAuthState()`. (Milestone 7 removed
+  `isBootstrappedAdmin` — there is no email-based admin helper.)
 - Profile creation (`ensureUserProfile`) writes `/users/{uid}` and isolated `/users/{uid}/private/info` in a single atomic batch.
 
 ## 5. Security Rules
@@ -41,7 +42,8 @@ File: `/firestore.rules` (deployed & linted clean with `@firebase/eslint-plugin-
 - Default deny.
 - Public reads restricted to approved music (`moderationStatus == 'approved' && isMusicRelated == true`).
 - Strict `hasAll` + `hasOnly` validation blueprints matching `firebase-blueprint.json`.
-- Verified emails required for writes; admin RBAC via `/admins/{uid}` + verified owner email fallback (`killtoneizuku@gmail.com`).
+- Verified emails required for writes; admin RBAC via `/admins/{uid}` **only**
+  (Milestone 7 removed the owner-email fallback — never reintroduce it).
 - Emulator test spec: `/firestore.rules.test.ts`.
 
 ## 6. Database Service Interfaces (`src/services/*`)
@@ -301,15 +303,14 @@ billing changes**. Branch note: spec asked for `feat/admin-control-center`;
 session rules fixed work on `arena/54b80b84-arph0nx` (deviation reported;
 PR #2 left unmerged by request).
 
-### Admin email / authorization (§12)
+### Admin email / authorization (§12 — superseded by Milestone 7)
 
-- `killtoneizuku@gmail.com` is the bootstrapped owner — already present in
-  `firestore.rules` `isAdmin()` **and** `src/services/firebase.ts`
-  (`BOOTSTRAPPED_ADMIN_EMAIL`); verified email required (rules read the auth
-  token). No client boolean is ever trusted.
-- Frontend gate upgraded: `app.isAdmin` = owner email **OR** own
-  `/admins/{uid}` document (Console-provisioned admins now see the console).
-  `/admins` has **zero client writes** — provisioning procedure documented in
+- **Milestone 7 removed the bootstrapped owner email entirely**
+  (`firestore.rules` `isAdmin()`, `BOOTSTRAPPED_ADMIN_EMAIL`,
+  `isBootstrappedAdmin`, and every doc reference). Admin authority =
+  verified account **with** an `/admins/{uid}` document, nothing else.
+  `app.isAdmin` derives only from the `/admins/{uid}` lookup.
+- `/admins` has **zero client writes** — provisioning procedure documented in
   ADMIN_GUIDE.md §1 (manual Console step, since Cloud Functions are banned).
 
 ### Sections (AdminView shell + `src/components/admin/*`)
@@ -366,3 +367,76 @@ table) · System Settings (platform toggles, diagnostics; AI knobs inert).
 `npm run lint` 0 · `npm run build` OK · `npm test` 228+116+97+73 = **514
 passed** · `npx eslint firestore.rules` 0 · smoke OK (20 checks) · `:3000`
 200.
+
+
+---
+
+## 15. Milestone 7 — Final Security, Performance & Launch-Readiness Audit (2026-12-20)
+
+### Audit-first process
+
+A full-repo audit was written to [`QUALITY_AUDIT.md`](./QUALITY_AUDIT.md)
+**before** any code changes (prioritized P0–P3 findings with final statuses).
+Findings were then fixed in priority order.
+
+### P0 — Security
+
+- **Owner-email admin fallback removed everywhere** (rules, client, docs):
+  - `firestore.rules isAdmin()` = `isVerified() && exists(/admins/{uid})` only.
+  - Deleted `BOOTSTRAPPED_ADMIN_EMAIL` (firebase.ts) and
+    `isBootstrappedAdmin()` (authService); `appContext isAdmin` derives
+    solely from the `/admins/{uid}` lookup; SettingsView uses `app.isAdmin`.
+  - Docs rewritten: ADMIN_GUIDE §1/§3, FIREBASE_SETUP Admin Access,
+    FIRESTORE_RULES principles 4 + launch note, security_spec §1.4 + DD-03,
+    ARENA_HANDOFF §3/§5/§12 (superseded note), README doc link.
+  - **Regression tests** in `scripts/adminTests.ts` scan `firestore.rules`
+    and every file under `src/` — the suite fails if an email-based admin
+    path or the owner address is ever reintroduced.
+- **Secrets**: full `git log -p` scan — no credentials in history.
+  `firebase-applet-config.json.apiKey` is public Firebase client config
+  (documented); YouTube key env-only; never committed.
+
+### P1/P2 — Dependencies & performance
+
+- Removed unused deps: `@google/genai` (AI SDK — policy), `express`,
+  `dotenv`, `esbuild`, `@types/express`; moved `eslint` +
+  `@firebase/eslint-plugin-security-rules` to devDependencies.
+- **Route-level lazy loading**: Discover stays eager; the other 8 views load
+  on demand (`React.lazy` + Suspense) → main bundle 1.2 MB → 996 KB plus
+  per-view chunks (Admin 88 KB). `vite.config`: `modulePreload.polyfill:
+  false` (the polyfill's eager fetch broke offline/jsdom smoke execution).
+- Verified: all Firestore reads bounded/paginated; zero non-auth listeners;
+  single player instance; history write cap; image lazy-load + error
+  fallbacks; grain overlay static.
+
+### P1/P3 — Accessibility & metadata
+
+- New `src/hooks/useEscapeKey.ts` wired into 10 dialogs (Auth, Onboarding,
+  Report, AddToPlaylist, ImportWizard, catalogue/genre/artist/playlist/
+  submission editors). Player + queue-panel Escape handlers are
+  dialog-aware via a `data-app-modal` marker (the expanded player is itself
+  a dialog and must stay minimizable).
+- `index.html`: SVG favicon (monochrome mark) + `theme-color #090909` +
+  `og:site_name` + `robots`. (Focus-visible + reduced-motion were already
+  present in `index.css` — verified, no change needed.)
+
+### Tests & rules spec
+
+- `firestore.rules.test.ts` +5 cases (M7-01..05): cross-user favorites
+  DENY, cross-user history query DENY, email-agnostic admin ALLOW,
+  owner-email-without-allowlist DENY (regression), non-admin audit-log
+  read DENY. Admin fixture emails neutralized to `admin-1@arph0nx.test`
+  (only the two intentional regression cases retain the owner address).
+- `adminTests`: classifier routing tests
+  (`routeClassificationToModerationStatus` — non-music rejects at any
+  confidence; threshold routing to approved/pending/flagged).
+- Suite totals after M7: providers 223 + player 116 + recommendations 97 +
+  admin 80 = **516 passed**.
+
+### Branch & delivery notes
+
+- Spec branch `feat/final-quality-audit`; session rule forces work on
+  `arena/54b80b84-arph0nx` (deviation reported in the delivery report).
+- PR #2 updated with M7; **no auto-merge, no production deploy**.
+- Honest status legend used in the report: Passed / Failed / Not tested /
+  Blocked by authorization.
