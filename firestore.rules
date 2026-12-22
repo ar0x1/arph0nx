@@ -242,7 +242,7 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'playlistId', 'userId', 'title', 'description', 'artworkUrl',
-          'trackIds', 'visibility', 'createdAt', 'updatedAt'
+          'trackIds', 'visibility', 'isFeatured', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.playlistId) &&
         isValidId(data.userId) &&
@@ -251,6 +251,7 @@ service cloud.firestore {
         isValidOptionalUrl(data.artworkUrl, 500) &&
         isValidStringList(data.trackIds, 100) &&
         data.visibility in ['public', 'private', 'unlisted'] &&
+        (!('isFeatured' in data) || data.isFeatured is boolean) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -360,14 +361,15 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'id', 'reporterId', 'trackId', 'category', 'details',
-          'status', 'createdAt', 'updatedAt'
+          'status', 'createdAt', 'updatedAt', 'resolution'
         ]) &&
         isValidId(data.id) &&
         isValidId(data.reporterId) &&
         isValidId(data.trackId) &&
-        data.category in ['non_music', 'copyright', 'broken_link', 'wrong_genre', 'spam', 'other'] &&
+        data.category in ['non_music', 'copyright', 'broken_link', 'wrong_genre', 'duplicate', 'unauthorized_media', 'spam', 'other'] &&
         isValidString(data.details, 1, 1000) &&
         data.status in ['open', 'reviewing', 'resolved', 'dismissed'] &&
+        (!('resolution' in data) || isValidString(data.resolution, 1, 500)) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -395,7 +397,8 @@ service cloud.firestore {
           'id', 'actorId', 'action', 'targetCollection', 'targetId', 'summary', 'createdAt'
         ]) &&
         data.keys().hasOnly([
-          'id', 'actorId', 'action', 'targetCollection', 'targetId', 'summary', 'createdAt'
+          'id', 'actorId', 'action', 'targetCollection', 'targetId', 'summary',
+          'reason', 'changeSummary', 'createdAt'
         ]) &&
         isValidId(data.id) &&
         isValidId(data.actorId) &&
@@ -403,6 +406,8 @@ service cloud.firestore {
         isValidString(data.targetCollection, 1, 64) &&
         isValidId(data.targetId) &&
         isValidString(data.summary, 0, 500) &&
+        (!('reason' in data) || isValidString(data.reason, 1, 500)) &&
+        (!('changeSummary' in data) || isValidString(data.changeSummary, 1, 500)) &&
         data.createdAt is timestamp;
     }
 
@@ -787,7 +792,7 @@ service cloud.firestore {
         incoming().trackId == existing().trackId &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'resolution', 'updatedAt']);
 
       allow delete: if isAdmin() && isValidId(reportId);
     }

@@ -22,7 +22,7 @@ Authoritative machine-readable blueprint: [`/firebase-blueprint.json`](./firebas
 | `/moderationQueue/{itemId}` | Admin only | Human review queue for pending/low-confidence items |
 | `/reports/{reportId}` | Reporter create (`status: 'open'`) & read own; Admin triage | Content/copyright/broken-link reports |
 | `/systemSettings/{settingId}` | Admin only | Platform thresholds and feature flags |
-| `/adminLogs/{logId}` | Admin create/read; immutable (no update/delete) | Audit log |
+| `/adminLogs/{logId}` | Admin create/read; immutable (no update/delete) | Audit log (reason + changeSummary optional since M6) |
 | `/admins/{adminId}` | Owner/Admin `get`; zero client writes | Trusted RBAC allowlist |
 | `/test/connection` | Public `get` only | Startup connectivity sentinel |
 
@@ -41,4 +41,29 @@ PII (`email`) is separated into `/users/{userId}/private/info` to satisfy Zero-T
 Profile fields: `userId`, `displayName`, `profileImage`, `preferredGenres[]` (max 20), `preferredLanguages[]` (max 10), `accountCreatedAt`, `updatedAt`, `accountStatus`.
 
 ### `playlists/{playlistId}`
-`playlistId`, `userId`, `title`, `description`, `artworkUrl`, `trackIds[]` (max 100), `visibility` (`public` | `private` | `unlisted`), `createdAt`, `updatedAt`.
+`playlistId`, `userId`, `title`, `description`, `artworkUrl`, `trackIds[]` (max 100), `visibility` (`public` | `private` | `unlisted`), `isFeatured?` (boolean, **admin-write only** — Milestone 6), `createdAt`, `updatedAt`.
+
+## Milestone 6 Field Additions
+
+### `reports/{reportId}` — `resolution?`
+Optional string (1–500) written **only** by admin triage when a report is
+resolved/dismissed (or when archiving a disputed track). Immutable core:
+`reporterId`, `trackId`, `createdAt` remain pinned by rules. Categories now
+include `duplicate` and `unauthorized_media`.
+
+### `adminLogs/{logId}` — `reason?`, `changeSummary?`
+Optional strings (1–500):
+- `reason` — the human moderation reason (reject/flag/archive/resolution).
+- `changeSummary` — previous → updated values, human readable
+  (e.g. `"moderationStatus: pending → approved"`).
+Base keys unchanged: `id`, `actorId`, `action`, `targetCollection`,
+`targetId`, `summary`, `createdAt`. Append-only forever (no update/delete).
+
+### `playlists/{playlistId}` — `isFeatured?`
+Boolean curated flag. Owner updates **cannot** include it (owner
+`affectedKeys` allow-list unchanged); only `isAdmin()` write paths may set it.
+Absent = false.
+
+### Stats / counters
+No counter documents were added — the Overview uses Firestore aggregate
+count queries (`getCountFromServer`) at read time (bounded, Spark-compatible).

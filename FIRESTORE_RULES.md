@@ -21,3 +21,30 @@ Active rules file: [`/firestore.rules`](./firestore.rules) (deployed to `continu
 ## Recommendation Before Public Launch
 
 Please review `firestore.rules` in the Firebase Console and run `firestore.rules.test.ts` against the Firebase Local Emulator Suite before opening the app broadly. Once custom claims or Firebase Admin SDK tooling are configured outside AI Studio Starter Tier, consider migrating the bootstrapped email fallback strictly to `/admins/{uid}` documents or verified custom claims.
+
+## Milestone 6 Changes (Admin Control Center)
+
+Four **additive, admin-scoped** field changes — no permission was widened for
+regular users; every affected write path still requires `isAdmin()` (or
+remains owner-locked):
+
+| Validator / rule | Change | Why |
+| --- | --- | --- |
+| `isValidReport` | `resolution` optional string ≤500 added to `hasOnly`; category enum += `duplicate`, `unauthorized_media` | Document report outcomes (§10) and the full report taxonomy |
+| reports `update` | `affectedKeys().hasOnly(['status','resolution','updatedAt'])` (was `['status','updatedAt']`) | Admins may attach a resolution when triaging; reporters still cannot update at all |
+| `isValidAdminLog` | `reason`, `changeSummary` optional strings ≤500 added to `hasOnly` | Audit entries record the required reason and previous→new values (§13) |
+| `isValidPlaylist` | `isFeatured` optional boolean added to `hasOnly` | Admin-curated featured playlists (§9). The **owner** update branch keeps its original key list, so owners can never self-feature |
+
+Compatibility: the client degrades gracefully — report resolutions and audit
+context fall back to status-only / base payloads when the deployed rules
+predate these fields. The `isFeatured` write surfaces an honest error until
+rules are redeployed (no silent failure).
+
+**Deploying:** copy `firestore.rules` to the Firebase Console (or
+`firebase deploy --only firestore:rules`) — this is a manual, authorized
+step; nothing deploys itself.
+
+Also added: 8 new cases in `firestore.rules.test.ts` (M6-01…M6-04
+adversarial, OK-06…OK-09 positive) covering feature-flag abuse, forged
+categories, reporter self-triage, forged audit logs, and the new allowed
+admin writes.

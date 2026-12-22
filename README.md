@@ -27,10 +27,11 @@ App runs on `http://localhost:3000`.
 npm run lint
 npm run build
 npx eslint firestore.rules
-npm run test            # providers (228) + player (116) + recommendations (97), all offline
+npm run test            # all offline suites: providers + player + recommendations + admin
 npm run test:providers      # offline provider suite (Audius + YouTube adapters)
 npm run test:player         # offline player/queue/history suite
 npm run test:recommendations  # offline rule-based recommendation engine suite
+npm run test:admin          # offline admin control-center suite (moderation policy, audit, reports)
 node scripts/smoke.mjs      # runtime render + player interaction smoke test
 ```
 
@@ -45,5 +46,8 @@ node scripts/smoke.mjs      # runtime render + player interaction smoke test
 - [`PLAYLIST_SYSTEM.md`](./PLAYLIST_SYSTEM.md) — Playlists, favorites, listening history, and their write thresholds
 - [`RECOMMENDATION_ENGINE.md`](./RECOMMENDATION_ENGINE.md) — Rule-based personalised discovery: exact weights, similarity formula, sections, limitations
 - [`USER_PREFERENCES.md`](./USER_PREFERENCES.md) — Where preferences live (Firestore vs device), caps, onboarding, privacy
+- [`ADMIN_GUIDE.md`](./ADMIN_GUIDE.md) — Admin provisioning (owner email + /admins Console steps), the 11 console sections, permission boundaries
+- [`MODERATION_GUIDE.md`](./MODERATION_GUIDE.md) — Music-only policy, statuses, required-reason workflows, audit trail
+- [`RIGHTS_MANAGEMENT.md`](./RIGHTS_MANAGEMENT.md) — Report categories, resolutions, rights archiving, provider boundaries
 - [`PROVIDER_SETUP.md`](./PROVIDER_SETUP.md) — Audius + YouTube setup, API key restrictions, quotas, playback rules, troubleshooting
 - [`security_spec.md`](./security_spec.md) — Phase 0 invariants and Dirty Dozen adversarial payloads

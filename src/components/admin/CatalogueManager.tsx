@@ -62,9 +62,15 @@ interface EditState {
   language: string;
   tags: string;
   contentType: ContentType;
+  artworkUrl: string;
 }
 
-export function CatalogueManager() {
+interface Props {
+  /** Surface action results to the Admin Console message bus. */
+  notify?: (msg: string) => void;
+}
+
+export function CatalogueManager({ notify }: Props) {
   const app = useApp();
 
   const [status, setStatus] = useState<StatusFilter>('approved');
@@ -147,18 +153,19 @@ export function CatalogueManager() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, debounced, provider, genre, language]);
 
-  const notify = (msg: string) => setMessage(msg);
-
   const runAction = async (fn: () => Promise<void>, done: string) => {
     setBusy(true);
     setMessage(null);
     try {
       await fn();
       setMessage(done);
+      notify?.(done);
       await load(false);
       app.reloadCatalog();
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'Action failed.');
+      const msg = err instanceof Error ? err.message : 'Action failed.';
+      setMessage(msg);
+      notify?.(msg);
     } finally {
       setBusy(false);
     }
@@ -207,6 +214,7 @@ export function CatalogueManager() {
         .map((t) => t.trim())
         .filter(Boolean),
       contentType: edit.contentType,
+      artworkUrl: edit.artworkUrl,
     };
     // Keep genres list in sync with the chosen primary genre.
     patch.genres = [
@@ -438,6 +446,7 @@ export function CatalogueManager() {
                           language: t.language,
                           tags: t.tags.join(', '),
                           contentType: t.contentType,
+                          artworkUrl: t.artworkUrl,
                         })
                       }
                       title="Edit metadata"
@@ -612,6 +621,17 @@ export function CatalogueManager() {
                   />
                 </label>
               </div>
+              <label className="block space-y-1">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+                  Artwork reference (HTTPS URL, blank to clear)
+                </span>
+                <input
+                  value={edit.artworkUrl}
+                  onChange={(e) => setEdit({ ...edit, artworkUrl: e.target.value })}
+                  placeholder="https://…"
+                  className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                />
+              </label>
 
               <div className="flex justify-end gap-2 pt-1">
                 <button

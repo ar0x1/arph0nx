@@ -591,6 +591,8 @@ export interface CatalogueMetadataPatch {
   tags?: string[];
   subgenres?: string[];
   contentType?: ContentType;
+  /** Artwork reference (HTTPS or empty to clear) — admin catalogue edits. */
+  artworkUrl?: string;
 }
 
 /**
@@ -604,6 +606,10 @@ export function buildMetadataPatch(input: CatalogueMetadataPatch): Partial<Track
   if (input.title !== undefined) patch.title = sanitizeString(input.title, 200);
   if (input.artistName !== undefined) patch.artistName = sanitizeString(input.artistName, 120);
   if (input.language !== undefined) patch.language = sanitizeString(input.language, 32);
+  if (input.artworkUrl !== undefined) {
+    const url = input.artworkUrl.trim();
+    patch.artworkUrl = url ? sanitizeHttpsUrl(url, false) : '';
+  }
 
   if (input.primaryGenre !== undefined) {
     patch.primaryGenre = assertValidSlug(input.primaryGenre, 'primaryGenre');

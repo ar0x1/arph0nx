@@ -130,6 +130,44 @@ export const DIRTY_DOZEN_CASES: SecurityRuleAssertion[] = [
     expected: 'DENY',
     payloadSummary: 'status:"resolved" rejected; must be "open" on create.',
   },
+  // ── Milestone 6 additions (Admin Control Center) ──────────────────────────
+  {
+    id: 'M6-01',
+    description: 'Playlist owner self-features their playlist',
+    operation: 'update',
+    path: 'playlists/pl-user-1',
+    auth: { uid: 'user-1', email: 'user@example.com', email_verified: true },
+    expected: 'DENY',
+    payloadSummary:
+      'isFeatured is outside the owner affectedKeys allow-list — only the admin branch may write it.',
+  },
+  {
+    id: 'M6-02',
+    description: 'Non-admin files a report with an invented category',
+    operation: 'create',
+    path: 'reports/rep-badcat',
+    auth: { uid: 'user-1', email: 'user@example.com', email_verified: true },
+    expected: 'DENY',
+    payloadSummary: 'category:"gaming" is not in the ReportCategory enum.',
+  },
+  {
+    id: 'M6-03',
+    description: 'Reporter attempts to resolve their own report',
+    operation: 'update',
+    path: 'reports/rep-user-1',
+    auth: { uid: 'user-1', email: 'user@example.com', email_verified: true },
+    expected: 'DENY',
+    payloadSummary: 'report update branch requires isAdmin() — reporters cannot triage.',
+  },
+  {
+    id: 'M6-04',
+    description: 'Non-admin attempts to append an audit log entry',
+    operation: 'create',
+    path: 'adminLogs/log-forged',
+    auth: { uid: 'user-1', email: 'user@example.com', email_verified: true },
+    expected: 'DENY',
+    payloadSummary: 'adminLogs create requires isAdmin() and actorId == request.auth.uid.',
+  },
 ];
 
 export const POSITIVE_BASELINE_CASES: SecurityRuleAssertion[] = [
@@ -172,5 +210,44 @@ export const POSITIVE_BASELINE_CASES: SecurityRuleAssertion[] = [
     path: 'systemSettings/global',
     auth: { uid: 'admin-1', email: 'killtoneizuku@gmail.com', email_verified: true },
     expected: 'ALLOW',
+  },
+  // ── Milestone 6 additions ─────────────────────────────────────────────────
+  {
+    id: 'OK-06',
+    description: 'Admin resolves a report with a documented resolution note',
+    operation: 'update',
+    path: 'reports/rep-open-1',
+    auth: { uid: 'admin-1', email: 'killtoneizuku@gmail.com', email_verified: true },
+    expected: 'ALLOW',
+    payloadSummary:
+      'status + resolution + updatedAt are the only mutable keys; resolution is optional string ≤500.',
+  },
+  {
+    id: 'OK-07',
+    description: 'Verified user files a duplicate-track report (new category)',
+    operation: 'create',
+    path: 'reports/rep-dup-1',
+    auth: { uid: 'user-1', email: 'user@example.com', email_verified: true },
+    expected: 'ALLOW',
+    payloadSummary: 'category:"duplicate" accepted; reporterId forced to caller; status must be open.',
+  },
+  {
+    id: 'OK-08',
+    description: 'Admin appends an audit entry with reason and change summary',
+    operation: 'create',
+    path: 'adminLogs/log-m6-1',
+    auth: { uid: 'admin-1', email: 'killtoneizuku@gmail.com', email_verified: true },
+    expected: 'ALLOW',
+    payloadSummary:
+      'Optional reason/changeSummary strings ≤500 allowed alongside the required base keys.',
+  },
+  {
+    id: 'OK-09',
+    description: 'Admin features a curated playlist',
+    operation: 'update',
+    path: 'playlists/pl-official-1',
+    auth: { uid: 'admin-1', email: 'killtoneizuku@gmail.com', email_verified: true },
+    expected: 'ALLOW',
+    payloadSummary: 'Admin branch may write optional boolean isFeatured (owners never can).',
   },
 ];

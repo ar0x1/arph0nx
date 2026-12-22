@@ -292,3 +292,77 @@ Cloud Functions, no rules/schema changes**. Branch note: spec asked for
 
 `npm run lint` 0 · `npm run build` OK · `npm test` 228+116+97 = **441
 passed** · `npx eslint firestore.rules` 0 · smoke **20/20** · `:3000` 200.
+
+## 14. Milestone 6 — Admin Dashboard & Content Moderation (2026-12-20)
+
+Complete administrative control center on the existing Firebase Spark stack —
+deterministic rules + human moderation, **no AI, no Cloud Functions, no
+billing changes**. Branch note: spec asked for `feat/admin-control-center`;
+session rules fixed work on `arena/54b80b84-arph0nx` (deviation reported;
+PR #2 left unmerged by request).
+
+### Admin email / authorization (§12)
+
+- `killtoneizuku@gmail.com` is the bootstrapped owner — already present in
+  `firestore.rules` `isAdmin()` **and** `src/services/firebase.ts`
+  (`BOOTSTRAPPED_ADMIN_EMAIL`); verified email required (rules read the auth
+  token). No client boolean is ever trusted.
+- Frontend gate upgraded: `app.isAdmin` = owner email **OR** own
+  `/admins/{uid}` document (Console-provisioned admins now see the console).
+  `/admins` has **zero client writes** — provisioning procedure documented in
+  ADMIN_GUIDE.md §1 (manual Console step, since Cloud Functions are banned).
+
+### Sections (AdminView shell + `src/components/admin/*`)
+
+Overview (aggregate counts + provider status + recent activity) · Music
+Catalogue (CatalogueManager + artwork editing) · Pending Submissions (full
+metadata, reason-required reject/flag, corrections) · Content Moderation
+(queue enriched with track docs, reason-required triage, flag→in_review) ·
+Artists (duplicate guard, associated tracks, edit/deactivate) · Genres (edit
+modal: order/artwork/featured/active, **safe delete → deactivate when
+referenced or parented**) · Playlists (feature via admin-only `isFeatured`,
+official edit, archive=visibility→private with mandatory reason) · User
+Reports (resolution notes, rights-archive action) · Providers (live tests,
+enable/disable without deleting catalogue) · Activity Logs (/adminLogs
+table) · System Settings (platform toggles, diagnostics; AI knobs inert).
+
+### New/changed services
+
+| File | Purpose |
+| --- | --- |
+| `adminPolicy.ts` (NEW, pure) | `assertReason` (reject/flag/archive/resolve require reasons), `canApproveTrack` (music-only gate), `queueStatusFor`, `genreDeletionPlan`, `playlistArchivePlan`/`playlistFeaturePlan`, `reportUpdatePlan` (resolution required + pre-M6 fallback), `buildAdminAuditEntry`/`baseAuditEntry`, `findDuplicateArtistName`, `formatStat` |
+| `adminService.ts` (+) | `logAdminAction` (best-effort, schema-degrading), `listAdminActions`, `getAdminStats` (getCountFromServer), `updateReportWithResolution` (fallback status-only), `setProviderEnabled`, `getSystemSettingsDoc`/`updateSystemSettings` |
+| `playlistService.ts` (+) | `adminSetPlaylistFeatured`, `adminUpdatePlaylist`, `adminArchivePlaylist`, `adminListPlaylists` |
+| `reportService.ts` (NEW) | User-facing filing: `buildReportDraft`, `createContentReport` (verified users, reporterId forced by rules), `countMyReportsForTrack` dedupe guard |
+| `genreService.ts` (+) | `isGenreReferenced` (bounded, conservative), `countChildGenres` |
+| `trackService.ts` (+) | `CatalogueMetadataPatch.artworkUrl` (HTTPS-only) |
+| `TrackCard` (+) | Flag button → `ReportModal` (hidden for demo tracks) |
+
+### Schema/rules (additive only — §15 process followed, documented)
+
+- `firestore.rules`: `isValidReport` += `resolution?` + categories
+  `duplicate`/`unauthorized_media`; reports update hasOnly += `resolution`;
+  `isValidAdminLog` += `reason?`/`changeSummary?`; `isValidPlaylist` +=
+  `isFeatured?` (owner branch unchanged → owners cannot self-feature).
+  **Deploy requires a manual rules copy** — client falls back gracefully for
+  reports/audit; feature toggle shows an honest error until deployed.
+- `firestore.rules.test.ts`: +8 cases (M6-01…04, OK-06…09).
+- Models: `ReportCategory` +2, `ContentReport.resolution?`,
+  `Playlist.isFeatured?`, `AdminAuditEntry`; `REPORT_CATEGORY_LABELS/ORDER`.
+- No new collections, no indexes needed (single-field queries only).
+
+### Tests & docs
+
+- `scripts/adminTests.ts` (`npm run test:admin`, **73 assertions**): access
+  gates (incl. admin-email value), reason enforcement, music-only approval,
+  metadata/artwork edits, genre safe-delete, artist dedupe, playlist
+  feature/archive, report resolution + filing validation + unauthenticated
+  rejection, queue mapping, audit payload/rules-shape, stat formatting.
+- Docs: ADMIN_GUIDE.md, MODERATION_GUIDE.md, RIGHTS_MANAGEMENT.md,
+  FIRESTORE_RULES.md §M6, DATABASE_SCHEMA.md §M6, README.
+
+### Verification (2026-12-20)
+
+`npm run lint` 0 · `npm run build` OK · `npm test` 228+116+97+73 = **514
+passed** · `npx eslint firestore.rules` 0 · smoke OK (20 checks) · `:3000`
+200.

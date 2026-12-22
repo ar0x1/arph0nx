@@ -1,8 +1,10 @@
-import { Heart, Pause, Play, Video, ExternalLink, ListPlus } from 'lucide-react';
+import { useState } from 'react';
+import { Heart, Pause, Play, Video, ExternalLink, ListPlus, Flag } from 'lucide-react';
 import { CONTENT_TYPE_LABELS, type Track } from '../types/models';
 import { isDemoTrack } from '../data/demoCatalog';
 import { isEmbedPlayable, playbackSupport, usePlayer } from '../player/playerContext';
 import { useApp } from '../app/appContext';
+import { ReportModal } from './ReportModal';
 
 interface TrackCardProps {
   track: Track;
@@ -35,6 +37,7 @@ export function TrackCard({
 }: TrackCardProps) {
   const player = usePlayer();
   const app = useApp();
+  const [reporting, setReporting] = useState(false);
 
   const active = track.id === currentTrackId;
   const demo = isDemoTrack(track);
@@ -140,8 +143,21 @@ export function TrackCard({
           >
             <Heart className={`w-4 h-4 ${isFavorite ? 'fill-[#F5F5F5]' : ''}`} aria-hidden="true" />
           </button>
+          {!demo && (
+            <button
+              type="button"
+              onClick={() => setReporting(true)}
+              aria-label={`Report ${track.title}`}
+              title="Report a problem with this track"
+              className="p-1.5 text-[#737373] hover:text-[#F5F5F5] transition-colors cursor-pointer"
+            >
+              <Flag className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
+
+      {reporting && <ReportModal track={track} onClose={() => setReporting(false)} />}
 
       {track.playbackMode === 'external_link' && (
         <span className="sr-only">{support.detail}</span>

@@ -212,3 +212,83 @@ export async function deletePlaylist(playlistId: string): Promise<void> {
     handleFirestoreError(error, OperationType.DELETE, `${PLAYLISTS_COL}/${safeId}`);
   }
 }
+
+// ---------------------------------------------------------------------------
+// Milestone 6 — administrative playlist controls (admin RBAC via firestore.rules)
+// ---------------------------------------------------------------------------
+
+/**
+ * Set/clear the admin-only `isFeatured` flag. Requires the Milestone-6 rules
+ * update (isValidPlaylist allows the optional boolean; owner updates still
+ * cannot touch it). Surfaces an honest error if deployed rules predate it.
+ */
+export async function adminSetPlaylistFeatured(
+  playlistId: string,
+  featured: boolean
+): Promise<void> {
+  const safeId = assertValidId(playlistId, 'playlistId');
+  try {
+    await updateDoc(doc(db, PLAYLISTS_COL, safeId), {
+      isFeatured: featured,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `${PLAYLISTS_COL}/${safeId}`);
+  }
+}
+
+/**
+ * Edit an official/public playlist as an admin (title, description,
+ * artwork, track order). Full-document update — rules validate the shape.
+ */
+export async function adminUpdatePlaylist(
+  playlistId: string,
+  patch: { title?: string; description?: string; artworkUrl?: string; trackIds?: string[] }
+): Promise<void> {
+  const safeId = assertValidId(playlistId, 'playlistId');
+  const updates: Record<string, unknown> = { updatedAt: serverTimestamp() };
+  if (patch.title !== undefined) updates.title = sanitizeString(patch.title, 120);
+  if (patch.description !== undefined) updates.description = sanitizeString(patch.description, 500);
+  if (patch.artworkUrl !== undefined) updates.artworkUrl = sanitizeHttpsUrl(patch.artworkUrl, false);
+  if (patch.trackIds !== undefined) updates.trackIds = sanitizeStringArray(patch.trackIds, 100, 128);
+  try {
+    await updateDoc(doc(db, PLAYLISTS_COL, safeId), updates);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `${PLAYLISTS_COL}/${safeId}`);
+  }
+}
+
+/**
+ * Archive a playlist by revoking public visibility (data preserved).
+ * Moderation reason is required by adminPolicy before this is called.
+ */
+export async function adminArchivePlaylist(playlistId: string): Promise<void> {
+  const safeId = assertValidId(playlistId, 'playlistId');
+  try {
+    await updateDoc(doc(db, PLAYLISTS_COL, safeId), {
+      visibility: PlaylistVisibility.PRIVATE,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `${PLAYLISTS_COL}/${safeId}`);
+  }
+}
+
+/** All playlists visible to an admin, newest first (bounded). */
+export async function adminListPlaylists(maxItems = 30): Promise<Playlist[]> {
+  const n = Math.min(Math.max(maxItems, 1), 50);
+  try {
+    const snap = await getDocs(
+      query(collection(db, PLAYLISTS_COL), orderBy('createdAt', 'desc'), limit(n))
+    );
+    return snap.docs.map((d) => d.data() as Playlist);
+  } catch {
+    // Fallback without ordering (index still deploying).
+    try {
+      const snap = await getDocs(query(collection(db, PLAYLISTS_COL), limit(n)));
+      return snap.docs.map((d) => d.data() as Playlist);
+    } catch (innerError) {
+      handleFirestoreError(innerError, OperationType.LIST, PLAYLISTS_COL);
+    }
+  }
+}
