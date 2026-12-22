@@ -32,7 +32,8 @@ File: `/src/services/authService.ts`
 - `signInWithGoogle()` — uses `signInWithPopup` (pre-configured and active).
 - `signInWithEmail(email, password)` — implemented; requires enabling Email/Password in Firebase Console.
 - `registerWithEmail({ email, password, displayName })` — sends verification email (`sendEmailVerification`).
-- `logout()`, `subscribeToAuthState()`, `isBootstrappedAdmin(user)`.
+- `logout()`, `subscribeToAuthState()`. (Milestone 7 removed
+  `isBootstrappedAdmin` — there is no email-based admin helper.)
 - Profile creation (`ensureUserProfile`) writes `/users/{uid}` and isolated `/users/{uid}/private/info` in a single atomic batch.
 
 ## 5. Security Rules
@@ -41,7 +42,8 @@ File: `/firestore.rules` (deployed & linted clean with `@firebase/eslint-plugin-
 - Default deny.
 - Public reads restricted to approved music (`moderationStatus == 'approved' && isMusicRelated == true`).
 - Strict `hasAll` + `hasOnly` validation blueprints matching `firebase-blueprint.json`.
-- Verified emails required for writes; admin RBAC via `/admins/{uid}` + verified owner email fallback (`killtoneizuku@gmail.com`).
+- Verified emails required for writes; admin RBAC via `/admins/{uid}` **only**
+  (Milestone 7 removed the owner-email fallback — never reintroduce it).
 - Emulator test spec: `/firestore.rules.test.ts`.
 
 ## 6. Database Service Interfaces (`src/services/*`)
@@ -231,3 +233,210 @@ official player's own controls remain; player prefs are per-device
 browser (YouTube search still needs `VITE_YOUTUBE_DATA_API_KEY`; embeds do
 not).
 
+## 13. Milestone 5 — Personalised Music Discovery (2026-12-20)
+
+Rule-based, zero-budget personalisation — **no AI/ML, no paid APIs, no
+Cloud Functions, no rules/schema changes**. Branch note: spec asked for
+`feat/personalized-discovery`; session rules fixed work on
+`arena/54b80b84-arph0nx` (deviation reported; PR left unmerged by request).
+
+### Recommendation core (`src/services/`)
+
+| File | Purpose |
+| --- | --- |
+| `recommendationService.ts` | Pure engine (no Firebase/React): `buildTasteSignals` (prefs/favourites/history → frequencies, seeds, 15-track suppression window), `similarityScore` (metadata-only weighted Jaccard, [0,1]), `scoreTrack` (documented `RECO_WEIGHTS`: 30/18 genre, 12 language, 6 content type, 20 favourite artist, ≤8 affinity, ≤18 similarity, ≤10 genre frequency, 10/5 freshness, 5 flagship, −25 recent-play), `rankTracks` (dedupe/exclude/suppress/limit), `buildPersonalizedSections` (9 spec-order rows), `deterministicRotate` (FNV-1a daily seed), `resumePointFor` (≥5s & not completed) |
+| `preferenceStore.ts` | Device prefs in localStorage `arph0nx.recoPrefs` (subgenres ≤20, contentTypes ≤7 enum-valid, favouriteArtists ≤30, onboarded) — sanitised on read/write; account fields stay rules-allowlisted in `userService` |
+
+### UI wiring
+
+- `src/hooks/usePersonalizedSections.ts` — memoised signals+sections from
+  already-fetched app state (zero extra Firestore reads, no listeners).
+- `src/components/CardSection.tsx` — shared card grid extracted from
+  DiscoverView (single rendering path; optional `onPlayTrack` override for
+  resume).
+- `src/components/reco/` — the eight spec components: MadeForYouSection,
+  BecauseYouListenSection, FavouriteGenresSection, SimilarMusicSection,
+  DiscoverArtistsSection, ContinueListeningSection (resume via
+  `PlayOptions.resumeAt`), FreshDiscoveriesSection, ExploreGenresSection.
+- `src/components/OnboardingModal.tsx` — dismissible one-time picker
+  (genres/subgenres/languages/content types/artists); Skip persists
+  `onboarded` and never blocks browsing; re-runnable from Settings.
+- `DiscoverView` — signed-in: personalised block under the hero
+  (spec order, Phonk Picks last) superseding Featured/Trending/Latest;
+  guests: existing editorial sections + honest "sign in to personalise"
+  prompt (never fake personalisation).
+- `SettingsView` — new "Discovery preferences" section (subgenres,
+  content types, favourite artists + re-run onboarding) → localStorage.
+- `playerContext` — `PlayOptions.resumeAt`: native audio seeks on
+  `loadedmetadata`, controllable YT embeds seek on `onReady`, discarded on
+  manual seek/track change (never persisted).
+
+### Privacy & performance guarantees
+
+- Signals built only from the signed-in user's own profile/favourites/
+  history — no cross-user reads, no new collections, no analytics, **rules
+  unchanged** (`preferredGenres`/`preferredLanguages` remain the only
+  account writes).
+- Bounded queries (≤12 history signals, 15-id suppression window, ≤30
+  favourite seeds, 6-track rows), catalogue reused from AppContext,
+  recommendations are pure client-side computation.
+
+### Tests & docs
+
+- `scripts/recommendationTests.ts` (`npm run test:recommendations`,
+  97 assertions): exact weight arithmetic, similarity formula, frequency
+  signals, suppression, dedupe, per-section behaviour for full/new/guest
+  users, resume gating, preference sanitisation.
+- Docs: `RECOMMENDATION_ENGINE.md` (formulas, weights, limitations),
+  `USER_PREFERENCES.md` (storage split), README updated.
+
+### Verification (2026-12-20)
+
+`npm run lint` 0 · `npm run build` OK · `npm test` 228+116+97 = **441
+passed** · `npx eslint firestore.rules` 0 · smoke **20/20** · `:3000` 200.
+
+## 14. Milestone 6 — Admin Dashboard & Content Moderation (2026-12-20)
+
+Complete administrative control center on the existing Firebase Spark stack —
+deterministic rules + human moderation, **no AI, no Cloud Functions, no
+billing changes**. Branch note: spec asked for `feat/admin-control-center`;
+session rules fixed work on `arena/54b80b84-arph0nx` (deviation reported;
+PR #2 left unmerged by request).
+
+### Admin email / authorization (§12 — superseded by Milestone 7)
+
+- **Milestone 7 removed the bootstrapped owner email entirely**
+  (`firestore.rules` `isAdmin()`, `BOOTSTRAPPED_ADMIN_EMAIL`,
+  `isBootstrappedAdmin`, and every doc reference). Admin authority =
+  verified account **with** an `/admins/{uid}` document, nothing else.
+  `app.isAdmin` derives only from the `/admins/{uid}` lookup.
+- `/admins` has **zero client writes** — provisioning procedure documented in
+  ADMIN_GUIDE.md §1 (manual Console step, since Cloud Functions are banned).
+
+### Sections (AdminView shell + `src/components/admin/*`)
+
+Overview (aggregate counts + provider status + recent activity) · Music
+Catalogue (CatalogueManager + artwork editing) · Pending Submissions (full
+metadata, reason-required reject/flag, corrections) · Content Moderation
+(queue enriched with track docs, reason-required triage, flag→in_review) ·
+Artists (duplicate guard, associated tracks, edit/deactivate) · Genres (edit
+modal: order/artwork/featured/active, **safe delete → deactivate when
+referenced or parented**) · Playlists (feature via admin-only `isFeatured`,
+official edit, archive=visibility→private with mandatory reason) · User
+Reports (resolution notes, rights-archive action) · Providers (live tests,
+enable/disable without deleting catalogue) · Activity Logs (/adminLogs
+table) · System Settings (platform toggles, diagnostics; AI knobs inert).
+
+### New/changed services
+
+| File | Purpose |
+| --- | --- |
+| `adminPolicy.ts` (NEW, pure) | `assertReason` (reject/flag/archive/resolve require reasons), `canApproveTrack` (music-only gate), `queueStatusFor`, `genreDeletionPlan`, `playlistArchivePlan`/`playlistFeaturePlan`, `reportUpdatePlan` (resolution required + pre-M6 fallback), `buildAdminAuditEntry`/`baseAuditEntry`, `findDuplicateArtistName`, `formatStat` |
+| `adminService.ts` (+) | `logAdminAction` (best-effort, schema-degrading), `listAdminActions`, `getAdminStats` (getCountFromServer), `updateReportWithResolution` (fallback status-only), `setProviderEnabled`, `getSystemSettingsDoc`/`updateSystemSettings` |
+| `playlistService.ts` (+) | `adminSetPlaylistFeatured`, `adminUpdatePlaylist`, `adminArchivePlaylist`, `adminListPlaylists` |
+| `reportService.ts` (NEW) | User-facing filing: `buildReportDraft`, `createContentReport` (verified users, reporterId forced by rules), `countMyReportsForTrack` dedupe guard |
+| `genreService.ts` (+) | `isGenreReferenced` (bounded, conservative), `countChildGenres` |
+| `trackService.ts` (+) | `CatalogueMetadataPatch.artworkUrl` (HTTPS-only) |
+| `TrackCard` (+) | Flag button → `ReportModal` (hidden for demo tracks) |
+
+### Schema/rules (additive only — §15 process followed, documented)
+
+- `firestore.rules`: `isValidReport` += `resolution?` + categories
+  `duplicate`/`unauthorized_media`; reports update hasOnly += `resolution`;
+  `isValidAdminLog` += `reason?`/`changeSummary?`; `isValidPlaylist` +=
+  `isFeatured?` (owner branch unchanged → owners cannot self-feature).
+  **Deploy requires a manual rules copy** — client falls back gracefully for
+  reports/audit; feature toggle shows an honest error until deployed.
+- `firestore.rules.test.ts`: +8 cases (M6-01…04, OK-06…09).
+- Models: `ReportCategory` +2, `ContentReport.resolution?`,
+  `Playlist.isFeatured?`, `AdminAuditEntry`; `REPORT_CATEGORY_LABELS/ORDER`.
+- No new collections, no indexes needed (single-field queries only).
+
+### Tests & docs
+
+- `scripts/adminTests.ts` (`npm run test:admin`, **73 assertions**): access
+  gates (incl. admin-email value), reason enforcement, music-only approval,
+  metadata/artwork edits, genre safe-delete, artist dedupe, playlist
+  feature/archive, report resolution + filing validation + unauthenticated
+  rejection, queue mapping, audit payload/rules-shape, stat formatting.
+- Docs: ADMIN_GUIDE.md, MODERATION_GUIDE.md, RIGHTS_MANAGEMENT.md,
+  FIRESTORE_RULES.md §M6, DATABASE_SCHEMA.md §M6, README.
+
+### Verification (2026-12-20)
+
+`npm run lint` 0 · `npm run build` OK · `npm test` 228+116+97+73 = **514
+passed** · `npx eslint firestore.rules` 0 · smoke OK (20 checks) · `:3000`
+200.
+
+
+---
+
+## 15. Milestone 7 — Final Security, Performance & Launch-Readiness Audit (2026-12-20)
+
+### Audit-first process
+
+A full-repo audit was written to [`QUALITY_AUDIT.md`](./QUALITY_AUDIT.md)
+**before** any code changes (prioritized P0–P3 findings with final statuses).
+Findings were then fixed in priority order.
+
+### P0 — Security
+
+- **Owner-email admin fallback removed everywhere** (rules, client, docs):
+  - `firestore.rules isAdmin()` = `isVerified() && exists(/admins/{uid})` only.
+  - Deleted `BOOTSTRAPPED_ADMIN_EMAIL` (firebase.ts) and
+    `isBootstrappedAdmin()` (authService); `appContext isAdmin` derives
+    solely from the `/admins/{uid}` lookup; SettingsView uses `app.isAdmin`.
+  - Docs rewritten: ADMIN_GUIDE §1/§3, FIREBASE_SETUP Admin Access,
+    FIRESTORE_RULES principles 4 + launch note, security_spec §1.4 + DD-03,
+    ARENA_HANDOFF §3/§5/§12 (superseded note), README doc link.
+  - **Regression tests** in `scripts/adminTests.ts` scan `firestore.rules`
+    and every file under `src/` — the suite fails if an email-based admin
+    path or the owner address is ever reintroduced.
+- **Secrets**: full `git log -p` scan — no credentials in history.
+  `firebase-applet-config.json.apiKey` is public Firebase client config
+  (documented); YouTube key env-only; never committed.
+
+### P1/P2 — Dependencies & performance
+
+- Removed unused deps: `@google/genai` (AI SDK — policy), `express`,
+  `dotenv`, `esbuild`, `@types/express`; moved `eslint` +
+  `@firebase/eslint-plugin-security-rules` to devDependencies.
+- **Route-level lazy loading**: Discover stays eager; the other 8 views load
+  on demand (`React.lazy` + Suspense) → main bundle 1.2 MB → 996 KB plus
+  per-view chunks (Admin 88 KB). `vite.config`: `modulePreload.polyfill:
+  false` (the polyfill's eager fetch broke offline/jsdom smoke execution).
+- Verified: all Firestore reads bounded/paginated; zero non-auth listeners;
+  single player instance; history write cap; image lazy-load + error
+  fallbacks; grain overlay static.
+
+### P1/P3 — Accessibility & metadata
+
+- New `src/hooks/useEscapeKey.ts` wired into 10 dialogs (Auth, Onboarding,
+  Report, AddToPlaylist, ImportWizard, catalogue/genre/artist/playlist/
+  submission editors). Player + queue-panel Escape handlers are
+  dialog-aware via a `data-app-modal` marker (the expanded player is itself
+  a dialog and must stay minimizable).
+- `index.html`: SVG favicon (monochrome mark) + `theme-color #090909` +
+  `og:site_name` + `robots`. (Focus-visible + reduced-motion were already
+  present in `index.css` — verified, no change needed.)
+
+### Tests & rules spec
+
+- `firestore.rules.test.ts` +5 cases (M7-01..05): cross-user favorites
+  DENY, cross-user history query DENY, email-agnostic admin ALLOW,
+  owner-email-without-allowlist DENY (regression), non-admin audit-log
+  read DENY. Admin fixture emails neutralized to `admin-1@arph0nx.test`
+  (only the two intentional regression cases retain the owner address).
+- `adminTests`: classifier routing tests
+  (`routeClassificationToModerationStatus` — non-music rejects at any
+  confidence; threshold routing to approved/pending/flagged).
+- Suite totals after M7: providers 223 + player 116 + recommendations 97 +
+  admin 80 = **516 passed**.
+
+### Branch & delivery notes
+
+- Spec branch `feat/final-quality-audit`; session rule forces work on
+  `arena/54b80b84-arph0nx` (deviation reported in the delivery report).
+- PR #2 updated with M7; **no auto-merge, no production deploy**.
+- Honest status legend used in the report: Passed / Failed / Not tested /
+  Blocked by authorization.

@@ -43,12 +43,13 @@ export const DIRTY_DOZEN_CASES: SecurityRuleAssertion[] = [
   },
   {
     id: 'DD-03',
-    description: 'Spoofed admin email with email_verified: false',
+    description: 'Spoofed admin email (verified or not) — emails never grant admin (M7)',
     operation: 'get',
     path: 'systemSettings/global',
-    auth: { uid: 'spoof-1', email: 'killtoneizuku@gmail.com', email_verified: false },
+    auth: { uid: 'spoof-1', email: 'killtoneizuku@gmail.com', email_verified: true },
     expected: 'DENY',
-    payloadSummary: 'isAdmin() requires request.auth.token.email_verified == true.',
+    payloadSummary:
+      'No /admins/{uid} document → DENY regardless of token email or verification (Milestone 7 removed the owner-email fallback).',
   },
   {
     id: 'DD-04',
@@ -117,7 +118,7 @@ export const DIRTY_DOZEN_CASES: SecurityRuleAssertion[] = [
     description: 'Admin audit log tampering / deletion',
     operation: 'delete',
     path: 'adminLogs/log-001',
-    auth: { uid: 'admin-1', email: 'killtoneizuku@gmail.com', email_verified: true },
+    auth: { uid: 'admin-1', email: 'admin-1@arph0nx.test', email_verified: true },
     expected: 'DENY',
     payloadSummary: 'Append-only log forbids update and delete even for admins.',
   },
@@ -129,6 +130,44 @@ export const DIRTY_DOZEN_CASES: SecurityRuleAssertion[] = [
     auth: { uid: 'user-1', email: 'user@example.com', email_verified: true },
     expected: 'DENY',
     payloadSummary: 'status:"resolved" rejected; must be "open" on create.',
+  },
+  // ── Milestone 6 additions (Admin Control Center) ──────────────────────────
+  {
+    id: 'M6-01',
+    description: 'Playlist owner self-features their playlist',
+    operation: 'update',
+    path: 'playlists/pl-user-1',
+    auth: { uid: 'user-1', email: 'user@example.com', email_verified: true },
+    expected: 'DENY',
+    payloadSummary:
+      'isFeatured is outside the owner affectedKeys allow-list — only the admin branch may write it.',
+  },
+  {
+    id: 'M6-02',
+    description: 'Non-admin files a report with an invented category',
+    operation: 'create',
+    path: 'reports/rep-badcat',
+    auth: { uid: 'user-1', email: 'user@example.com', email_verified: true },
+    expected: 'DENY',
+    payloadSummary: 'category:"gaming" is not in the ReportCategory enum.',
+  },
+  {
+    id: 'M6-03',
+    description: 'Reporter attempts to resolve their own report',
+    operation: 'update',
+    path: 'reports/rep-user-1',
+    auth: { uid: 'user-1', email: 'user@example.com', email_verified: true },
+    expected: 'DENY',
+    payloadSummary: 'report update branch requires isAdmin() — reporters cannot triage.',
+  },
+  {
+    id: 'M6-04',
+    description: 'Non-admin attempts to append an audit log entry',
+    operation: 'create',
+    path: 'adminLogs/log-forged',
+    auth: { uid: 'user-1', email: 'user@example.com', email_verified: true },
+    expected: 'DENY',
+    payloadSummary: 'adminLogs create requires isAdmin() and actorId == request.auth.uid.',
   },
 ];
 
@@ -170,7 +209,96 @@ export const POSITIVE_BASELINE_CASES: SecurityRuleAssertion[] = [
     description: 'Verified admin reads system settings',
     operation: 'get',
     path: 'systemSettings/global',
-    auth: { uid: 'admin-1', email: 'killtoneizuku@gmail.com', email_verified: true },
+    auth: { uid: 'admin-1', email: 'admin-1@arph0nx.test', email_verified: true },
     expected: 'ALLOW',
+  },
+  // ── Milestone 6 additions ─────────────────────────────────────────────────
+  {
+    id: 'OK-06',
+    description: 'Admin resolves a report with a documented resolution note',
+    operation: 'update',
+    path: 'reports/rep-open-1',
+    auth: { uid: 'admin-1', email: 'admin-1@arph0nx.test', email_verified: true },
+    expected: 'ALLOW',
+    payloadSummary:
+      'status + resolution + updatedAt are the only mutable keys; resolution is optional string ≤500.',
+  },
+  {
+    id: 'OK-07',
+    description: 'Verified user files a duplicate-track report (new category)',
+    operation: 'create',
+    path: 'reports/rep-dup-1',
+    auth: { uid: 'user-1', email: 'user@example.com', email_verified: true },
+    expected: 'ALLOW',
+    payloadSummary: 'category:"duplicate" accepted; reporterId forced to caller; status must be open.',
+  },
+  {
+    id: 'OK-08',
+    description: 'Admin appends an audit entry with reason and change summary',
+    operation: 'create',
+    path: 'adminLogs/log-m6-1',
+    auth: { uid: 'admin-1', email: 'admin-1@arph0nx.test', email_verified: true },
+    expected: 'ALLOW',
+    payloadSummary:
+      'Optional reason/changeSummary strings ≤500 allowed alongside the required base keys.',
+  },
+  {
+    id: 'OK-09',
+    description: 'Admin features a curated playlist',
+    operation: 'update',
+    path: 'playlists/pl-official-1',
+    auth: { uid: 'admin-1', email: 'admin-1@arph0nx.test', email_verified: true },
+    expected: 'ALLOW',
+    payloadSummary: 'Admin branch may write optional boolean isFeatured (owners never can).',
+  },
+  // ── Milestone 7 additions ─────────────────────────────────────────────────
+  {
+    id: 'M7-01',
+    description: 'Cross-user favorites hijack: attacker updates victim favorites doc',
+    operation: 'update',
+    path: 'favorites/fav-user1-1',
+    auth: { uid: 'attacker-1', email: 'attacker@example.com', email_verified: true },
+    expected: 'DENY',
+    payloadSummary:
+      'Seed favorites/fav-user1-1 owned by user-1; update requires isOwner(userId) or isAdmin() — cross-user writes DENY.',
+  },
+  {
+    id: 'M7-02',
+    description: 'Cross-user history read: attacker queries victim listeningHistory',
+    operation: 'list',
+    path: 'listeningHistory',
+    auth: { uid: 'attacker-1', email: 'attacker@example.com', email_verified: true },
+    expected: 'DENY',
+    payloadSummary:
+      'List rule enforces resource.data.userId == request.auth.uid per document; seed entries owned by user-1 so the query cannot satisfy the owner filter.',
+  },
+  {
+    id: 'M7-03',
+    description: 'Admin RBAC is email-agnostic: neutral-email account with /admins doc is admin',
+    operation: 'get',
+    path: 'systemSettings/global',
+    auth: { uid: 'admin-2', email: 'ops@arph0nx.test', email_verified: true },
+    expected: 'ALLOW',
+    payloadSummary:
+      'Seed /admins/admin-2; authorization comes only from the allowlist document, never from the email address.',
+  },
+  {
+    id: 'M7-04',
+    description: 'Removed owner-email fallback stays dead: owner email WITHOUT /admins doc',
+    operation: 'get',
+    path: 'systemSettings/global',
+    auth: { uid: 'legacy-owner', email: 'killtoneizuku@gmail.com', email_verified: true },
+    expected: 'DENY',
+    payloadSummary:
+      'Regression guard: the pre-M7 owner-email branch would ALLOW here; current isAdmin() reads only /admins/{uid}.',
+  },
+  {
+    id: 'M7-05',
+    description: 'Non-admin verified user cannot read admin audit log',
+    operation: 'get',
+    path: 'adminLogs/log-m6-1',
+    auth: { uid: 'user-1', email: 'user@example.com', email_verified: true },
+    expected: 'DENY',
+    payloadSummary: 'adminLogs read requires isAdmin(); audit trail invisible to regular users.',
   },
 ];

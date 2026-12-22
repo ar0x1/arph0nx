@@ -22,8 +22,9 @@ import {
   type Track,
   type UserProfile,
 } from '../types/models';
-import { testConnection, type ConnectionCheckResult } from '../services/firebase';
-import { isBootstrappedAdmin, subscribeToAuthState } from '../services/authService';
+import { doc, getDoc } from 'firebase/firestore';
+import { db, testConnection, type ConnectionCheckResult } from '../services/firebase';
+import { subscribeToAuthState } from '../services/authService';
 import { getUserProfile } from '../services/userService';
 import { listActiveGenres } from '../services/genreService';
 import { listApprovedTracks } from '../services/trackService';
@@ -35,6 +36,11 @@ import {
   updateListeningProgress,
 } from '../services/historyService';
 import { historyWritePlan } from '../services/historyPolicy';
+import {
+  loadRecoPrefs,
+  saveRecoPrefs,
+  type DeviceRecoPrefs,
+} from '../services/preferenceStore';
 import { DEMO_TRACKS, isDemoTrack } from '../data/demoCatalog';
 import { isDiscoveryTrackId } from '../providers/providerInterfaces';
 import { withTimeout } from '../utils/withTimeout';
@@ -86,6 +92,10 @@ interface AppContextValue {
   pendingSearchQuery: string | null;
   setPendingSearchQuery: (q: string | null) => void;
   connection: ConnectionCheckResult | null;
+
+  // Discovery preferences (device-level, localStorage — see USER_PREFERENCES.md)
+  recoPrefs: DeviceRecoPrefs;
+  updateRecoPrefs: (patch: Partial<DeviceRecoPrefs>) => DeviceRecoPrefs;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -128,8 +138,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [demoPref, setDemoPrefState] = useState<DemoPref>(() =>
     typeof window === 'undefined' ? 'auto' : readDemoPref()
   );
+  const [recoPrefs, setRecoPrefsState] = useState<DeviceRecoPrefs>(() =>
+    typeof window === 'undefined'
+      ? { subgenres: [], contentTypes: [], favoriteArtists: [], onboarded: false }
+      : loadRecoPrefs()
+  );
 
-  const isAdmin = isBootstrappedAdmin(user);
+  // Admin = an /admins/{uid} allowlist document provisioned out-of-band via
+  // the Firebase Console (Milestone 7 removed the owner-email fallback — no
+  // email can grant admin). The frontend gate only controls visibility;
+  // every admin read/write is enforced server-side by firestore.rules
+  // (isAdmin()), never by this boolean.
+  const [allowlistedAdmin, setAllowlistedAdmin] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    if (!user) {
+      setAllowlistedAdmin(false);
+      return;
+    }
+    void (async () => {
+      try {
+        const snap = await getDoc(doc(db, 'admins', user.uid));
+        if (!cancelled) setAllowlistedAdmin(snap.exists());
+      } catch {
+        if (!cancelled) setAllowlistedAdmin(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  const isAdmin = allowlistedAdmin;
   const favoriteIds = useMemo(() => new Set(favorites.map((f) => f.trackId)), [favorites]);
 
   const notify = useCallback((message: string) => {
@@ -146,6 +186,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch {
       // Non-blocking.
     }
+  }, []);
+
+  const updateRecoPrefs = useCallback((patch: Partial<DeviceRecoPrefs>) => {
+    const next = saveRecoPrefs(patch);
+    setRecoPrefsState(next);
+    return next;
   }, []);
 
   const navigate = useCallback((next: ViewKey) => {
@@ -368,6 +414,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       pendingSearchQuery,
       setPendingSearchQuery,
       connection,
+      recoPrefs,
+      updateRecoPrefs,
     }),
     [
       view,
@@ -397,6 +445,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       pendingSearchGenre,
       pendingSearchQuery,
       connection,
+      recoPrefs,
+      updateRecoPrefs,
     ]
   );
 

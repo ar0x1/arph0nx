@@ -71,9 +71,35 @@ export enum ReportCategory {
   COPYRIGHT = 'copyright',
   BROKEN_LINK = 'broken_link',
   WRONG_GENRE = 'wrong_genre',
+  DUPLICATE = 'duplicate',
+  UNAUTHORIZED_MEDIA = 'unauthorized_media',
   SPAM = 'spam',
   OTHER = 'other',
 }
+
+/** Human labels for every report category (moderation UI + docs). */
+export const REPORT_CATEGORY_LABELS: Record<ReportCategory, string> = {
+  [ReportCategory.NON_MUSIC]: 'Non-music content',
+  [ReportCategory.COPYRIGHT]: 'Copyright / ownership concern',
+  [ReportCategory.BROKEN_LINK]: 'Broken playback',
+  [ReportCategory.WRONG_GENRE]: 'Incorrect metadata',
+  [ReportCategory.DUPLICATE]: 'Duplicate track',
+  [ReportCategory.UNAUTHORIZED_MEDIA]: 'Unauthorized media',
+  [ReportCategory.SPAM]: 'Spam',
+  [ReportCategory.OTHER]: 'Other content problem',
+};
+
+/** Order used by the report-filing dialog (music-only priority first). */
+export const REPORT_CATEGORY_ORDER: ReportCategory[] = [
+  ReportCategory.WRONG_GENRE,
+  ReportCategory.BROKEN_LINK,
+  ReportCategory.DUPLICATE,
+  ReportCategory.NON_MUSIC,
+  ReportCategory.COPYRIGHT,
+  ReportCategory.UNAUTHORIZED_MEDIA,
+  ReportCategory.SPAM,
+  ReportCategory.OTHER,
+];
 
 export enum ReportStatus {
   OPEN = 'open',
@@ -187,8 +213,28 @@ export interface Playlist {
   artworkUrl: string;
   trackIds: string[];
   visibility: PlaylistVisibility;
+  /**
+   * Admin-only curated flag (Milestone 6). Owners cannot set this field —
+   * firestore.rules keeps it out of the owner update allow-list; only the
+   * admin branch of the playlist update rule may write it.
+   */
+  isFeatured?: boolean;
   createdAt: FirestoreTimestampLike;
   updatedAt: FirestoreTimestampLike;
+}
+
+/** Immutable admin audit record (/adminLogs — append-only, admin create only). */
+export interface AdminAuditEntry {
+  id: string;
+  actorId: string;
+  action: string;
+  targetCollection: string;
+  targetId: string;
+  summary: string;
+  /** Optional structured context (added Milestone 6 — see firestore.rules). */
+  reason?: string;
+  changeSummary?: string;
+  createdAt: FirestoreTimestampLike;
 }
 
 export interface Favorite {
@@ -246,6 +292,8 @@ export interface ContentReport {
   category: ReportCategory;
   details: string;
   status: ReportStatus;
+  /** Admin-documented resolution (written when a report is resolved/dismissed). */
+  resolution?: string;
   createdAt: FirestoreTimestampLike;
   updatedAt: FirestoreTimestampLike;
 }

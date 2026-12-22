@@ -20,19 +20,11 @@ import {
   updateProfile,
   type User,
 } from 'firebase/auth';
-import { auth, BOOTSTRAPPED_ADMIN_EMAIL } from './firebase';
+import { auth } from './firebase';
 import { ensureUserProfile } from './userService';
 
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
-
-export function isBootstrappedAdmin(user: User | null): boolean {
-  return Boolean(
-    user &&
-      user.emailVerified &&
-      user.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()
-  );
-}
 
 export function formatAuthError(error: unknown): string {
   const code =

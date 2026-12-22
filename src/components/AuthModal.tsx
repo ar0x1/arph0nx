@@ -6,6 +6,7 @@ import {
   signInWithEmail,
   signInWithGoogle,
 } from '../services/authService';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface AuthModalProps {
   open: boolean;
@@ -14,6 +15,9 @@ interface AuthModalProps {
 }
 
 export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
+  useEscapeKey(() => {
+    if (open) onClose();
+  });
   const [mode, setMode] = useState<'signin' | 'register'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -66,6 +70,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
       role="dialog"
+        data-app-modal
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >

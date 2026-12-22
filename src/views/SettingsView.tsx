@@ -4,7 +4,7 @@ import {
   firestoreDatabaseId,
   type ConnectionCheckResult,
 } from '../services/firebase';
-import { isBootstrappedAdmin, logout } from '../services/authService';
+import { logout } from '../services/authService';
 import {
   runFirestoreVerification,
   seedStarterGenresAndCatalog,
@@ -13,7 +13,7 @@ import {
 import { updateUserProfile } from '../services/userService';
 import { useApp } from '../app/appContext';
 import { usePlayer } from '../player/playerContext';
-import type { UserProfile } from '../types/models';
+import { CONTENT_TYPE_LABELS, ContentType, type UserProfile } from '../types/models';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { ProviderStatusPanel } from '../components/ProviderStatusPanel';
 import { Chip } from '../components/ui/Chip';
@@ -64,7 +64,7 @@ export function SettingsView() {
   const user = app.user;
   const profile = app.profile;
   const connection: ConnectionCheckResult | null = app.connection;
-  const isAdmin = isBootstrappedAdmin(user);
+  const isAdmin = app.isAdmin;
 
   const [displayName, setDisplayName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -76,6 +76,18 @@ export function SettingsView() {
   const [customGenre, setCustomGenre] = useState('');
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
   const [customLanguage, setCustomLanguage] = useState('');
+
+  // Device-level discovery preferences (localStorage — USER_PREFERENCES.md)
+  const [selectedSubgenres, setSelectedSubgenres] = useState<string[]>([]);
+  const [selectedContentTypes, setSelectedContentTypes] = useState<ContentType[]>([]);
+  const [favoriteArtists, setFavoriteArtists] = useState<string[]>([]);
+  const [customArtist, setCustomArtist] = useState('');
+
+  useEffect(() => {
+    setSelectedSubgenres(app.recoPrefs.subgenres);
+    setSelectedContentTypes(app.recoPrefs.contentTypes);
+    setFavoriteArtists(app.recoPrefs.favoriteArtists);
+  }, [app.recoPrefs]);
 
   useEffect(() => {
     if (profile) {
@@ -98,6 +110,32 @@ export function SettingsView() {
     for (const l of selectedLanguages) set.add(l);
     return [...set].sort();
   }, [selectedLanguages]);
+
+  const subgenreOptions = useMemo(() => {
+    const slugs = new Set<string>();
+    for (const g of app.genres) {
+      if (g.parentGenre) slugs.add(g.slug);
+    }
+    for (const s of selectedSubgenres) slugs.add(s);
+    return [...slugs].sort();
+  }, [app.genres, selectedSubgenres]);
+
+  const artistSuggestions = useMemo(() => {
+    const names = new Set<string>();
+    for (const f of app.favorites) if (f.artistName) names.add(f.artistName);
+    for (const h of app.history) if (h.artistName) names.add(h.artistName);
+    for (const a of favoriteArtists) names.add(a);
+    return [...names].slice(0, 15);
+  }, [app.favorites, app.history, favoriteArtists]);
+
+  const handleSaveDiscoveryPrefs = () => {
+    app.updateRecoPrefs({
+      subgenres: selectedSubgenres,
+      contentTypes: selectedContentTypes,
+      favoriteArtists,
+    });
+    setMessage('Discovery preferences saved to this device.');
+  };
 
   const requireSignIn = () => app.openAuth();
 
@@ -396,6 +434,125 @@ export function SettingsView() {
             </button>
           </div>
         )}
+      </SectionShell>
+
+      {/* DISCOVERY PREFERENCES (device-level) */}
+      <SectionShell
+        id="discovery-prefs"
+        title="Discovery preferences"
+        subtitle="Subgenres, content types, and favourite artists used by the recommendation engine. Stored on this device — genres and languages above are saved to your account."
+      >
+        <div className="border border-[#262626] bg-[#0F0F0F] p-6 space-y-5">
+          <div className="space-y-2">
+            <p className="text-sm font-semibold">Favourite subgenres</p>
+            {subgenreOptions.length === 0 ? (
+              <p className="text-xs text-[#737373]">
+                No subgenre taxonomy loaded yet — add child genres in Admin.
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {subgenreOptions.map((slug) => (
+                  <Chip
+                    key={slug}
+                    label={slug}
+                    active={selectedSubgenres.includes(slug)}
+                    onClick={() => setSelectedSubgenres((prev) => toggleIn(prev, slug))}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-2 border-t border-[#222222] pt-4">
+            <p className="text-sm font-semibold">Preferred content types</p>
+            <div className="flex flex-wrap gap-1.5">
+              {(Object.entries(CONTENT_TYPE_LABELS) as [ContentType, string][]).map(
+                ([value, label]) => (
+                  <Chip
+                    key={value}
+                    label={label}
+                    active={selectedContentTypes.includes(value)}
+                    onClick={() =>
+                      setSelectedContentTypes((prev) =>
+                        prev.includes(value)
+                          ? prev.filter((v) => v !== value)
+                          : [...prev, value]
+                      )
+                    }
+                  />
+                )
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-2 border-t border-[#222222] pt-4">
+            <p className="text-sm font-semibold">Favourite artists</p>
+            <p className="text-[11px] text-[#737373]">
+              Pinned artists get a ranking boost. Suggestions come from your own favourites and
+              history — tap to pin or unpin.
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {artistSuggestions.map((name) => (
+                <Chip
+                  key={name}
+                  label={name}
+                  active={favoriteArtists.includes(name)}
+                  onClick={() => setFavoriteArtists((prev) => toggleIn(prev, name))}
+                />
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <label htmlFor="pref-artist" className="sr-only">
+                Add favourite artist
+              </label>
+              <input
+                id="pref-artist"
+                value={customArtist}
+                onChange={(e) => setCustomArtist(e.target.value)}
+                placeholder="Add an artist…"
+                maxLength={64}
+                className="px-3 py-1.5 bg-[#090909] border border-[#303030] text-xs text-[#F5F5F5] w-56"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const v = customArtist.trim();
+                  if (v && !favoriteArtists.some((a) => a.toLowerCase() === v.toLowerCase())) {
+                    setFavoriteArtists((prev) => [...prev, v]);
+                  }
+                  setCustomArtist('');
+                }}
+                className="px-3 py-1.5 border border-[#404040] text-xs font-semibold text-[#F5F5F5] hover:border-[#F5F5F5] cursor-pointer"
+              >
+                Add
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 border-t border-[#222222] pt-4">
+            <button
+              type="button"
+              onClick={handleSaveDiscoveryPrefs}
+              className="px-5 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] cursor-pointer"
+            >
+              Save discovery preferences
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                app.updateRecoPrefs({ onboarded: false });
+                setMessage('Onboarding will reappear on the Discover page.');
+              }}
+              className="px-4 py-2 border border-[#404040] text-xs font-semibold text-[#F5F5F5] hover:border-[#F5F5F5] cursor-pointer"
+            >
+              Re-run onboarding
+            </button>
+            <span className="font-mono text-[10px] text-[#737373]">
+              {selectedSubgenres.length} subgenres · {selectedContentTypes.length} types ·{' '}
+              {favoriteArtists.length} artists
+            </span>
+          </div>
+        </div>
       </SectionShell>
 
       {/* PLAYBACK PREFERENCES */}

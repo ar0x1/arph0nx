@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import { ArrowRight, Flame } from 'lucide-react';
 import { useApp } from '../app/appContext';
 import { usePlayer } from '../player/playerContext';
@@ -13,67 +13,22 @@ import { getTrackById } from '../services/trackService';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { EmptyState, LoadingState } from '../components/ui/States';
 import { TrackCard } from '../components/TrackCard';
+import { CardSection } from '../components/CardSection';
+import { usePersonalizedSections } from '../hooks/usePersonalizedSections';
+import { MadeForYouSection } from '../components/reco/MadeForYouSection';
+import { BecauseYouListenSection } from '../components/reco/BecauseYouListenSection';
+import { FavouriteGenresSection } from '../components/reco/FavouriteGenresSection';
+import { SimilarMusicSection } from '../components/reco/SimilarMusicSection';
+import { DiscoverArtistsSection } from '../components/reco/DiscoverArtistsSection';
+import { ContinueListeningSection } from '../components/reco/ContinueListeningSection';
+import { FreshDiscoveriesSection } from '../components/reco/FreshDiscoveriesSection';
+import { ExploreGenresSection } from '../components/reco/ExploreGenresSection';
 import { useProviderTracks } from '../hooks/useProviderTracks';
 import { ProviderSection } from '../components/ProviderSection';
 
 const HERO_IMG = '/src/assets/images/hero_phonk_xerox_1797757503088.jpg';
 const DRIFT_IMG = '/src/assets/images/art_drift_phonk_1797757504590.jpg';
 const BRAZIL_IMG = '/src/assets/images/art_brazilian_phonk_1797757504148.jpg';
-
-interface CardSectionProps {
-  title: string;
-  subtitle?: string;
-  meta?: string;
-  tracks: Track[];
-  loading?: boolean;
-  emptyMessage: string;
-  action?: ReactNode;
-}
-
-function CardSection({
-  title,
-  subtitle,
-  meta,
-  tracks,
-  loading,
-  emptyMessage,
-  action,
-}: CardSectionProps) {
-  const app = useApp();
-  const player = usePlayer();
-
-  if (loading && tracks.length === 0) {
-    return (
-      <section className="space-y-4" aria-busy="true">
-        <SectionHeader title={title} subtitle={subtitle} />
-        <p className="text-xs text-[#737373] font-mono">Loading section…</p>
-      </section>
-    );
-  }
-
-  return (
-    <section className="space-y-4">
-      <SectionHeader title={title} subtitle={subtitle} meta={meta} action={action} />
-      {tracks.length === 0 ? (
-        <EmptyState message={emptyMessage} />
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {tracks.map((track) => (
-            <TrackCard
-              key={track.id}
-              track={track}
-              currentTrackId={player.currentTrack?.id ?? null}
-              isPlaying={player.isPlaying}
-              isFavorite={app.favoriteIds.has(track.id)}
-              onPlay={(t) => player.playTrack(t, { queue: tracks, source: title })}
-              onToggleFavorite={(t) => void app.toggleFavorite(t)}
-            />
-          ))}
-        </div>
-      )}
-    </section>
-  );
-}
 
 function HistoryRow({ entry, onPlay }: { entry: ListeningHistoryEntry; onPlay: () => void }) {
   return (
@@ -102,6 +57,15 @@ export function DiscoverView() {
   const player = usePlayer();
 
   const phonkSlugs = useMemo(() => phonkFamilySlugs(app.genres), [app.genres]);
+
+  // Milestone 5: rule-based personalised sections (signed-in only).
+  const personalized = usePersonalizedSections();
+  const recoByKey = useMemo(
+    () => new Map(personalized.map((sec) => [sec.key, sec])),
+    [personalized]
+  );
+  const phonkPicks = recoByKey.get('phonkPicks');
+  const hasPersonalized = personalized.length > 0;
 
   const phonk = useSectionTracks({ genreSlugs: phonkSlugs, limit: 8 });
   const english = useSectionTracks({ genreSlugs: ['english-songs'], limit: 6 });
@@ -259,13 +223,68 @@ export function DiscoverView() {
         <LoadingState message="Loading Firestore catalogue…" />
       ) : (
         <>
-          <CardSection
-            title="Featured Music"
-            subtitle="Editorially featured genres from the Firestore taxonomy"
-            meta={`${featuredTracks.length} entries`}
-            tracks={featuredTracks}
-            emptyMessage={emptyCatalogMsg}
-          />
+          {/* MILESTONE 5 — personalised discovery (signed-in) */}
+          {hasPersonalized && (
+            <div className="space-y-12" aria-label="Personalised recommendations">
+              <MadeForYouSection section={recoByKey.get('madeForYou')} />
+              <BecauseYouListenSection section={recoByKey.get('becauseYouListen')} />
+              <FavouriteGenresSection section={recoByKey.get('favouriteGenres')} />
+              <SimilarMusicSection section={recoByKey.get('similarMusic')} />
+              <DiscoverArtistsSection section={recoByKey.get('discoverArtists')} />
+              <ContinueListeningSection section={recoByKey.get('continueListening')} />
+              <FreshDiscoveriesSection section={recoByKey.get('freshDiscoveries')} />
+              <ExploreGenresSection section={recoByKey.get('exploreGenres')} />
+              {phonkPicks && (
+                <CardSection
+                  title={phonkPicks.title}
+                  subtitle={phonkPicks.subtitle}
+                  meta={
+                    phonkPicks.tracks.length > 0
+                      ? `${phonkPicks.tracks.length} picks`
+                      : undefined
+                  }
+                  tracks={phonkPicks.tracks}
+                  emptyMessage={phonkPicks.emptyMessage}
+                />
+              )}
+            </div>
+          )}
+
+          {/* Guests: honest sign-in prompt — never fake personalisation. */}
+          {!app.user && (
+            <section className="border border-[#262626] bg-[#0D0D0D] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1.5">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+                  Personalised discovery
+                </p>
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Made for You</h2>
+                <p className="text-sm text-[#A3A3A3] leading-relaxed max-w-xl">
+                  Sign in to rank Made for You, Because You Listen To… and similar sections from
+                  your own favourites and listening history. Rule-based, private to your account —
+                  no AI, and browsing stays open without an account.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={app.openAuth}
+                className="px-5 py-2.5 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] transition-colors whitespace-nowrap cursor-pointer self-start sm:self-center"
+              >
+                Sign in to personalise
+              </button>
+            </section>
+          )}
+
+          {/* Featured / trending / latest are superseded by the personalised
+              block for signed-in users — guests keep the full editorial set. */}
+          {!hasPersonalized && (
+            <CardSection
+              title="Featured Music"
+              subtitle="Editorially featured genres from the Firestore taxonomy"
+              meta={`${featuredTracks.length} entries`}
+              tracks={featuredTracks}
+              emptyMessage={emptyCatalogMsg}
+            />
+          )}
 
           {/* PHONK UNIVERSE TEASER */}
           <section className="border border-[#262626] bg-[#0D0D0D] overflow-hidden">
@@ -334,29 +353,33 @@ export function DiscoverView() {
             )}
           </section>
 
-          <CardSection
-            title="Trending Music"
-            subtitle={trendingSubtitle}
-            tracks={trendingTracks}
-            emptyMessage="Play or favorite a few tracks and they will shape this section."
-            action={
-              <button
-                type="button"
-                onClick={() => app.navigate('search')}
-                className="text-xs font-semibold text-[#D4D4D4] hover:text-[#F5F5F5] underline underline-offset-4 cursor-pointer"
-              >
-                Search catalog
-              </button>
-            }
-          />
+          {!hasPersonalized && (
+            <>
+              <CardSection
+                title="Trending Music"
+                subtitle={trendingSubtitle}
+                tracks={trendingTracks}
+                emptyMessage="Play or favorite a few tracks and they will shape this section."
+                action={
+                  <button
+                    type="button"
+                    onClick={() => app.navigate('search')}
+                    className="text-xs font-semibold text-[#D4D4D4] hover:text-[#F5F5F5] underline underline-offset-4 cursor-pointer"
+                  >
+                    Search catalog
+                  </button>
+                }
+              />
 
-          <CardSection
-            title="Latest Releases"
-            subtitle="Newest approved additions to the catalogue"
-            meta={`${latestTracks.length} loaded`}
-            tracks={latestTracks}
-            emptyMessage={emptyCatalogMsg}
-          />
+              <CardSection
+                title="Latest Releases"
+                subtitle="Newest approved additions to the catalogue"
+                meta={`${latestTracks.length} loaded`}
+                tracks={latestTracks}
+                emptyMessage={emptyCatalogMsg}
+              />
+            </>
+          )}
 
           <ProviderSection
             title="Live on Audius"

@@ -27,10 +27,12 @@ App runs on `http://localhost:3000`.
 npm run lint
 npm run build
 npx eslint firestore.rules
-npm run test            # provider suite (228) + player suite (116), both offline
-npm run test:providers  # offline provider suite (Audius + YouTube adapters)
-npm run test:player     # offline player/queue/history suite
-node scripts/smoke.mjs  # runtime render + player interaction smoke test
+npm run test            # all offline suites: providers + player + recommendations + admin
+npm run test:providers      # offline provider suite (Audius + YouTube adapters)
+npm run test:player         # offline player/queue/history suite
+npm run test:recommendations  # offline rule-based recommendation engine suite
+npm run test:admin          # offline admin control-center suite (moderation policy, audit, reports)
+node scripts/smoke.mjs      # runtime render + player interaction smoke test
 ```
 
 ## Key Documentation
@@ -42,5 +44,11 @@ node scripts/smoke.mjs  # runtime render + player interaction smoke test
 - [`API_ARCHITECTURE.md`](./API_ARCHITECTURE.md) — Music provider adapters, compliance rules, and AI classification interface
 - [`PLAYER_ARCHITECTURE.md`](./PLAYER_ARCHITECTURE.md) — Universal player state, queue, playback adapters (Audius/YouTube), keyboard controls
 - [`PLAYLIST_SYSTEM.md`](./PLAYLIST_SYSTEM.md) — Playlists, favorites, listening history, and their write thresholds
+- [`RECOMMENDATION_ENGINE.md`](./RECOMMENDATION_ENGINE.md) — Rule-based personalised discovery: exact weights, similarity formula, sections, limitations
+- [`USER_PREFERENCES.md`](./USER_PREFERENCES.md) — Where preferences live (Firestore vs device), caps, onboarding, privacy
+- [`ADMIN_GUIDE.md`](./ADMIN_GUIDE.md) — Admin provisioning (`/admins/{uid}` Console steps only — the owner-email fallback was removed in M7), the 11 console sections, permission boundaries
+- [`MODERATION_GUIDE.md`](./MODERATION_GUIDE.md) — Music-only policy, statuses, required-reason workflows, audit trail
+- [`RIGHTS_MANAGEMENT.md`](./RIGHTS_MANAGEMENT.md) — Report categories, resolutions, rights archiving, provider boundaries
 - [`PROVIDER_SETUP.md`](./PROVIDER_SETUP.md) — Audius + YouTube setup, API key restrictions, quotas, playback rules, troubleshooting
 - [`security_spec.md`](./security_spec.md) — Phase 0 invariants and Dirty Dozen adversarial payloads
+- [`QUALITY_AUDIT.md`](./QUALITY_AUDIT.md) — Milestone 7 prioritized security/performance/a11y audit with final statuses

@@ -55,6 +55,8 @@ export type PlaybackStatus =
 export interface PlayOptions {
   queue?: Track[];
   source?: string;
+  /** Resume playback from this position (seconds) once metadata is ready. */
+  resumeAt?: number;
 }
 
 interface PlayerContextValue {
@@ -267,6 +269,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   // skips unattempted tracks only, preventing infinite skip loops.
   const attemptedRef = useRef<Set<string>>(new Set());
 
+  // One-shot resume position for the track it was set for (Continue Listening).
+  const pendingSeekRef = useRef<{ trackId: string; at: number } | null>(null);
+
   const ytControllerRef = useRef<YouTubeController>(new YouTubeController());
   const retriedAudioRef = useRef<string | null>(null);
 
@@ -371,6 +376,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setDuration(track.durationSec && track.durationSec > 0 ? track.durationSec : 0);
       attemptedRef.current.add(track.id);
       retriedAudioRef.current = null;
+      if (pendingSeekRef.current && pendingSeekRef.current.trackId !== track.id) {
+        pendingSeekRef.current = null; // stale resume from another track
+      }
 
       if (isNativePlayable(track)) {
         // Audius tracks go through the Audius playback adapter (rights gate +
@@ -539,6 +547,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         nextQueue = [track];
         nextIndex = 0;
       }
+      pendingSeekRef.current =
+        typeof options.resumeAt === 'number' && options.resumeAt > 0
+          ? { trackId: track.id, at: options.resumeAt }
+          : null;
       beginTrack(track, nextQueue, nextIndex, options.source ?? null);
       if (autoExpand) setExpandedState(true);
     },
@@ -581,6 +593,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [next, prev]);
 
   const seek = useCallback((seconds: number) => {
+    pendingSeekRef.current = null;
     const track = currentTrack;
     if (track && isEmbedPlayable(track) && ytControllerRef.current.isControllable()) {
       ytControllerRef.current.seek(seconds);
@@ -698,6 +711,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           if (controller.isControllable()) {
             controller.setVolume(volume);
             controller.mute(muted);
+            const pending = pendingSeekRef.current;
+            if (pending && pending.trackId === track.id) {
+              controller.seek(pending.at);
+              setElapsed(pending.at);
+            }
+            pendingSeekRef.current = null;
           }
           // If no state event ever arrives (autoplay blocked), surface an
           // honest paused state instead of a stuck spinner.
@@ -792,6 +811,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const onMeta = () => {
       if (Number.isFinite(audio.duration) && audio.duration > 0) {
         setDuration(audio.duration);
+        const pending = pendingSeekRef.current;
+        if (pending && pending.at < audio.duration - 1) {
+          try {
+            audio.currentTime = pending.at;
+            setElapsed(pending.at);
+          } catch {
+            // Seeking unsupported for this resource — start from zero.
+          }
+        }
+        pendingSeekRef.current = null;
       }
     };
     const onPlay = () => {
@@ -925,7 +954,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       } else if (e.code === 'KeyP') {
         prevRef.current();
       } else if (e.code === 'Escape') {
-        if (expandedRef.current) setExpandedState(false);
+        // Milestone 7: app modals own Escape while open (the expanded player
+        // itself is a dialog surface and must stay minimizable).
+        const modalOpen =
+          document.querySelector('[role="dialog"][data-app-modal]') !== null;
+        if (expandedRef.current && !modalOpen) setExpandedState(false);
       }
     };
     window.addEventListener('keydown', onKey);

@@ -5,7 +5,7 @@
 1. **Default Deny**: No path outside explicit match blocks is readable or writable.
 2. **Public Music Isolation**: Public (`unauthenticated` or standard user) reads of `/tracks/{trackId}` are permitted **only** when `moderationStatus == 'approved' && isMusicRelated == true`. Pending, flagged, rejected, archived, and non-music entries are hidden from public reads and queries.
 3. **No Self-Approval**: Non-admin users submitting a track can create it **only** with `moderationStatus == 'pending'`, `rightsStatus == 'unverified'`, `creatorPermission == 'unknown'`, `submittedBy == request.auth.uid`. Non-admins cannot update tracks or moderation queue documents.
-4. **No Role Self-Escalation**: Administrator access is derived exclusively from `exists(/databases/$(database)/documents/admins/$(request.auth.uid))` or the verified bootstrapped owner email (`request.auth.token.email == 'killtoneizuku@gmail.com' && request.auth.token.email_verified == true`). Client writes to `/admins/*` are unconditionally denied.
+4. **No Role Self-Escalation** *(updated in Milestone 7)*: Administrator access is derived exclusively from `exists(/databases/$(database)/documents/admins/$(request.auth.uid))` (plus the global `email_verified` requirement). The former verified-owner-email fallback was **removed** — no email can grant admin. Client writes to `/admins/*` are unconditionally denied.
 5. **PII Isolation**: User email addresses live strictly in `/users/{userId}/private/info` and are readable/writable only by `isOwner(userId)` or `isAdmin()`. Profile docs at `/users/{userId}` never store email or arbitrary role flags.
 6. **Verified Identity for Writes**: All user writes require `request.auth != null && request.auth.token.email_verified == true`.
 7. **Owner-Scoped Queries**: Every `allow list` on user-owned collections (`/playlists`, `/favorites`, `/listeningHistory`, `/reports`) enforces `resource.data.userId == request.auth.uid` (or `reporterId == request.auth.uid`, or `visibility == 'public'` for playlists).
@@ -17,7 +17,7 @@
 
 1. **Self-Admin Role Injection** (`CREATE /users/u1`): `{ userId: "u1", displayName: "Eve", role: "admin", isAdmin: true, ... }` → **DENY** (`hasOnly` rejects shadow keys `role`, `isAdmin`).
 2. **Self-Approval Track Creation** (`CREATE /tracks/t1` by non-admin): `{ ..., moderationStatus: "approved", rightsStatus: "authorized", isMusicRelated: true }` → **DENY** (non-admins forced to `pending` + `unverified`).
-3. **Spoofed Unverified Admin Email** (`READ /systemSettings/global` with `email: "killtoneizuku@gmail.com", email_verified: false`) → **DENY** (`email_verified == true` gate blocks spoof).
+3. **Spoofed Admin Email** (`READ /systemSettings/global` with any `email` in the token and `email_verified: true`) → **DENY** (Milestone 7: `isAdmin()` reads only the `/admins/{uid}` document — emails are irrelevant to authorization).
 4. **Cross-User PII Read** (`GET /users/victim/private/info` by `attacker`) → **DENY** (owner/admin only).
 5. **Cross-User Playlist Hijack** (`UPDATE /playlists/p1` by `attacker` changing `userId` to `"attacker"`) → **DENY** (owner check + immutable `userId`).
 6. **Non-Music Content Leak** (`GET /tracks/vlog1` by anonymous where `isMusicRelated: false`) → **DENY** (`isMusicRelated == true` enforced on read/list).

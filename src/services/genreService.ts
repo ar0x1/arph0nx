@@ -145,3 +145,34 @@ export async function deleteGenre(slug: string): Promise<void> {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
+
+/**
+ * Whether any catalogue track uses this genre as its primary assignment
+ * (bounded: reads at most 1 document). Used by the admin safe-delete guard —
+ * referenced genres are deactivated, never deleted (Milestone 6 §7).
+ */
+export async function isGenreReferenced(slug: string): Promise<boolean> {
+  const safeSlug = assertValidSlug(slug, 'genreSlug');
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'tracks'), where('primaryGenre', '==', safeSlug), limit(1))
+    );
+    return !snap.empty;
+  } catch {
+    // Unknown reference state → treat as referenced (conservative: never delete).
+    return true;
+  }
+}
+
+/** Count child subgenres of a slug (bounded: at most 50 genre docs read). */
+export async function countChildGenres(slug: string): Promise<number> {
+  const safeSlug = assertValidSlug(slug, 'genreSlug');
+  try {
+    const snap = await getDocs(
+      query(collection(db, GENRES_COL), where('parentGenre', '==', safeSlug), limit(50))
+    );
+    return snap.size;
+  } catch {
+    return 0;
+  }
+}

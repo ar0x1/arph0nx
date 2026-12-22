@@ -206,6 +206,7 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4"
       role="dialog"
+        data-app-modal
       aria-modal="true"
       aria-label="Import discovery result to catalogue"
     >

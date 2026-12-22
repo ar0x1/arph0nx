@@ -86,3 +86,22 @@ export function sanitizeStringArray(values: string[], maxItems: number, maxLen =
   }
   return result;
 }
+
+// ---------------------------------------------------------------------------
+// Milestone 6 — admin moderation / audit field sanitizers
+// ---------------------------------------------------------------------------
+
+/** Reason text for reject/flag actions (required by admin policy). */
+export function sanitizeReason(value: unknown, maxLen = 500): string {
+  return sanitizeString(typeof value === 'string' ? value : '', maxLen);
+}
+
+/** Admin-documented report resolution text. */
+export function sanitizeResolution(value: unknown, maxLen = 500): string {
+  return sanitizeString(typeof value === 'string' ? value : '', maxLen);
+}
+
+/** Audit-log optional context fields (reason + previous→new values). */
+export function sanitizeAuditOptional(value: unknown, maxLen = 500): string {
+  return sanitizeString(typeof value === 'string' ? value : '', maxLen);
+}
