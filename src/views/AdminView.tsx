@@ -61,17 +61,17 @@ export function AdminView() {
 
   if (!isAdmin) {
     return (
-      <section className="border border-[#525252] bg-[#141414] p-8 sm:p-10 max-w-xl space-y-4">
-        <ShieldAlert className="w-6 h-6 text-[#F5F5F5]" aria-hidden="true" />
+      <section className="border border-[#5B554F] bg-[#1A1817] p-8 sm:p-10 max-w-xl space-y-4">
+        <ShieldAlert className="w-6 h-6 text-[#F4F0E7]" aria-hidden="true" />
         <h2 className="text-2xl font-bold tracking-tight">Administrator access required</h2>
-        <p className="text-sm text-[#B3B3B3] leading-relaxed">
+        <p className="text-sm text-[#B6AFA2] leading-relaxed">
           This area is protected by Firestore Security Rules server-side. Client-side visibility is
           never used as authorization — sign in with an administrator account to continue.
         </p>
         <button
           type="button"
           onClick={app.openAuth}
-          className="px-5 py-2.5 bg-[#F5F5F5] text-[#090909] text-sm font-semibold hover:bg-[#DFDFDF] cursor-pointer"
+          className="px-5 py-2.5 bg-[#F4F0E7] text-[#0C0B0A] text-sm font-semibold hover:bg-[#ECE6DB] cursor-pointer"
         >
           Sign in
         </button>
@@ -81,7 +81,7 @@ export function AdminView() {
 
   return (
     <div className="space-y-7">
-      <div className="border-b border-[#262626] pb-5 space-y-4">
+      <div className="border-b border-[#2F2A26] pb-5 space-y-4">
         <SectionHeader
           title="Admin Console"
           subtitle="Control center — catalogue, moderation, taxonomy, playlists, reports, providers, audit logs. Every action is enforced server-side by Firestore Security Rules."
@@ -101,8 +101,8 @@ export function AdminView() {
               onClick={() => setSection(key)}
               className={`px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 section === key
-                  ? 'bg-[#F5F5F5] text-[#090909]'
-                  : 'text-[#A3A3A3] hover:text-[#F5F5F5]'
+                  ? 'bg-[#F4F0E7] text-[#0C0B0A]'
+                  : 'text-[#A7A094] hover:text-[#F4F0E7]'
               }`}
             >
               {label}
@@ -113,7 +113,7 @@ export function AdminView() {
 
       {message && (
         <p
-          className="text-xs text-[#F5F5F5] border border-[#404040] bg-[#141414] px-4 py-3"
+          className="text-xs text-[#F4F0E7] border border-[#48423F] bg-[#1A1817] px-4 py-3"
           role="status"
         >
           {message}

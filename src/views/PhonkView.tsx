@@ -40,9 +40,9 @@ function PhonkSubgenreSection({ slug, genre }: { slug: string; genre?: Genre }) 
         meta={genre ? `slug · ${genre.slug}` : 'not seeded yet'}
       />
       {loading && tracks.length === 0 ? (
-        <p className="text-xs text-[#737373] font-mono">Loading section…</p>
+        <p className="text-xs text-[#7A746C] font-mono">Loading section…</p>
       ) : tracks.length === 0 ? (
-        <div className="border border-[#262626] bg-[#0E0E0E] p-6 text-sm text-[#A3A3A3]">
+        <div className="border border-[#2F2A26] bg-[#131211] p-6 text-sm text-[#A7A094]">
           No approved entries for {name} yet.
           {app.isAdmin && ' Administrators can seed or add tracks from the Admin view.'}
         </div>
@@ -104,17 +104,17 @@ export function PhonkView() {
   return (
     <div className="space-y-10">
       {/* Flagship header */}
-      <section className="grid grid-cols-1 md:grid-cols-2 border border-[#262626] bg-[#0D0D0D] overflow-hidden">
+      <section className="grid grid-cols-1 md:grid-cols-2 border border-[#2F2A26] bg-[#121111] overflow-hidden">
         <div className="p-7 sm:p-8 space-y-3 flex flex-col justify-center">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
             Flagship universe · dynamic taxonomy
           </p>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Phonk Universe</h2>
-          <p className="text-sm text-[#B3B3B3] leading-relaxed max-w-md">
+          <p className="text-sm text-[#B6AFA2] leading-relaxed max-w-md">
             Every Phonk family genre is loaded live from Firestore — core slugs plus any subgenre
             an administrator creates (aggressive, atmospheric, classic, and beyond).
           </p>
-          <p className="font-mono text-xs text-[#9E9E9E] tabular-nums">
+          <p className="font-mono text-xs text-[#A29B8F] tabular-nums">
             {slugs.length} subgenre{slugs.length === 1 ? '' : 's'} in taxonomy
           </p>
           <div className="flex flex-wrap gap-1.5 pt-1">
@@ -122,31 +122,31 @@ export function PhonkView() {
               <a
                 key={slug}
                 href={`#phonk-${slug}`}
-                className="px-2.5 py-1 border border-[#333333] text-[10px] font-mono uppercase tracking-wider text-[#B3B3B3] hover:border-[#F5F5F5] hover:text-[#F5F5F5] transition-colors"
+                className="px-2.5 py-1 border border-[#3B3733] text-[10px] font-mono uppercase tracking-wider text-[#B6AFA2] hover:border-[#F4F0E7] hover:text-[#F4F0E7] transition-colors"
               >
                 {slug}
               </a>
             ))}
           </div>
         </div>
-        <div className="grid grid-cols-3 border-t md:border-t-0 md:border-l border-[#262626]">
+        <div className="grid grid-cols-3 border-t md:border-t-0 md:border-l border-[#2F2A26]">
           <img
             src={DRIFT_IMG}
             alt="Drift Phonk monochrome illustration"
             referrerPolicy="no-referrer"
-            className="w-full h-40 md:h-full object-cover xerox-contrast border-r border-[#262626]"
+            className="w-full h-40 md:h-full object-cover border-r border-[#2F2A26]"
           />
           <img
             src={BRAZIL_IMG}
             alt="Brazilian Phonk monochrome illustration"
             referrerPolicy="no-referrer"
-            className="w-full h-40 md:h-full object-cover xerox-contrast border-r border-[#262626]"
+            className="w-full h-40 md:h-full object-cover border-r border-[#2F2A26]"
           />
           <img
             src={MEMPHIS_IMG}
             alt="Memphis Phonk cassette illustration"
             referrerPolicy="no-referrer"
-            className="w-full h-40 md:h-full object-cover xerox-contrast"
+            className="w-full h-40 md:h-full object-cover"
           />
         </div>
       </section>
@@ -181,12 +181,12 @@ export function PhonkView() {
           meta={`${editTracks.length} loaded`}
         />
         {editTracks.length === 0 ? (
-          <div className="border border-[#262626] bg-[#0E0E0E] p-6 text-sm text-[#A3A3A3]">
+          <div className="border border-[#2F2A26] bg-[#131211] p-6 text-sm text-[#A7A094]">
             No Phonk edits in the loaded catalogue yet.{' '}
             <button
               type="button"
               onClick={() => app.navigate('edits')}
-              className="underline underline-offset-4 text-[#F5F5F5] cursor-pointer"
+              className="underline underline-offset-4 text-[#F4F0E7] cursor-pointer"
             >
               Open Music Edits
             </button>{' '}

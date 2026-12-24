@@ -86,46 +86,46 @@ export function DiscoveryDashboard({ onOpenSection }: DiscoveryDashboardProps) {
         <button
           type="button"
           onClick={() => onOpenSection('submissions')}
-          className="border border-[#262626] bg-[#0F0F0F] p-4 text-left hover:border-[#404040] transition-colors cursor-pointer"
+          className="border border-[#2F2A26] bg-[#141312] p-4 text-left hover:border-[#48423F] transition-colors cursor-pointer"
         >
-          <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
             Pending imports
           </p>
-          <p className="text-2xl font-extrabold text-[#F5F5F5] tabular-nums mt-1">
+          <p className="text-2xl font-extrabold text-[#F4F0E7] tabular-nums mt-1">
             {counts.pending}
           </p>
-          <p className="text-[11px] text-[#9E9E9E] mt-1">Open submissions →</p>
+          <p className="text-[11px] text-[#A29B8F] mt-1">Open submissions →</p>
         </button>
         <button
           type="button"
           onClick={() => onOpenSection('overview')}
-          className="border border-[#262626] bg-[#0F0F0F] p-4 text-left hover:border-[#404040] transition-colors cursor-pointer"
+          className="border border-[#2F2A26] bg-[#141312] p-4 text-left hover:border-[#48423F] transition-colors cursor-pointer"
         >
-          <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
             Approved (loaded)
           </p>
-          <p className="text-2xl font-extrabold text-[#F5F5F5] tabular-nums mt-1">
+          <p className="text-2xl font-extrabold text-[#F4F0E7] tabular-nums mt-1">
             {counts.approved}
           </p>
-          <p className="text-[11px] text-[#9E9E9E] mt-1">Open catalogue →</p>
+          <p className="text-[11px] text-[#A29B8F] mt-1">Open catalogue →</p>
         </button>
-        <div className="border border-[#262626] bg-[#0F0F0F] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+        <div className="border border-[#2F2A26] bg-[#141312] p-4">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
             Rejected (loaded)
           </p>
-          <p className="text-2xl font-extrabold text-[#F5F5F5] tabular-nums mt-1">
+          <p className="text-2xl font-extrabold text-[#F4F0E7] tabular-nums mt-1">
             {counts.rejected}
           </p>
-          <p className="text-[11px] text-[#9E9E9E] mt-1">Kept for audit</p>
+          <p className="text-[11px] text-[#A29B8F] mt-1">Kept for audit</p>
         </div>
-        <div className="border border-[#262626] bg-[#0F0F0F] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+        <div className="border border-[#2F2A26] bg-[#141312] p-4">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
             Last provider success
           </p>
-          <p className="text-sm font-semibold text-[#F5F5F5] tabular-nums mt-2">
+          <p className="text-sm font-semibold text-[#F4F0E7] tabular-nums mt-2">
             {lastSuccess ? lastSuccess.slice(0, 16).replace('T', ' ') : '—'}
           </p>
-          <p className="text-[11px] text-[#9E9E9E] mt-1 truncate">
+          <p className="text-[11px] text-[#A29B8F] mt-1 truncate">
             {lastError ? (
               <span className="text-[#F0C28F]">Last error: {lastError.slice(0, 60)}</span>
             ) : (
@@ -142,10 +142,10 @@ export function DiscoveryDashboard({ onOpenSection }: DiscoveryDashboardProps) {
             ? 'border-[#5C1E1E] bg-[#1F0F0F]'
             : quotaPct > 50
               ? 'border-[#5C4A1E] bg-[#1F1A10]'
-              : 'border-[#262626] bg-[#0E0E0E]'
+              : 'border-[#2F2A26] bg-[#131211]'
         }`}
       >
-        <p className="text-xs text-[#D4D4D4]">
+        <p className="text-xs text-[#D8D1C4]">
           YouTube quota used today:{' '}
           <span className="font-mono tabular-nums">
             {quota.used}/{quota.cap} units ({quotaPct}%)
@@ -159,7 +159,7 @@ export function DiscoveryDashboard({ onOpenSection }: DiscoveryDashboardProps) {
               clearDiscoveryCache();
               setLog(listDiscoveryLog(12));
             }}
-            className="px-3 py-1.5 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] font-mono text-[10px] uppercase tracking-widest cursor-pointer"
+            className="px-3 py-1.5 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] font-mono text-[10px] uppercase tracking-widest cursor-pointer"
           >
             Clear result cache
           </button>
@@ -169,7 +169,7 @@ export function DiscoveryDashboard({ onOpenSection }: DiscoveryDashboardProps) {
               clearDiscoveryLog();
               setLog([]);
             }}
-            className="px-3 py-1.5 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] font-mono text-[10px] uppercase tracking-widest cursor-pointer"
+            className="px-3 py-1.5 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] font-mono text-[10px] uppercase tracking-widest cursor-pointer"
           >
             Clear activity log
           </button>
@@ -183,7 +183,7 @@ export function DiscoveryDashboard({ onOpenSection }: DiscoveryDashboardProps) {
       </div>
 
       {/* ── Search & import ─────────────────────────────────────── */}
-      <div className="border-t border-[#1F1F1F] pt-8">
+      <div className="border-t border-[#242221] pt-8">
         <DiscoveryPanel
           showImport
           title="Search & import"
@@ -202,7 +202,7 @@ export function DiscoveryDashboard({ onOpenSection }: DiscoveryDashboardProps) {
           type="button"
           onClick={runScan}
           disabled={scanning}
-          className="px-4 py-2 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] hover:bg-[#121212] font-mono text-[10px] uppercase tracking-widest cursor-pointer disabled:opacity-50"
+          className="px-4 py-2 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] hover:bg-[#171615] font-mono text-[10px] uppercase tracking-widest cursor-pointer disabled:opacity-50"
         >
           {scanning ? 'Scanning…' : `Scan ${app.tracks.length} loaded entries`}
         </button>
@@ -220,7 +220,7 @@ export function DiscoveryDashboard({ onOpenSection }: DiscoveryDashboardProps) {
                     ⚠ {g.tracks.length}× “{g.title}” by {g.artistName}
                     {g.crossProvider ? ' — cross-provider match, confirm manually' : ''}
                   </span>
-                  <span className="block font-mono text-[10px] text-[#9E9E9E] mt-1">
+                  <span className="block font-mono text-[10px] text-[#A29B8F] mt-1">
                     {g.tracks
                       .map((t) => `${t.trackId} [${t.sourceProvider}:${t.externalProviderId}]`)
                       .join(' · ')}
@@ -240,23 +240,23 @@ export function DiscoveryDashboard({ onOpenSection }: DiscoveryDashboardProps) {
           subtitle="Browser-local activity log (last 12 shown) — discovery never runs in the background."
         />
         {log.length === 0 ? (
-          <p className="text-xs text-[#737373]">
+          <p className="text-xs text-[#7A746C]">
             No discovery searches from this browser yet — run one above.
           </p>
         ) : (
-          <div className="border-t border-[#262626] divide-y divide-[#1F1F1F]">
+          <div className="border-t border-[#2F2A26] divide-y divide-[#242221]">
             {log.map((e, i) => (
               <div
                 key={`${e.at}-${i}`}
                 className="py-2.5 px-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]"
               >
-                <span className="font-mono text-[10px] text-[#737373] tabular-nums shrink-0">
+                <span className="font-mono text-[10px] text-[#7A746C] tabular-nums shrink-0">
                   {e.at.slice(5, 16).replace('T', ' ')}
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-[#B3B3B3] shrink-0">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#B6AFA2] shrink-0">
                   {e.mode}
                 </span>
-                <span className="text-[#D4D4D4] min-w-0 flex-1 truncate">
+                <span className="text-[#D8D1C4] min-w-0 flex-1 truncate">
                   {e.text || '(no text)'}
                   {e.genreSlug ? ` · ${e.genreSlug}` : ''}
                   {e.language ? ` · ${e.language}` : ''}
@@ -264,7 +264,7 @@ export function DiscoveryDashboard({ onOpenSection }: DiscoveryDashboardProps) {
                 <span className="font-mono text-[10px] text-[#8FE0AC] shrink-0">
                   {e.resultCount} results
                 </span>
-                <span className="font-mono text-[10px] text-[#737373] shrink-0">
+                <span className="font-mono text-[10px] text-[#7A746C] shrink-0">
                   {e.okProviders}ok/{e.failedProviders}fail · {e.durationMs}ms
                 </span>
                 {e.error ? (

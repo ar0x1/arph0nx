@@ -32,7 +32,7 @@ function Toast() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-20 right-4 z-50 border border-[#F5F5F5] bg-[#0F0F0F] px-4 py-2.5 text-xs text-[#F5F5F5] shadow-xl max-w-xs"
+      className="fixed bottom-20 right-4 z-50 border border-[#48423f] bg-[#1a1817] px-4 py-2.5 text-xs text-[#F4F0E7] shadow-2xl max-w-xs rounded-xl"
     >
       {toast}
     </div>
@@ -78,13 +78,12 @@ function Shell() {
   };
 
   return (
-    <div className="min-h-screen bg-[#090909] text-[#F5F5F5] pb-24 relative">
+    <div className="min-h-screen bg-[#0C0B0A] text-[#F4F0E7] pb-24 relative">
       {/* Subtle monochrome scanned-paper grain layer */}
-      <div className="pointer-events-none fixed inset-0 xerox-grain opacity-40 z-0" aria-hidden="true" />
 
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-[#F5F5F5] focus:text-[#090909] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-[#F4F0E7] focus:text-[#0C0B0A] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold"
       >
         Skip to content
       </a>
@@ -119,7 +118,7 @@ function Shell() {
                 <button
                   type="button"
                   onClick={() => void app.reloadCatalog()}
-                  className="px-4 py-2 border border-[#F5F5F5] text-[#F5F5F5] text-xs font-semibold hover:bg-[#F5F5F5] hover:text-[#090909] cursor-pointer whitespace-nowrap"
+                  className="px-4 py-2 border border-[#F4F0E7] text-[#F4F0E7] text-xs font-semibold hover:bg-[#F4F0E7] hover:text-[#0C0B0A] cursor-pointer whitespace-nowrap"
                 >
                   Retry
                 </button>
@@ -129,7 +128,7 @@ function Shell() {
 
           {renderView()}
 
-          <footer className="border-t border-[#1F1F1F] pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#737373]">
+          <footer className="border-t border-[#242221] pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#7A746C]">
             <p>arph0nx · Developed by ar0x</p>
             <p>A universe of music. · Firebase Spark (₹0 budget)</p>
           </footer>

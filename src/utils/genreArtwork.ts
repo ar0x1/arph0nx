@@ -1,7 +1,7 @@
 import type { Genre } from '../types/models';
 
 const IMG = {
-  hero: '/src/assets/images/hero_phonk_xerox_1797757503088.jpg',
+  hero: '/src/assets/images/hero_noir_prestige_20261224.jpg',
   drift: '/src/assets/images/art_drift_phonk_1797757504590.jpg',
   brazil: '/src/assets/images/art_brazilian_phonk_1797757504148.jpg',
   lofi: '/src/assets/images/art_lofi_midnight_1797757503649.jpg',

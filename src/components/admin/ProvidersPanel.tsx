@@ -72,9 +72,9 @@ export function ProvidersPanel({ notify }: Props) {
           subtitle="Audius + YouTube connection state, quota usage, and manual connection tests. No credential values are ever displayed; a configured key is never presented as a verified connection."
         />
         <ProviderStatusPanel />
-        <p className="text-[11px] text-[#737373] leading-relaxed border-t border-[#1F1F1F] pt-3">
+        <p className="text-[11px] text-[#7A746C] leading-relaxed border-t border-[#242221] pt-3">
           Discovery items imported from providers land in the catalogue as{' '}
-          <span className="font-mono text-[#B3B3B3]">pending</span> entries — approve or reject
+          <span className="font-mono text-[#B6AFA2]">pending</span> entries — approve or reject
           them under Pending Submissions. Nothing is ever auto-published or bulk-imported.
         </p>
       </div>
@@ -85,16 +85,16 @@ export function ProvidersPanel({ notify }: Props) {
           title="Adapter registry"
           subtitle="Adapter contract — read-only integrations; nothing paid is enabled."
         />
-        <div className="border-t border-[#262626] divide-y divide-[#1F1F1F]">
+        <div className="border-t border-[#2F2A26] divide-y divide-[#242221]">
           {PROVIDER_ADAPTER_REGISTRY.map((provider) => (
             <div key={provider.id} className="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
               <div>
-                <p className="text-sm font-semibold text-[#F5F5F5]">{provider.displayName}</p>
-                <p className="text-xs text-[#9E9E9E] mt-1 max-w-xl leading-relaxed">
+                <p className="text-sm font-semibold text-[#F4F0E7]">{provider.displayName}</p>
+                <p className="text-xs text-[#A29B8F] mt-1 max-w-xl leading-relaxed">
                   {provider.notes}
                 </p>
               </div>
-              <span className="font-mono text-xs text-[#B3B3B3] shrink-0">{provider.status}</span>
+              <span className="font-mono text-xs text-[#B6AFA2] shrink-0">{provider.status}</span>
             </div>
           ))}
         </div>
@@ -110,11 +110,11 @@ export function ProvidersPanel({ notify }: Props) {
         {docs.length === 0 ? (
           <EmptyState message="No /providers documents yet — the adapter registry above is the source of truth until providers are provisioned." />
         ) : (
-          <div className="border-t border-[#262626] divide-y divide-[#1F1F1F]">
+          <div className="border-t border-[#2F2A26] divide-y divide-[#242221]">
             {docs.map((p) => (
               <div key={p.id} className="py-3 px-1 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm text-[#F5F5F5]">
+                  <p className="text-sm text-[#F4F0E7]">
                     {p.name}
                     {p.status === 'disabled' && (
                       <span className="font-mono text-[9px] uppercase tracking-widest border border-[#5C4A1E] text-[#F0C28F] px-1 ml-1.5">
@@ -122,7 +122,7 @@ export function ProvidersPanel({ notify }: Props) {
                       </span>
                     )}
                   </p>
-                  <p className="text-[11px] text-[#9E9E9E] font-mono">
+                  <p className="text-[11px] text-[#A29B8F] font-mono">
                     {p.status} · native={String(p.supportsNativeAudio)} · embed=
                     {String(p.supportsEmbed)} · creds={String(p.requiresCredentials)} · attribution=
                     {String(p.attributionRequired)}
@@ -132,7 +132,7 @@ export function ProvidersPanel({ notify }: Props) {
                   type="button"
                   disabled={busy}
                   onClick={() => void toggle(p)}
-                  className="px-3 py-1.5 border border-[#3A3A3A] text-[10px] font-mono uppercase tracking-widest text-[#B3B3B3] hover:border-[#F5F5F5] hover:text-[#F5F5F5] disabled:opacity-50 cursor-pointer"
+                  className="px-3 py-1.5 border border-[#423D39] text-[10px] font-mono uppercase tracking-widest text-[#B6AFA2] hover:border-[#F4F0E7] hover:text-[#F4F0E7] disabled:opacity-50 cursor-pointer"
                 >
                   {p.status === 'disabled' ? 'Enable' : 'Disable'}
                 </button>

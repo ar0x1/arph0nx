@@ -440,3 +440,30 @@ Findings were then fixed in priority order.
 - PR #2 updated with M7; **no auto-merge, no production deploy**.
 - Honest status legend used in the report: Passed / Failed / Not tested /
   Blocked by authorization.
+
+
+---
+
+## 16. Design Refresh — "Noir Prestige" (2026-12-24)
+
+- **Skill installed:** `emilkowalski/skills` (project-local at
+  `.claude/skills/`, lockfile `skills-lock.json`); core guidance applied from
+  `emil-design-eng` (easings, press feedback, dialog/toast motion,
+  reduced-motion behaviour). The earlier oil-ui skill was requested removed
+  before installation — nothing from it remains.
+- **Identity change (user-directed):** the Grainy Xerox monochrome look is
+  retired app-wide. New direction *Noir Prestige*: warm near-black page
+  (`#0c0b0a`), layered warm surfaces, ivory text (`#f4f0e7`), champagne-gold
+  accent (`#e8c49a`) on focus rings, progress, range thumbs, selection.
+- **Removed:** grain overlays (App/ExpandedPlayer), `xerox-contrast`
+  grayscale filter on all artwork (full-color covers now), halftone
+  placeholder restyled warm, seed tag `xerox` → `analog`, old
+  `hero_phonk_xerox_*.jpg` replaced by a user-selected premium hero
+  (`hero_noir_prestige_20261224.jpg`).
+- **Motion (per skill):** custom easings (`--ease-out/--ease-in-out`),
+  `button:active` scale(0.97) at 160ms, dialog entrance 240ms ease-out from
+  scale(0.96) via `@starting-style`, toast 400ms ease entry, warm scrollbars,
+  rounded geometry (buttons/inputs 10px, cards 14px, dialogs 16px),
+  reduced-motion keeps gentle fades and drops movement.
+- **Functional surfaces untouched:** no service, store, rules, or test
+  behaviour changed; suites re-verified after the sweep.

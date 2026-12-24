@@ -97,7 +97,7 @@ export function ModerationQueuePanel({ notify }: Props) {
       {rows.length === 0 ? (
         <EmptyState message="No items in the human review queue." />
       ) : (
-        <div className="border-t border-[#262626] divide-y divide-[#1F1F1F]">
+        <div className="border-t border-[#2F2A26] divide-y divide-[#242221]">
           {rows.map((row) => {
             const { item, track } = row;
             const isDraft = draft?.id === item.id;
@@ -107,29 +107,29 @@ export function ModerationQueuePanel({ notify }: Props) {
                   <div className="min-w-0 space-y-1">
                     {track ? (
                       <>
-                        <p className="text-sm font-semibold text-[#F5F5F5]">{track.title}</p>
-                        <p className="text-xs text-[#9E9E9E]">
+                        <p className="text-sm font-semibold text-[#F4F0E7]">{track.title}</p>
+                        <p className="text-xs text-[#A29B8F]">
                           {track.artistName} · {track.primaryGenre} · {track.language} ·{' '}
                           {CONTENT_TYPE_LABELS[track.contentType]}
                         </p>
-                        <p className="text-[11px] text-[#9E9E9E]">
+                        <p className="text-[11px] text-[#A29B8F]">
                           <span className="font-mono uppercase">{track.sourceProvider}</span> ·
                           rights <span className="font-mono">{track.rightsStatus}</span> ·{' '}
                           {track.artworkUrl ? 'artwork ✓' : 'no artwork'}
                         </p>
-                        <p className="font-mono text-[10px] text-[#737373] break-all">
+                        <p className="font-mono text-[10px] text-[#7A746C] break-all">
                           {track.originalSourceUrl}
                         </p>
                       </>
                     ) : (
-                      <p className="text-sm font-mono text-[#F5F5F5]">{item.trackId}</p>
+                      <p className="text-sm font-mono text-[#F4F0E7]">{item.trackId}</p>
                     )}
-                    <p className="text-[11px] text-[#9E9E9E]">
+                    <p className="text-[11px] text-[#A29B8F]">
                       Queue reason: {item.reason} · status <span className="font-mono">{item.status}</span>
                       {item.suggestedGenre ? ` · suggested: ${item.suggestedGenre}` : ''}
                     </p>
                     {item.notes && (
-                      <p className="text-[11px] text-[#B3B3B3]">Notes: {item.notes}</p>
+                      <p className="text-[11px] text-[#B6AFA2]">Notes: {item.notes}</p>
                     )}
                   </div>
 
@@ -165,9 +165,9 @@ export function ModerationQueuePanel({ notify }: Props) {
                 </div>
 
                 {isDraft && draft && (
-                  <div className="border border-[#404040] bg-[#141414] p-3 space-y-2">
+                  <div className="border border-[#48423F] bg-[#1A1817] p-3 space-y-2">
                     <label className="block space-y-1">
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
                         Reason for {draft.triage}
                         {draft.triage !== 'approve' ? ' (required)' : ' (optional)'}
                       </span>
@@ -182,7 +182,7 @@ export function ModerationQueuePanel({ notify }: Props) {
                               ? 'e.g. Possible duplicate of an approved entry — needs a second look.'
                               : 'Optional note for the audit log.'
                         }
-                        className="w-full bg-[#090909] border border-[#303030] text-sm text-[#F5F5F5] px-3 py-2"
+                        className="w-full bg-[#0C0B0A] border border-[#37322F] text-sm text-[#F4F0E7] px-3 py-2"
                       />
                     </label>
                     <div className="flex gap-2">
@@ -193,14 +193,14 @@ export function ModerationQueuePanel({ notify }: Props) {
                           (draft.triage !== 'approve' && draft.reason.trim().length < 4)
                         }
                         onClick={() => void runTriage(row, draft.triage, draft.reason)}
-                        className="px-4 py-1.5 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+                        className="px-4 py-1.5 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] disabled:opacity-50 cursor-pointer"
                       >
                         Confirm {draft.triage}
                       </button>
                       <button
                         type="button"
                         onClick={() => setDraft(null)}
-                        className="px-3 py-1.5 border border-[#3A3A3A] text-[#B3B3B3] text-xs cursor-pointer"
+                        className="px-3 py-1.5 border border-[#423D39] text-[#B6AFA2] text-xs cursor-pointer"
                       >
                         Cancel
                       </button>

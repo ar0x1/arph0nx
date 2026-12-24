@@ -138,7 +138,7 @@ export function SubmissionsPanel({ notify }: Props) {
       {pending.length === 0 ? (
         <EmptyState message="No pending submissions." />
       ) : (
-        <div className="border-t border-[#262626] divide-y divide-[#1F1F1F]">
+        <div className="border-t border-[#2F2A26] divide-y divide-[#242221]">
           {pending.map((t) => {
             const isDraft = draft?.trackId === t.id;
             return (
@@ -148,29 +148,29 @@ export function SubmissionsPanel({ notify }: Props) {
                     <img
                       src={t.artworkUrl}
                       alt=""
-                      className="w-14 h-14 object-cover border border-[#333333] shrink-0 grayscale"
+                      className="w-14 h-14 object-cover border border-[#3B3733] shrink-0 grayscale"
                       loading="lazy"
                     />
                   ) : (
-                    <div className="w-14 h-14 border border-[#333333] bg-[#141414] shrink-0" aria-hidden="true" />
+                    <div className="w-14 h-14 border border-[#3B3733] bg-[#1A1817] shrink-0" aria-hidden="true" />
                   )}
 
                   <div className="min-w-0 flex-1 space-y-1">
-                    <p className="text-sm font-semibold text-[#F5F5F5]">{t.title}</p>
-                    <p className="text-xs text-[#9E9E9E]">
+                    <p className="text-sm font-semibold text-[#F4F0E7]">{t.title}</p>
+                    <p className="text-xs text-[#A29B8F]">
                       {t.artistName} · {t.primaryGenre} · {t.language} ·{' '}
                       {CONTENT_TYPE_LABELS[t.contentType]}
                     </p>
-                    <p className="text-[11px] text-[#9E9E9E]">
+                    <p className="text-[11px] text-[#A29B8F]">
                       <span className="font-mono uppercase">{t.sourceProvider}</span>
                       {t.externalProviderId ? `:${t.externalProviderId}` : ''} · rights:{' '}
                       <span className="font-mono">{t.rightsStatus}</span> · permission:{' '}
                       <span className="font-mono">{t.creatorPermission}</span>
                     </p>
-                    <p className="font-mono text-[10px] text-[#737373] break-all">
+                    <p className="font-mono text-[10px] text-[#7A746C] break-all">
                       {t.originalSourceUrl}
                     </p>
-                    <p className="font-mono text-[10px] text-[#737373]">
+                    <p className="font-mono text-[10px] text-[#7A746C]">
                       submitted {String(t.createdAt ?? '').slice(0, 19)} · by{' '}
                       {t.submittedBy ? `${t.submittedBy.slice(0, 12)}…` : 'unknown'}
                     </p>
@@ -181,7 +181,7 @@ export function SubmissionsPanel({ notify }: Props) {
                       type="button"
                       disabled={busy}
                       onClick={() => void runDecision(t, 'approve', '')}
-                      className="px-3.5 py-1.5 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                      className="px-3.5 py-1.5 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
                     >
                       <Check className="w-3.5 h-3.5" aria-hidden="true" /> Approve
                     </button>
@@ -213,7 +213,7 @@ export function SubmissionsPanel({ notify }: Props) {
                           language: t.language,
                         })
                       }
-                      className="px-3 py-1.5 border border-[#3A3A3A] text-[#B3B3B3] text-xs font-semibold hover:border-[#F5F5F5] disabled:opacity-50 cursor-pointer"
+                      className="px-3 py-1.5 border border-[#423D39] text-[#B6AFA2] text-xs font-semibold hover:border-[#F4F0E7] disabled:opacity-50 cursor-pointer"
                     >
                       Correct
                     </button>
@@ -221,9 +221,9 @@ export function SubmissionsPanel({ notify }: Props) {
                 </div>
 
                 {isDraft && draft && (
-                  <div className="border border-[#404040] bg-[#141414] p-3 space-y-2">
+                  <div className="border border-[#48423F] bg-[#1A1817] p-3 space-y-2">
                     <label className="block space-y-1">
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
                         Reason for {draft.action} (required — recorded in the audit log)
                       </span>
                       <textarea
@@ -237,7 +237,7 @@ export function SubmissionsPanel({ notify }: Props) {
                             ? 'e.g. Gaming video — non-music content, violates the music-only policy.'
                             : 'e.g. Rights unclear — verify the source before approval.'
                         }
-                        className="w-full bg-[#090909] border border-[#303030] text-sm text-[#F5F5F5] px-3 py-2"
+                        className="w-full bg-[#0C0B0A] border border-[#37322F] text-sm text-[#F4F0E7] px-3 py-2"
                       />
                     </label>
                     <div className="flex gap-2">
@@ -245,14 +245,14 @@ export function SubmissionsPanel({ notify }: Props) {
                         type="button"
                         disabled={busy || draft.reason.trim().length < 4}
                         onClick={() => void runDecision(t, draft.action, draft.reason)}
-                        className="px-4 py-1.5 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+                        className="px-4 py-1.5 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] disabled:opacity-50 cursor-pointer"
                       >
                         Confirm {draft.action}
                       </button>
                       <button
                         type="button"
                         onClick={() => setDraft(null)}
-                        className="px-3 py-1.5 border border-[#3A3A3A] text-[#B3B3B3] text-xs cursor-pointer"
+                        className="px-3 py-1.5 border border-[#423D39] text-[#B6AFA2] text-xs cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -274,47 +274,47 @@ export function SubmissionsPanel({ notify }: Props) {
           aria-modal="true"
           aria-label="Correct submission metadata"
         >
-          <div className="bg-[#0C0C0C] border border-[#333333] w-full max-w-lg max-h-[92vh] overflow-y-auto p-4 space-y-3">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+          <div className="bg-[#111010] border border-[#3B3733] w-full max-w-lg max-h-[92vh] overflow-y-auto p-4 space-y-3">
+            <p className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
               Request corrections · {edit.track.id}
             </p>
             <label className="block space-y-1">
-              <span className="font-mono text-[10px] text-[#737373]">Title</span>
+              <span className="font-mono text-[10px] text-[#7A746C]">Title</span>
               <input
                 value={edit.title}
                 onChange={(e) => setEdit({ ...edit, title: e.target.value })}
-                className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
               />
             </label>
             <label className="block space-y-1">
-              <span className="font-mono text-[10px] text-[#737373]">Artist</span>
+              <span className="font-mono text-[10px] text-[#7A746C]">Artist</span>
               <input
                 value={edit.artistName}
                 onChange={(e) => setEdit({ ...edit, artistName: e.target.value })}
-                className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
               />
             </label>
             <label className="block space-y-1">
-              <span className="font-mono text-[10px] text-[#737373]">Primary genre</span>
+              <span className="font-mono text-[10px] text-[#7A746C]">Primary genre</span>
               <input
                 value={edit.primaryGenre}
                 onChange={(e) => setEdit({ ...edit, primaryGenre: e.target.value })}
-                className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
               />
             </label>
             <label className="block space-y-1">
-              <span className="font-mono text-[10px] text-[#737373]">Language</span>
+              <span className="font-mono text-[10px] text-[#7A746C]">Language</span>
               <input
                 value={edit.language}
                 onChange={(e) => setEdit({ ...edit, language: e.target.value })}
-                className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
               />
             </label>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setEdit(null)}
-                className="px-4 py-2 border border-[#3A3A3A] text-[#B3B3B3] text-xs cursor-pointer"
+                className="px-4 py-2 border border-[#423D39] text-[#B6AFA2] text-xs cursor-pointer"
               >
                 Cancel
               </button>
@@ -322,12 +322,12 @@ export function SubmissionsPanel({ notify }: Props) {
                 type="button"
                 disabled={busy || !edit.title.trim()}
                 onClick={() => void saveCorrection()}
-                className="px-4 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] disabled:opacity-50 cursor-pointer"
               >
                 Save correction
               </button>
             </div>
-            <p className="text-[10px] text-[#737373]">
+            <p className="text-[10px] text-[#7A746C]">
               Status stays pending after a correction — approval is always a separate, explicit
               human decision.
             </p>

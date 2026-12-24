@@ -246,23 +246,23 @@ export function CatalogueManager({ notify }: Props) {
       {message ? (
         <p
           role="status"
-          className="text-xs text-[#F5F5F5] border border-[#404040] bg-[#141414] px-3 py-2"
+          className="text-xs text-[#F4F0E7] border border-[#48423F] bg-[#1A1817] px-3 py-2"
         >
           {message}
         </p>
       ) : null}
 
       {/* ── Filters ─────────────────────────────────────────────── */}
-      <div className="border border-[#262626] bg-[#0D0D0D] p-3 space-y-3">
+      <div className="border border-[#2F2A26] bg-[#121111] p-3 space-y-3">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
           <label className="block space-y-1">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-[#737373]">
+            <span className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C]">
               Status
             </span>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as StatusFilter)}
-              className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-xs px-2 py-2"
+              className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-xs px-2 py-2"
             >
               {STATUS_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -273,13 +273,13 @@ export function CatalogueManager({ notify }: Props) {
           </label>
 
           <label className="block space-y-1">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-[#737373]">
+            <span className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C]">
               Provider
             </span>
             <select
               value={provider}
               onChange={(e) => setProvider(e.target.value)}
-              className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-xs px-2 py-2"
+              className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-xs px-2 py-2"
             >
               <option value="">All providers</option>
               <option value="audius">Audius</option>
@@ -291,13 +291,13 @@ export function CatalogueManager({ notify }: Props) {
           </label>
 
           <label className="block space-y-1">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-[#737373]">
+            <span className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C]">
               Genre
             </span>
             <select
               value={genre}
               onChange={(e) => setGenre(e.target.value)}
-              className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-xs px-2 py-2"
+              className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-xs px-2 py-2"
             >
               <option value="">All genres</option>
               {app.genres.map((g) => (
@@ -309,13 +309,13 @@ export function CatalogueManager({ notify }: Props) {
           </label>
 
           <label className="block space-y-1">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-[#737373]">
+            <span className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C]">
               Language
             </span>
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-xs px-2 py-2"
+              className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-xs px-2 py-2"
             >
               <option value="">All languages</option>
               {(SUPPORTED_LANGUAGES as readonly string[]).map((l) => (
@@ -327,14 +327,14 @@ export function CatalogueManager({ notify }: Props) {
           </label>
 
           <label className="block space-y-1">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-[#737373]">
+            <span className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C]">
               Search
             </span>
             <input
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Title or artist…"
-              className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-xs px-2 py-2"
+              className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-xs px-2 py-2"
             />
           </label>
         </div>
@@ -343,11 +343,11 @@ export function CatalogueManager({ notify }: Props) {
           <button
             type="button"
             onClick={() => void runDupScan()}
-            className="px-3 py-1.5 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] hover:bg-[#121212] font-mono text-[10px] uppercase tracking-widest cursor-pointer"
+            className="px-3 py-1.5 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] hover:bg-[#171615] font-mono text-[10px] uppercase tracking-widest cursor-pointer"
           >
             Scan loaded entries for duplicates
           </button>
-          <span className="font-mono text-[9px] uppercase tracking-widest text-[#737373]">
+          <span className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C]">
             Exact (provider, id) duplicates are always blocked server-side by the Firestore index
           </span>
         </div>
@@ -365,7 +365,7 @@ export function CatalogueManager({ notify }: Props) {
                     ⚠ {g.tracks.length} entries share “{g.title}” by {g.artistName}
                     {g.crossProvider ? ' (cross-provider — confirm same recording)' : ''}
                   </span>
-                  <span className="block font-mono text-[10px] text-[#9E9E9E] mt-1">
+                  <span className="block font-mono text-[10px] text-[#A29B8F] mt-1">
                     {g.tracks.map((t) => `${t.trackId} [${t.sourceProvider}:${t.externalProviderId}]`).join(' · ')}
                   </span>
                 </li>
@@ -377,23 +377,23 @@ export function CatalogueManager({ notify }: Props) {
 
       {/* ── Rows ────────────────────────────────────────────────── */}
       {loading && items.length === 0 ? (
-        <LoadingState message="Loading catalogue…" className="border-[#262626]" />
+        <LoadingState message="Loading catalogue…" className="border-[#2F2A26]" />
       ) : error ? (
-        <ErrorState message={error} className="border-[#525252]" />
+        <ErrorState message={error} className="border-[#5B554F]" />
       ) : items.length === 0 ? (
-        <EmptyState message="No entries match these filters." className="border-[#262626]" />
+        <EmptyState message="No entries match these filters." className="border-[#2F2A26]" />
       ) : (
-        <div className="border-t border-[#262626] divide-y divide-[#1F1F1F]">
+        <div className="border-t border-[#2F2A26] divide-y divide-[#242221]">
           {items.map((t) => {
             const v = verify[t.id];
             return (
               <div key={t.id} className="py-3 px-1 space-y-2">
                 <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-[#F5F5F5] truncate" title={t.title}>
+                    <p className="text-sm font-semibold text-[#F4F0E7] truncate" title={t.title}>
                       {t.title}
                     </p>
-                    <p className="text-[11px] text-[#9E9E9E] truncate mt-0.5">
+                    <p className="text-[11px] text-[#A29B8F] truncate mt-0.5">
                       {t.artistName} · {t.primaryGenre} · {t.language} ·{' '}
                       <span className="font-mono uppercase">{t.sourceProvider}</span>
                       {t.externalProviderId ? `:${t.externalProviderId}` : ''} ·{' '}
@@ -420,7 +420,7 @@ export function CatalogueManager({ notify }: Props) {
                         disabled={busy}
                         onClick={() => void archive(t)}
                         title="Archive (unavailable / pulled)"
-                        className="px-2 py-1.5 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] font-mono text-[9px] uppercase cursor-pointer disabled:opacity-50"
+                        className="px-2 py-1.5 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] font-mono text-[9px] uppercase cursor-pointer disabled:opacity-50"
                       >
                         Archive
                       </button>
@@ -452,7 +452,7 @@ export function CatalogueManager({ notify }: Props) {
                         })
                       }
                       title="Edit metadata"
-                      className="p-1.5 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] cursor-pointer disabled:opacity-50"
+                      className="p-1.5 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] cursor-pointer disabled:opacity-50"
                     >
                       <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -461,7 +461,7 @@ export function CatalogueManager({ notify }: Props) {
                       disabled={busy}
                       onClick={() => void verifyRef(t)}
                       title="Verify playback reference"
-                      className="px-2 py-1.5 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] font-mono text-[9px] uppercase cursor-pointer disabled:opacity-50"
+                      className="px-2 py-1.5 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] font-mono text-[9px] uppercase cursor-pointer disabled:opacity-50"
                     >
                       Verify
                     </button>
@@ -470,7 +470,7 @@ export function CatalogueManager({ notify }: Props) {
                       disabled={busy}
                       onClick={() => remove(t)}
                       title="Delete permanently"
-                      className="p-1.5 border border-[#3A3A3A] text-[#8C8C8C] hover:text-[#FF9C9C] cursor-pointer disabled:opacity-50"
+                      className="p-1.5 border border-[#423D39] text-[#908981] hover:text-[#FF9C9C] cursor-pointer disabled:opacity-50"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -502,7 +502,7 @@ export function CatalogueManager({ notify }: Props) {
             type="button"
             onClick={() => void load(true)}
             disabled={loading}
-            className="px-5 py-2.5 border border-[#404040] text-[#F5F5F5] text-xs font-semibold hover:border-[#F5F5F5] disabled:opacity-50 cursor-pointer"
+            className="px-5 py-2.5 border border-[#48423F] text-[#F4F0E7] text-xs font-semibold hover:border-[#F4F0E7] disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Loading…' : 'Load more'}
           </button>
@@ -518,50 +518,50 @@ export function CatalogueManager({ notify }: Props) {
           aria-modal="true"
           aria-label="Edit track metadata"
         >
-          <div className="bg-[#0C0C0C] border border-[#333333] w-full max-w-lg max-h-[92vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-[#262626] px-4 py-3">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+          <div className="bg-[#111010] border border-[#3B3733] w-full max-w-lg max-h-[92vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#2F2A26] px-4 py-3">
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
                 Edit metadata · {edit.track.id}
               </p>
               <button
                 type="button"
                 onClick={() => setEdit(null)}
                 aria-label="Close editor"
-                className="p-1.5 border border-[#333333] text-[#B3B3B3] hover:text-[#F5F5F5] cursor-pointer"
+                className="p-1.5 border border-[#3B3733] text-[#B6AFA2] hover:text-[#F4F0E7] cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
             <div className="p-4 space-y-3">
               <label className="block space-y-1">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
                   Title
                 </span>
                 <input
                   value={edit.title}
                   onChange={(e) => setEdit({ ...edit, title: e.target.value })}
-                  className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                  className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
                 />
               </label>
               <label className="block space-y-1">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
                   Artist
                 </span>
                 <input
                   value={edit.artistName}
                   onChange={(e) => setEdit({ ...edit, artistName: e.target.value })}
-                  className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                  className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
                 />
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block space-y-1">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
                     Primary genre
                   </span>
                   <select
                     value={edit.primaryGenre}
                     onChange={(e) => setEdit({ ...edit, primaryGenre: e.target.value })}
-                    className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                    className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
                   >
                     {app.genres.map((g) => (
                       <option key={g.slug} value={g.slug}>
@@ -574,13 +574,13 @@ export function CatalogueManager({ notify }: Props) {
                   </select>
                 </label>
                 <label className="block space-y-1">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
                     Language
                   </span>
                   <select
                     value={edit.language}
                     onChange={(e) => setEdit({ ...edit, language: e.target.value })}
-                    className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                    className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
                   >
                     {(SUPPORTED_LANGUAGES as readonly string[]).map((l) => (
                       <option key={l} value={l}>
@@ -596,7 +596,7 @@ export function CatalogueManager({ notify }: Props) {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block space-y-1">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
                     Content type
                   </span>
                   <select
@@ -604,7 +604,7 @@ export function CatalogueManager({ notify }: Props) {
                     onChange={(e) =>
                       setEdit({ ...edit, contentType: e.target.value as ContentType })
                     }
-                    className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                    className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
                   >
                     {(Object.keys(CONTENT_TYPE_LABELS) as ContentType[]).map((ct) => (
                       <option key={ct} value={ct}>
@@ -614,25 +614,25 @@ export function CatalogueManager({ notify }: Props) {
                   </select>
                 </label>
                 <label className="block space-y-1">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
                     Tags (comma-separated)
                   </span>
                   <input
                     value={edit.tags}
                     onChange={(e) => setEdit({ ...edit, tags: e.target.value })}
-                    className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                    className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
                   />
                 </label>
               </div>
               <label className="block space-y-1">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
                   Artwork reference (HTTPS URL, blank to clear)
                 </span>
                 <input
                   value={edit.artworkUrl}
                   onChange={(e) => setEdit({ ...edit, artworkUrl: e.target.value })}
                   placeholder="https://…"
-                  className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                  className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
                 />
               </label>
 
@@ -640,7 +640,7 @@ export function CatalogueManager({ notify }: Props) {
                 <button
                   type="button"
                   onClick={() => setEdit(null)}
-                  className="px-4 py-2 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] font-mono text-[10px] uppercase tracking-widest cursor-pointer"
+                  className="px-4 py-2 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] font-mono text-[10px] uppercase tracking-widest cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -648,12 +648,12 @@ export function CatalogueManager({ notify }: Props) {
                   type="button"
                   disabled={busy || !edit.title.trim() || !edit.primaryGenre}
                   onClick={() => void saveEdit()}
-                  className="px-4 py-2 bg-[#F5F5F5] text-[#090909] font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-white cursor-pointer disabled:opacity-40"
+                  className="px-4 py-2 bg-[#F4F0E7] text-[#0C0B0A] font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-white cursor-pointer disabled:opacity-40"
                 >
                   {busy ? 'Saving…' : 'Save changes'}
                 </button>
               </div>
-              <p className="text-[10px] text-[#737373] leading-relaxed">
+              <p className="text-[10px] text-[#7A746C] leading-relaxed">
                 Writes require admin rights in Firestore Security Rules; unchanged fields keep their
                 server timestamps (id, submittedBy, createdAt, discoveredAt are immutable).
               </p>
@@ -663,7 +663,7 @@ export function CatalogueManager({ notify }: Props) {
       ) : null}
 
       {status === 'approved' && !loading && items.length > 0 && !hasMore ? (
-        <p className="font-mono text-[9px] uppercase tracking-widest text-[#737373]">
+        <p className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C]">
           End of loaded page · Rights status on approve: {RightsStatus.UNVERIFIED} is kept unless
           changed at import
         </p>

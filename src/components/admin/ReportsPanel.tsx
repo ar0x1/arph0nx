@@ -142,7 +142,7 @@ export function ReportsPanel({ notify }: Props) {
       {rows.length === 0 ? (
         <EmptyState message="No content reports filed." />
       ) : (
-        <div className="border-t border-[#262626] divide-y divide-[#1F1F1F]">
+        <div className="border-t border-[#2F2A26] divide-y divide-[#242221]">
           {rows.map((row) => {
             const { report, track } = row;
             const isDraft = draft?.id === report.id;
@@ -150,13 +150,13 @@ export function ReportsPanel({ notify }: Props) {
               <div key={report.id} className="py-4 px-1 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1">
-                    <p className="text-sm font-semibold text-[#F5F5F5]">
+                    <p className="text-sm font-semibold text-[#F4F0E7]">
                       {REPORT_CATEGORY_LABELS[report.category] ?? report.category}
-                      <span className="ml-2 font-mono text-[10px] uppercase tracking-widest border border-[#333333] px-1.5 py-0.5 text-[#A3A3A3]">
+                      <span className="ml-2 font-mono text-[10px] uppercase tracking-widest border border-[#3B3733] px-1.5 py-0.5 text-[#A7A094]">
                         {report.status}
                       </span>
                     </p>
-                    <p className="text-xs text-[#9E9E9E]">
+                    <p className="text-xs text-[#A29B8F]">
                       {track ? (
                         <>
                           {track.title} · {track.artistName} · {CONTENT_TYPE_LABELS[track.contentType]}
@@ -165,8 +165,8 @@ export function ReportsPanel({ notify }: Props) {
                         <span className="font-mono">track {report.trackId}</span>
                       )}
                     </p>
-                    <p className="text-[11px] text-[#9E9E9E]">{report.details}</p>
-                    <p className="font-mono text-[10px] text-[#737373]">
+                    <p className="text-[11px] text-[#A29B8F]">{report.details}</p>
+                    <p className="font-mono text-[10px] text-[#7A746C]">
                       reporter {report.reporterId.slice(0, 12)}… ·{' '}
                       {String(report.createdAt ?? '').slice(0, 19)}
                     </p>
@@ -191,7 +191,7 @@ export function ReportsPanel({ notify }: Props) {
                                 : { id: report.id, status, resolution: '' }
                             )
                           }
-                          className="px-2.5 py-1 border border-[#333333] text-[10px] font-mono uppercase tracking-wider text-[#B3B3B3] hover:border-[#F5F5F5] hover:text-[#F5F5F5] disabled:opacity-40 cursor-pointer"
+                          className="px-2.5 py-1 border border-[#3B3733] text-[10px] font-mono uppercase tracking-wider text-[#B6AFA2] hover:border-[#F4F0E7] hover:text-[#F4F0E7] disabled:opacity-40 cursor-pointer"
                         >
                           {status}
                         </button>
@@ -217,9 +217,9 @@ export function ReportsPanel({ notify }: Props) {
                 </div>
 
                 {isDraft && draft && (
-                  <div className="border border-[#404040] bg-[#141414] p-3 space-y-2">
+                  <div className="border border-[#48423F] bg-[#1A1817] p-3 space-y-2">
                     <label className="block space-y-1">
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
                         {draft.status === 'archive'
                           ? 'Reason for archiving (required)'
                           : draft.status === ReportStatus.REVIEWING
@@ -235,7 +235,7 @@ export function ReportsPanel({ notify }: Props) {
                             ? 'e.g. Ownership disputed — archiving pending proof of license.'
                             : 'e.g. Confirmed wrong metadata — primary genre corrected to lo-fi.'
                         }
-                        className="w-full bg-[#090909] border border-[#303030] text-sm text-[#F5F5F5] px-3 py-2"
+                        className="w-full bg-[#0C0B0A] border border-[#37322F] text-sm text-[#F4F0E7] px-3 py-2"
                       />
                     </label>
                     <div className="flex gap-2">
@@ -249,14 +249,14 @@ export function ReportsPanel({ notify }: Props) {
                             void runTriage(row, draft.status, draft.resolution);
                           }
                         }}
-                        className="px-4 py-1.5 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+                        className="px-4 py-1.5 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] disabled:opacity-50 cursor-pointer"
                       >
                         Confirm
                       </button>
                       <button
                         type="button"
                         onClick={() => setDraft(null)}
-                        className="px-3 py-1.5 border border-[#3A3A3A] text-[#B3B3B3] text-xs cursor-pointer"
+                        className="px-3 py-1.5 border border-[#423D39] text-[#B6AFA2] text-xs cursor-pointer"
                       >
                         Cancel
                       </button>

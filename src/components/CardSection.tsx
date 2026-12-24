@@ -39,7 +39,7 @@ export function CardSection({
     return (
       <section className="space-y-4" aria-busy="true">
         <SectionHeader title={title} subtitle={subtitle} />
-        <p className="text-xs text-[#737373] font-mono">Loading section…</p>
+        <p className="text-xs text-[#7A746C] font-mono">Loading section…</p>
       </section>
     );
   }

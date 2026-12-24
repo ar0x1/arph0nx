@@ -172,9 +172,9 @@ export function ArtistsPanel({ notify }: Props) {
 
   return (
     <div className="space-y-7">
-      <form onSubmit={handleCreateArtist} className="max-w-2xl border border-[#262626] bg-[#0F0F0F] p-6 space-y-4">
+      <form onSubmit={handleCreateArtist} className="max-w-2xl border border-[#2F2A26] bg-[#141312] p-6 space-y-4">
         <h3 className="text-lg font-bold">Add artist</h3>
-        <p className="text-[11px] text-[#9E9E9E] leading-relaxed">
+        <p className="text-[11px] text-[#A29B8F] leading-relaxed">
           Duplicate names are refused — edit the existing record instead. Artists with associated
           tracks cannot be deleted (deactivate them instead).
         </p>
@@ -185,14 +185,14 @@ export function ArtistsPanel({ notify }: Props) {
             onChange={(e) => setAName(e.target.value)}
             placeholder="Artist name"
             aria-label="Artist name"
-            className="px-3 py-2 bg-[#090909] border border-[#303030] text-sm text-[#F5F5F5]"
+            className="px-3 py-2 bg-[#0C0B0A] border border-[#37322F] text-sm text-[#F4F0E7]"
           />
           <input
             value={aGenres}
             onChange={(e) => setAGenres(e.target.value)}
             placeholder="Genres (comma slugs)"
             aria-label="Artist genres"
-            className="px-3 py-2 bg-[#090909] border border-[#303030] text-sm text-[#F5F5F5]"
+            className="px-3 py-2 bg-[#0C0B0A] border border-[#37322F] text-sm text-[#F4F0E7]"
           />
         </div>
         <textarea
@@ -201,12 +201,12 @@ export function ArtistsPanel({ notify }: Props) {
           onChange={(e) => setABio(e.target.value)}
           placeholder="Short bio"
           aria-label="Artist bio"
-          className="w-full px-3 py-2 bg-[#090909] border border-[#303030] text-sm text-[#F5F5F5]"
+          className="w-full px-3 py-2 bg-[#0C0B0A] border border-[#37322F] text-sm text-[#F4F0E7]"
         />
         <button
           type="submit"
           disabled={busy}
-          className="px-5 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+          className="px-5 py-2 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] disabled:opacity-50 cursor-pointer"
         >
           Save artist
         </button>
@@ -214,7 +214,7 @@ export function ArtistsPanel({ notify }: Props) {
 
       <div className="space-y-3">
         <SectionHeader as="h3" title="Artist management" meta={`${artists.length} active`} />
-        <div className="border-t border-[#262626] divide-y divide-[#1F1F1F]">
+        <div className="border-t border-[#2F2A26] divide-y divide-[#242221]">
           {artists.length === 0 ? (
             <EmptyState message="No active artists yet." />
           ) : (
@@ -225,10 +225,10 @@ export function ArtistsPanel({ notify }: Props) {
                 <div key={a.id} className="py-3 px-1 space-y-2">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#F5F5F5] truncate">
+                      <p className="text-sm font-semibold text-[#F4F0E7] truncate">
                         {a.name}
                         {a.isVerified && (
-                          <span className="font-mono text-[9px] uppercase tracking-widest border border-[#333333] px-1 ml-1">
+                          <span className="font-mono text-[9px] uppercase tracking-widest border border-[#3B3733] px-1 ml-1">
                             verified
                           </span>
                         )}
@@ -238,7 +238,7 @@ export function ArtistsPanel({ notify }: Props) {
                           </span>
                         )}
                       </p>
-                      <p className="text-[11px] text-[#9E9E9E] truncate">
+                      <p className="text-[11px] text-[#A29B8F] truncate">
                         {a.primaryGenres.join(', ') || 'no genres'} · {a.trackIds.length} tracked ·{' '}
                         {linked.length} in loaded catalogue
                       </p>
@@ -247,7 +247,7 @@ export function ArtistsPanel({ notify }: Props) {
                       <button
                         type="button"
                         onClick={() => setExpanded(isOpen ? null : a.id)}
-                        className="px-2.5 py-1 border border-[#333333] text-[10px] font-mono uppercase tracking-wider text-[#B3B3B3] hover:border-[#F5F5F5] hover:text-[#F5F5F5] cursor-pointer"
+                        className="px-2.5 py-1 border border-[#3B3733] text-[10px] font-mono uppercase tracking-wider text-[#B6AFA2] hover:border-[#F4F0E7] hover:text-[#F4F0E7] cursor-pointer"
                       >
                         {isOpen ? 'Hide tracks' : 'Tracks'}
                       </button>
@@ -265,7 +265,7 @@ export function ArtistsPanel({ notify }: Props) {
                           })
                         }
                         aria-label={`Edit artist ${a.name}`}
-                        className="p-1.5 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] cursor-pointer disabled:opacity-40"
+                        className="p-1.5 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] cursor-pointer disabled:opacity-40"
                       >
                         <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -274,27 +274,27 @@ export function ArtistsPanel({ notify }: Props) {
                         disabled={busy}
                         onClick={() => void handleDeleteArtist(a)}
                         aria-label={`Delete artist ${a.name}`}
-                        className="p-2 text-[#8C8C8C] hover:text-[#F5F5F5] cursor-pointer disabled:opacity-40"
+                        className="p-2 text-[#908981] hover:text-[#F4F0E7] cursor-pointer disabled:opacity-40"
                       >
                         <X className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
                   {isOpen && (
-                    <div className="border border-[#262626] bg-[#0D0D0D] p-3 space-y-1">
+                    <div className="border border-[#2F2A26] bg-[#121111] p-3 space-y-1">
                       {linked.length === 0 ? (
-                        <p className="text-[11px] text-[#737373]">
+                        <p className="text-[11px] text-[#7A746C]">
                           No tracks for this artist in the loaded catalogue page.
                         </p>
                       ) : (
                         linked.slice(0, 12).map((t) => (
-                          <p key={t.id} className="text-[11px] text-[#B3B3B3] truncate">
-                            <span className="font-mono text-[10px] text-[#737373]">{t.id}</span> ·{' '}
+                          <p key={t.id} className="text-[11px] text-[#B6AFA2] truncate">
+                            <span className="font-mono text-[10px] text-[#7A746C]">{t.id}</span> ·{' '}
                             {t.title} · {t.primaryGenre} · {t.moderationStatus}
                           </p>
                         ))
                       )}
-                      {a.bio && <p className="text-[11px] text-[#9E9E9E] pt-1.5">{a.bio}</p>}
+                      {a.bio && <p className="text-[11px] text-[#A29B8F] pt-1.5">{a.bio}</p>}
                     </div>
                   )}
                 </div>
@@ -312,60 +312,60 @@ export function ArtistsPanel({ notify }: Props) {
           aria-modal="true"
           aria-label="Edit artist"
         >
-          <div className="bg-[#0C0C0C] border border-[#333333] w-full max-w-lg max-h-[92vh] overflow-y-auto p-4 space-y-3">
+          <div className="bg-[#111010] border border-[#3B3733] w-full max-w-lg max-h-[92vh] overflow-y-auto p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
                 Edit artist · {edit.artist.id}
               </p>
               <button
                 type="button"
                 onClick={() => setEdit(null)}
                 aria-label="Close editor"
-                className="p-1.5 border border-[#333333] text-[#B3B3B3] hover:text-[#F5F5F5] cursor-pointer"
+                className="p-1.5 border border-[#3B3733] text-[#B6AFA2] hover:text-[#F4F0E7] cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
             <label className="block space-y-1">
-              <span className="font-mono text-[10px] text-[#737373]">Name</span>
+              <span className="font-mono text-[10px] text-[#7A746C]">Name</span>
               <input
                 value={edit.name}
                 onChange={(e) => setEdit({ ...edit, name: e.target.value })}
-                className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
               />
             </label>
             <label className="block space-y-1">
-              <span className="font-mono text-[10px] text-[#737373]">Bio</span>
+              <span className="font-mono text-[10px] text-[#7A746C]">Bio</span>
               <textarea
                 rows={3}
                 value={edit.bio}
                 onChange={(e) => setEdit({ ...edit, bio: e.target.value })}
-                className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
               />
             </label>
             <label className="block space-y-1">
-              <span className="font-mono text-[10px] text-[#737373]">Primary genres (comma slugs)</span>
+              <span className="font-mono text-[10px] text-[#7A746C]">Primary genres (comma slugs)</span>
               <input
                 value={edit.primaryGenres}
                 onChange={(e) => setEdit({ ...edit, primaryGenres: e.target.value })}
-                className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
               />
             </label>
             <label className="block space-y-1">
-              <span className="font-mono text-[10px] text-[#737373]">Profile image (HTTPS URL)</span>
+              <span className="font-mono text-[10px] text-[#7A746C]">Profile image (HTTPS URL)</span>
               <input
                 value={edit.profileImage}
                 onChange={(e) => setEdit({ ...edit, profileImage: e.target.value })}
                 placeholder="https://…"
-                className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
               />
             </label>
-            <label className="flex items-center gap-2 text-xs text-[#B3B3B3] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#B6AFA2] cursor-pointer">
               <input
                 type="checkbox"
                 checked={edit.isActive}
                 onChange={(e) => setEdit({ ...edit, isActive: e.target.checked })}
-                className="accent-[#F5F5F5]"
+                className="accent-[#F4F0E7]"
               />
               Active (visible in the public artist registry)
             </label>
@@ -373,7 +373,7 @@ export function ArtistsPanel({ notify }: Props) {
               <button
                 type="button"
                 onClick={() => setEdit(null)}
-                className="px-4 py-2 border border-[#3A3A3A] text-[#B3B3B3] text-xs cursor-pointer"
+                className="px-4 py-2 border border-[#423D39] text-[#B6AFA2] text-xs cursor-pointer"
               >
                 Cancel
               </button>
@@ -381,7 +381,7 @@ export function ArtistsPanel({ notify }: Props) {
                 type="button"
                 disabled={busy || !edit.name.trim()}
                 onClick={() => void saveEdit()}
-                className="px-4 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] disabled:opacity-50 cursor-pointer"
               >
                 {busy ? 'Saving…' : 'Save changes'}
               </button>

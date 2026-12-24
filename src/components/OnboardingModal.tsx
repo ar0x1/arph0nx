@@ -89,8 +89,8 @@ export function OnboardingModal() {
   const chip = (active: boolean) =>
     `px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
       active
-        ? 'bg-[#F5F5F5] text-[#090909] border-[#F5F5F5]'
-        : 'border-[#3A3A3A] text-[#B3B3B3] hover:border-[#F5F5F5] hover:text-[#F5F5F5]'
+        ? 'bg-[#F4F0E7] text-[#0C0B0A] border-[#F4F0E7]'
+        : 'border-[#423D39] text-[#B6AFA2] hover:border-[#F4F0E7] hover:text-[#F4F0E7]'
     }`;
 
   const save = async () => {
@@ -125,16 +125,16 @@ export function OnboardingModal() {
       aria-modal="true"
       aria-labelledby="onboarding-title"
     >
-      <div className="w-full max-w-2xl border border-[#303030] bg-[#0F0F0F] my-8">
-        <div className="flex items-start justify-between gap-4 p-6 border-b border-[#262626]">
+      <div className="w-full max-w-2xl border border-[#37322F] bg-[#141312] my-8">
+        <div className="flex items-start justify-between gap-4 p-6 border-b border-[#2F2A26]">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+            <p className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
               Optional · takes 30 seconds
             </p>
             <h2 id="onboarding-title" className="text-2xl font-bold tracking-tight mt-1">
               Tune your discovery
             </h2>
-            <p className="text-xs text-[#9E9E9E] mt-1.5 leading-relaxed max-w-lg">
+            <p className="text-xs text-[#A29B8F] mt-1.5 leading-relaxed max-w-lg">
               Pick what you love and the homepage will rank Made for You, Because You Listen To,
               and similar sections around it. Rule-based, private to your account — no AI.
               You can change everything later in Settings.
@@ -144,7 +144,7 @@ export function OnboardingModal() {
             type="button"
             onClick={dismiss}
             aria-label="Close onboarding"
-            className="p-1.5 text-[#A3A3A3] hover:text-[#F5F5F5] cursor-pointer shrink-0"
+            className="p-1.5 text-[#A7A094] hover:text-[#F4F0E7] cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -225,7 +225,7 @@ export function OnboardingModal() {
 
           <div className="space-y-2">
             <p className="text-sm font-semibold">Favourite artists</p>
-            <p className="text-[11px] text-[#737373]">
+            <p className="text-[11px] text-[#7A746C]">
               Suggested from your favourites and history — tap to pin, or type your own.
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -249,7 +249,7 @@ export function OnboardingModal() {
                 maxLength={64}
                 placeholder="Add an artist…"
                 aria-label="Add favourite artist"
-                className="flex-1 px-3 py-2 bg-[#090909] border border-[#303030] text-sm text-[#F5F5F5]"
+                className="flex-1 px-3 py-2 bg-[#0C0B0A] border border-[#37322F] text-sm text-[#F4F0E7]"
               />
               <button
                 type="button"
@@ -260,33 +260,33 @@ export function OnboardingModal() {
                   }
                   setArtistDraft('');
                 }}
-                className="px-4 py-2 border border-[#404040] text-xs font-semibold hover:border-[#F5F5F5] cursor-pointer"
+                className="px-4 py-2 border border-[#48423F] text-xs font-semibold hover:border-[#F4F0E7] cursor-pointer"
               >
                 Add
               </button>
             </div>
           </div>
 
-          {message && <p className="text-xs text-[#F5F5F5] border border-[#404040] p-3">{message}</p>}
+          {message && <p className="text-xs text-[#F4F0E7] border border-[#48423F] p-3">{message}</p>}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 p-6 border-t border-[#262626]">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-6 border-t border-[#2F2A26]">
           <button
             type="button"
             onClick={dismiss}
-            className="text-xs font-semibold text-[#9E9E9E] hover:text-[#F5F5F5] underline underline-offset-4 cursor-pointer"
+            className="text-xs font-semibold text-[#A29B8F] hover:text-[#F4F0E7] underline underline-offset-4 cursor-pointer"
           >
             Skip for now — browse as-is
           </button>
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] text-[#737373]">
+            <span className="font-mono text-[10px] text-[#7A746C]">
               {genres.length} genres · {languages.length} languages
             </span>
             <button
               type="button"
               onClick={() => void save()}
               disabled={busy}
-              className="px-5 py-2.5 bg-[#F5F5F5] text-[#090909] text-sm font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+              className="px-5 py-2.5 bg-[#F4F0E7] text-[#0C0B0A] text-sm font-semibold hover:bg-[#ECE6DB] disabled:opacity-50 cursor-pointer"
             >
               {busy ? 'Saving…' : 'Save & personalise'}
             </button>

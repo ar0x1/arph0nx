@@ -35,10 +35,10 @@ export function YouTubeStage() {
       role="region"
       aria-label="Official YouTube embed player"
     >
-      <div className="border border-[#3A3A3A] bg-[#0B0B0B] shadow-2xl">
+      <div className="border border-[#423D39] bg-[#100F0E] shadow-2xl">
         <div ref={hostRef} className="relative aspect-video bg-black" />
-        <div className="flex items-center justify-between gap-2 px-2.5 h-8 border-t border-[#262626]">
-          <p className="font-mono text-[9px] uppercase tracking-widest text-[#9E9E9E] truncate">
+        <div className="flex items-center justify-between gap-2 px-2.5 h-8 border-t border-[#2F2A26]">
+          <p className="font-mono text-[9px] uppercase tracking-widest text-[#A29B8F] truncate">
             {status === 'loading' ? 'Official player loading…' : 'YouTube · official embed'} ·{' '}
             {currentTrack.title}
           </p>
@@ -46,7 +46,7 @@ export function YouTubeStage() {
             type="button"
             onClick={closeEmbed}
             aria-label="Close official embed"
-            className="p-1 text-[#A3A3A3] hover:text-[#F5F5F5] cursor-pointer shrink-0"
+            className="p-1 text-[#A7A094] hover:text-[#F4F0E7] cursor-pointer shrink-0"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>

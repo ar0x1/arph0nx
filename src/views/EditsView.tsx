@@ -73,15 +73,15 @@ function EditCard({
   const demo = track.id.startsWith('demo-');
 
   return (
-    <article className="border border-[#262626] bg-[#0C0C0C] hover:bg-[#121212] transition-colors">
-      <div className="relative aspect-video overflow-hidden border-b border-[#262626] bg-[#141414]">
+    <article className="border border-[#2F2A26] bg-[#111010] hover:bg-[#171615] transition-colors">
+      <div className="relative aspect-video overflow-hidden border-b border-[#2F2A26] bg-[#1A1817]">
         {track.artworkUrl ? (
           <img
             src={track.artworkUrl}
             alt={`${track.title} preview frame`}
             referrerPolicy="no-referrer"
             loading="lazy"
-            className="w-full h-full object-cover xerox-contrast"
+            className="w-full h-full object-cover"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).style.display = 'none';
             }}
@@ -92,11 +92,11 @@ function EditCard({
 
         <div className="absolute top-2 left-2 flex gap-1.5">
           {demo && (
-            <span className="px-1.5 py-0.5 bg-[#F5F5F5] text-[#090909] font-mono text-[9px] font-bold uppercase tracking-widest">
+            <span className="px-1.5 py-0.5 bg-[#F4F0E7] text-[#0C0B0A] font-mono text-[9px] font-bold uppercase tracking-widest">
               Demo
             </span>
           )}
-          <span className="px-1.5 py-0.5 border border-[#F5F5F5] bg-[#090909]/85 text-[#F5F5F5] font-mono text-[9px] uppercase tracking-widest">
+          <span className="px-1.5 py-0.5 border border-[#F4F0E7] bg-[#0C0B0A]/85 text-[#F4F0E7] font-mono text-[9px] uppercase tracking-widest">
             {track.contentType.replace(/_/g, ' ')}
           </span>
         </div>
@@ -108,7 +108,7 @@ function EditCard({
           className="absolute inset-0 flex items-center justify-center bg-black/0 hover:bg-black/45 transition-colors cursor-pointer group"
         >
           <span
-            className={`w-12 h-12 flex items-center justify-center bg-[#F5F5F5] text-[#090909] transition-opacity ${
+            className={`w-12 h-12 flex items-center justify-center bg-[#F4F0E7] text-[#0C0B0A] transition-opacity ${
               isCurrent ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
             }`}
           >
@@ -125,7 +125,7 @@ function EditCard({
             type="button"
             onClick={onPreview}
             aria-label={`Preview ${track.title} with official embed`}
-            className="absolute bottom-2 right-2 px-2 py-1 flex items-center gap-1.5 bg-[#090909]/90 border border-[#F5F5F5] text-[#F5F5F5] font-mono text-[9px] uppercase tracking-widest hover:bg-[#F5F5F5] hover:text-[#090909] transition-colors cursor-pointer"
+            className="absolute bottom-2 right-2 px-2 py-1 flex items-center gap-1.5 bg-[#0C0B0A]/90 border border-[#F4F0E7] text-[#F4F0E7] font-mono text-[9px] uppercase tracking-widest hover:bg-[#F4F0E7] hover:text-[#0C0B0A] transition-colors cursor-pointer"
           >
             <Video className="w-3 h-3" aria-hidden="true" />
             {previewOpen ? 'Hide' : 'Preview'}
@@ -134,11 +134,11 @@ function EditCard({
       </div>
 
       <div className="p-3">
-        <h3 className="text-sm font-semibold text-[#F5F5F5] truncate" title={track.title}>
+        <h3 className="text-sm font-semibold text-[#F4F0E7] truncate" title={track.title}>
           {track.title}
         </h3>
-        <p className="text-xs text-[#9E9E9E] truncate mt-0.5">{track.artistName}</p>
-        <p className="font-mono text-[10px] text-[#737373] uppercase tracking-wider mt-1.5 truncate">
+        <p className="text-xs text-[#A29B8F] truncate mt-0.5">{track.artistName}</p>
+        <p className="font-mono text-[10px] text-[#7A746C] uppercase tracking-wider mt-1.5 truncate">
           {support.label} · {track.primaryGenre}
         </p>
       </div>
@@ -198,20 +198,20 @@ export function EditsView() {
   return (
     <div className="space-y-7">
       {/* Header artwork */}
-      <div className="relative border border-[#262626] overflow-hidden min-h-[200px] sm:min-h-[240px] flex items-end">
+      <div className="relative border border-[#2F2A26] overflow-hidden min-h-[200px] sm:min-h-[240px] flex items-end">
         <img
           src={EDITS_IMG}
           alt="Monochrome grainy anime viaduct frame"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover xerox-contrast"
+          className="absolute inset-0 w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#090909] via-[#090909]/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0C0B0A] via-[#0C0B0A]/60 to-transparent" />
         <div className="relative p-6 sm:p-8 space-y-2 max-w-2xl">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
             Music-centred visual edits only
           </p>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Music Edits</h2>
-          <p className="text-sm text-[#D4D4D4] leading-relaxed">
+          <p className="text-sm text-[#D8D1C4] leading-relaxed">
             Anime edits, automotive and drift cuts, cinematic sequences, and aesthetic music edits.
             Gaming, vlogs, tutorials, news, and podcasts are excluded at the data model level.
           </p>
@@ -239,7 +239,7 @@ export function EditsView() {
       />
 
       {loading && tracks.length === 0 ? (
-        <p className="text-xs text-[#737373] font-mono">Loading edits…</p>
+        <p className="text-xs text-[#7A746C] font-mono">Loading edits…</p>
       ) : visible.length === 0 ? (
         <EmptyState message={`No approved ${activeCategory.label.toLowerCase()} in the catalogue yet.`} />
       ) : (
@@ -276,11 +276,11 @@ export function EditsView() {
           subtitle="YouTube Data API music search — official embedded playback with ads intact; nothing is downloaded or re-hosted."
           provider="youtube"
           state={ytEdits}
-          className="space-y-4 pt-2 border-t border-[#1F1F1F]"
+          className="space-y-4 pt-2 border-t border-[#242221]"
         />
       ) : null}
 
-      <p className="text-[11px] text-[#737373] leading-relaxed border-t border-[#1F1F1F] pt-4">
+      <p className="text-[11px] text-[#7A746C] leading-relaxed border-t border-[#242221] pt-4">
         Previews use each provider's official embed player only. arph0nx never extracts, downloads,
         or re-hosts media from third-party platforms. Entries without an authorized embed show an
         honest playback state instead.

@@ -46,16 +46,16 @@ export function TrackCard({
 
   return (
     <article
-      className={`group relative border border-[#262626] bg-[#0C0C0C] hover:bg-[#121212] transition-colors flex flex-col ${className}`}
+      className={`group relative border border-[#2F2A26] bg-[#111010] hover:bg-[#171615] transition-colors flex flex-col ${className}`}
     >
-      <div className="relative aspect-square overflow-hidden bg-[#141414] border-b border-[#262626]">
+      <div className="relative aspect-square overflow-hidden bg-[#1A1817] border-b border-[#2F2A26]">
         {track.artworkUrl ? (
           <img
             src={track.artworkUrl}
             alt={`${track.title} artwork`}
             referrerPolicy="no-referrer"
             loading="lazy"
-            className="w-full h-full object-cover xerox-contrast"
+            className="w-full h-full object-cover"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).style.display = 'none';
             }}
@@ -67,12 +67,12 @@ export function TrackCard({
         {/* Status badges */}
         <div className="absolute top-2 left-2 flex flex-wrap gap-1.5">
           {demo && (
-            <span className="px-1.5 py-0.5 bg-[#F5F5F5] text-[#090909] font-mono text-[9px] font-bold uppercase tracking-widest">
+            <span className="px-1.5 py-0.5 bg-[#F4F0E7] text-[#0C0B0A] font-mono text-[9px] font-bold uppercase tracking-widest">
               Demo
             </span>
           )}
           {embed && (
-            <span className="px-1.5 py-0.5 border border-[#F5F5F5] bg-[#090909]/85 text-[#F5F5F5] font-mono text-[9px] uppercase tracking-widest flex items-center gap-1">
+            <span className="px-1.5 py-0.5 border border-[#F4F0E7] bg-[#0C0B0A]/85 text-[#F4F0E7] font-mono text-[9px] uppercase tracking-widest flex items-center gap-1">
               <Video className="w-3 h-3" aria-hidden="true" /> Embed
             </span>
           )}
@@ -86,7 +86,7 @@ export function TrackCard({
           className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/45 transition-colors cursor-pointer"
         >
           <span
-            className={`w-12 h-12 flex items-center justify-center bg-[#F5F5F5] text-[#090909] transition-opacity ${
+            className={`w-12 h-12 flex items-center justify-center bg-[#F4F0E7] text-[#0C0B0A] transition-opacity ${
               active ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
             }`}
           >
@@ -100,7 +100,7 @@ export function TrackCard({
 
         {!support.playable && (
           <span
-            className="absolute bottom-2 left-2 px-1.5 py-0.5 bg-[#090909]/85 border border-[#3A3A3A] text-[#B3B3B3] font-mono text-[9px] uppercase tracking-widest"
+            className="absolute bottom-2 left-2 px-1.5 py-0.5 bg-[#0C0B0A]/85 border border-[#423D39] text-[#B6AFA2] font-mono text-[9px] uppercase tracking-widest"
             title={support.detail}
           >
             {support.label}
@@ -110,13 +110,13 @@ export function TrackCard({
 
       <div className="p-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-[#F5F5F5] truncate leading-snug" title={track.title}>
+          <h3 className="text-sm font-semibold text-[#F4F0E7] truncate leading-snug" title={track.title}>
             {track.title}
           </h3>
-          <p className="text-xs text-[#9E9E9E] truncate mt-0.5" title={track.artistName}>
+          <p className="text-xs text-[#A29B8F] truncate mt-0.5" title={track.artistName}>
             {track.artistName}
           </p>
-          <p className="font-mono text-[10px] text-[#737373] uppercase tracking-wider mt-1.5 truncate">
+          <p className="font-mono text-[10px] text-[#7A746C] uppercase tracking-wider mt-1.5 truncate">
             {track.primaryGenre} · {formatDuration(track.durationSec)}
           </p>
         </div>
@@ -129,7 +129,7 @@ export function TrackCard({
             }}
             aria-label={`Add ${track.title} to queue`}
             title="Add to queue"
-            className="p-1.5 text-[#737373] hover:text-[#F5F5F5] transition-colors cursor-pointer"
+            className="p-1.5 text-[#7A746C] hover:text-[#F4F0E7] transition-colors cursor-pointer"
           >
             <ListPlus className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -138,10 +138,10 @@ export function TrackCard({
             onClick={() => onToggleFavorite(track)}
             aria-label={isFavorite ? `Remove ${track.title} from favorites` : `Save ${track.title} to favorites`}
             className={`p-1.5 shrink-0 transition-colors cursor-pointer ${
-              isFavorite ? 'text-[#F5F5F5]' : 'text-[#737373] hover:text-[#F5F5F5]'
+              isFavorite ? 'text-[#F4F0E7]' : 'text-[#7A746C] hover:text-[#F4F0E7]'
             }`}
           >
-            <Heart className={`w-4 h-4 ${isFavorite ? 'fill-[#F5F5F5]' : ''}`} aria-hidden="true" />
+            <Heart className={`w-4 h-4 ${isFavorite ? 'fill-[#F4F0E7]' : ''}`} aria-hidden="true" />
           </button>
           {!demo && (
             <button
@@ -149,7 +149,7 @@ export function TrackCard({
               onClick={() => setReporting(true)}
               aria-label={`Report ${track.title}`}
               title="Report a problem with this track"
-              className="p-1.5 text-[#737373] hover:text-[#F5F5F5] transition-colors cursor-pointer"
+              className="p-1.5 text-[#7A746C] hover:text-[#F4F0E7] transition-colors cursor-pointer"
             >
               <Flag className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -173,7 +173,7 @@ export function TrackCard({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Open original source for ${track.title}`}
-          className="absolute bottom-2 right-2 p-1.5 text-[#737373] hover:text-[#F5F5F5] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
+          className="absolute bottom-2 right-2 p-1.5 text-[#7A746C] hover:text-[#F4F0E7] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
         >
           <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
         </a>

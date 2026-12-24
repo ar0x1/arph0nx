@@ -24,13 +24,13 @@ function formatDuration(sec?: number): string {
 export function ArtworkThumb({ src, alt }: { src: string; alt: string }) {
   if (!src) {
     return (
-      <div className="w-12 h-12 shrink-0 border border-[#262626] bg-[#141414] flex items-center justify-center text-[#737373]">
+      <div className="w-12 h-12 shrink-0 border border-[#2F2A26] bg-[#1A1817] flex items-center justify-center text-[#7A746C]">
         <Disc3 className="w-5 h-5" />
       </div>
     );
   }
   return (
-    <div className="w-12 h-12 shrink-0 border border-[#262626] bg-[#141414] overflow-hidden">
+    <div className="w-12 h-12 shrink-0 border border-[#2F2A26] bg-[#1A1817] overflow-hidden">
       <img
         src={src}
         alt={alt}
@@ -59,14 +59,14 @@ export function TrackList({
 
   if (tracks.length === 0) {
     return (
-      <div className="border border-[#262626] bg-[#0E0E0E] p-10 text-center">
-        <p className="text-sm text-[#A3A3A3]">{emptyMessage}</p>
+      <div className="border border-[#2F2A26] bg-[#131211] p-10 text-center">
+        <p className="text-sm text-[#A7A094]">{emptyMessage}</p>
       </div>
     );
   }
 
   return (
-    <div className="border-t border-[#262626] divide-y divide-[#1F1F1F]">
+    <div className="border-t border-[#2F2A26] divide-y divide-[#242221]">
       {tracks.map((track, idx) => {
         const active = track.id === currentTrackId;
         const fav = favoriteIds.has(track.id);
@@ -74,10 +74,10 @@ export function TrackList({
           <div
             key={track.id}
             className={`group flex items-center gap-4 py-3.5 px-2 transition-colors ${
-              active ? 'bg-[#171717]' : 'hover:bg-[#111111]'
+              active ? 'bg-[#1C1A19]' : 'hover:bg-[#161514]'
             }`}
           >
-            <span className="w-7 shrink-0 font-mono text-xs text-[#737373] tabular-nums hidden sm:inline">
+            <span className="w-7 shrink-0 font-mono text-xs text-[#7A746C] tabular-nums hidden sm:inline">
               {String(idx + 1).padStart(2, '0')}
             </span>
 
@@ -85,7 +85,7 @@ export function TrackList({
               type="button"
               onClick={() => onPlay(track)}
               aria-label={active && isPlaying ? `Pause ${track.title}` : `Select ${track.title}`}
-              className="w-9 h-9 shrink-0 flex items-center justify-center border border-[#303030] text-[#F5F5F5] hover:bg-[#F5F5F5] hover:text-[#090909] transition-colors cursor-pointer"
+              className="w-9 h-9 shrink-0 flex items-center justify-center border border-[#37322F] text-[#F4F0E7] hover:bg-[#F4F0E7] hover:text-[#0C0B0A] transition-colors cursor-pointer"
             >
               {active && isPlaying ? (
                 <Pause className="w-4 h-4" />
@@ -101,12 +101,12 @@ export function TrackList({
                 <button
                   type="button"
                   onClick={() => onPlay(track)}
-                  className="text-sm font-semibold text-[#F5F5F5] truncate hover:underline text-left cursor-pointer"
+                  className="text-sm font-semibold text-[#F4F0E7] truncate hover:underline text-left cursor-pointer"
                 >
                   {track.title}
                 </button>
               </div>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#9E9E9E] mt-0.5">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#A29B8F] mt-0.5">
                 <span className="truncate">{track.artistName}</span>
                 <span aria-hidden="true">·</span>
                 <span>{track.primaryGenre}</span>
@@ -117,7 +117,7 @@ export function TrackList({
               </div>
             </div>
 
-            <span className="hidden lg:inline font-mono text-xs text-[#8C8C8C] tabular-nums w-12 text-right">
+            <span className="hidden lg:inline font-mono text-xs text-[#908981] tabular-nums w-12 text-right">
               {formatDuration(track.durationSec)}
             </span>
 
@@ -130,7 +130,7 @@ export function TrackList({
                 }}
                 aria-label={`Play ${track.title} next`}
                 title="Play next"
-                className="p-2 text-[#737373] hover:text-[#F5F5F5] transition-colors cursor-pointer"
+                className="p-2 text-[#7A746C] hover:text-[#F4F0E7] transition-colors cursor-pointer"
               >
                 <CornerDownRight className="w-4 h-4" />
               </button>
@@ -142,7 +142,7 @@ export function TrackList({
                 }}
                 aria-label={`Add ${track.title} to queue`}
                 title="Add to queue"
-                className="p-2 text-[#737373] hover:text-[#F5F5F5] transition-colors cursor-pointer"
+                className="p-2 text-[#7A746C] hover:text-[#F4F0E7] transition-colors cursor-pointer"
               >
                 <ListPlus className="w-4 h-4" />
               </button>
@@ -151,10 +151,10 @@ export function TrackList({
                 onClick={() => onToggleFavorite(track)}
                 aria-label={fav ? `Remove ${track.title} from favorites` : `Save ${track.title} to favorites`}
                 className={`p-2 transition-colors cursor-pointer ${
-                  fav ? 'text-[#F5F5F5]' : 'text-[#737373] hover:text-[#F5F5F5]'
+                  fav ? 'text-[#F4F0E7]' : 'text-[#7A746C] hover:text-[#F4F0E7]'
                 }`}
               >
-                <Heart className={`w-4 h-4 ${fav ? 'fill-[#F5F5F5]' : ''}`} />
+                <Heart className={`w-4 h-4 ${fav ? 'fill-[#F4F0E7]' : ''}`} />
               </button>
 
               {onAddToPlaylist && (
@@ -162,7 +162,7 @@ export function TrackList({
                   type="button"
                   onClick={() => onAddToPlaylist(track)}
                   aria-label={`Add ${track.title} to playlist`}
-                  className="p-2 text-[#737373] hover:text-[#F5F5F5] transition-colors cursor-pointer"
+                  className="p-2 text-[#7A746C] hover:text-[#F4F0E7] transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
