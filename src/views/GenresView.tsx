@@ -14,21 +14,21 @@ function GenreCard({ genre, count, onOpen }: { genre: Genre; count: number; onOp
   const children = childGenresOf(app.genres, genre.slug);
 
   return (
-    <article className="border-r border-b border-[#262626] bg-[#0C0C0C] hover:bg-[#131313] transition-colors flex flex-col">
+    <article className="border-r border-b border-[#2F2A26] bg-[#111010] hover:bg-[#181716] transition-colors flex flex-col">
       <button
         type="button"
         onClick={onOpen}
         className="text-left flex flex-col h-full cursor-pointer"
         aria-label={`Browse ${genre.name}`}
       >
-        <div className="relative aspect-[16/10] overflow-hidden border-b border-[#262626] bg-[#141414]">
+        <div className="relative aspect-[16/10] overflow-hidden border-b border-[#2F2A26] bg-[#1A1817]">
           {artwork ? (
             <img
               src={artwork}
               alt=""
               referrerPolicy="no-referrer"
               loading="lazy"
-              className="w-full h-full object-cover xerox-contrast"
+              className="w-full h-full object-cover"
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).style.display = 'none';
               }}
@@ -36,11 +36,11 @@ function GenreCard({ genre, count, onOpen }: { genre: Genre; count: number; onOp
           ) : (
             <div className="w-full h-full halftone-dots" aria-hidden="true" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#090909]/70 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0C0B0A]/70 to-transparent" />
           <div className="absolute bottom-2 left-3 right-3 flex items-end justify-between gap-2">
-            <h3 className="text-lg font-bold text-[#F5F5F5] truncate">{genre.name}</h3>
+            <h3 className="text-lg font-bold text-[#F4F0E7] truncate">{genre.name}</h3>
             {genre.isFeatured && (
-              <span className="flex items-center gap-1 px-1.5 py-0.5 bg-[#F5F5F5] text-[#090909] font-mono text-[9px] uppercase tracking-widest shrink-0">
+              <span className="flex items-center gap-1 px-1.5 py-0.5 bg-[#F4F0E7] text-[#0C0B0A] font-mono text-[9px] uppercase tracking-widest shrink-0">
                 <Star className="w-3 h-3 fill-current" aria-hidden="true" /> Feat
               </span>
             )}
@@ -48,23 +48,23 @@ function GenreCard({ genre, count, onOpen }: { genre: Genre; count: number; onOp
         </div>
 
         <div className="p-4 space-y-2 flex-1 flex flex-col">
-          <p className="text-xs text-[#9E9E9E] leading-relaxed line-clamp-3">{genre.description}</p>
+          <p className="text-xs text-[#A29B8F] leading-relaxed line-clamp-3">{genre.description}</p>
           <div className="flex flex-wrap gap-1 mt-auto pt-1">
             {children.slice(0, 4).map((c) => (
               <span
                 key={c.id}
-                className="px-1.5 py-0.5 border border-[#333333] text-[9px] font-mono uppercase tracking-wider text-[#8C8C8C]"
+                className="px-1.5 py-0.5 border border-[#3B3733] text-[9px] font-mono uppercase tracking-wider text-[#908981]"
               >
                 {c.name}
               </span>
             ))}
             {children.length > 4 && (
-              <span className="px-1.5 py-0.5 text-[9px] font-mono text-[#737373]">
+              <span className="px-1.5 py-0.5 text-[9px] font-mono text-[#7A746C]">
                 +{children.length - 4}
               </span>
             )}
           </div>
-          <p className="font-mono text-[10px] text-[#737373] tabular-nums pt-1">
+          <p className="font-mono text-[10px] text-[#7A746C] tabular-nums pt-1">
             {count} track{count === 1 ? '' : 's'} in loaded catalogue
             {genre.parentGenre ? ` · subgenre of ${genre.parentGenre}` : ''}
           </p>
@@ -105,7 +105,7 @@ export function GenresView() {
 
   return (
     <div className="space-y-7">
-      <div className="border-b border-[#262626] pb-5 space-y-4">
+      <div className="border-b border-[#2F2A26] pb-5 space-y-4">
         <SectionHeader
           title="Genre Explorer"
           subtitle="Dynamic taxonomy stored in Firestore — artwork, descriptions, subgenres, and loaded track counts. Administrators can add categories without code changes. Opening a genre searches the catalogue plus live Audius and YouTube provider results."
@@ -113,15 +113,15 @@ export function GenresView() {
         />
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center border border-[#303030] bg-[#0F0F0F] px-3 py-1.5 w-full sm:w-64">
-            <SearchIcon className="w-3.5 h-3.5 text-[#8C8C8C] mr-2 shrink-0" aria-hidden="true" />
+          <div className="flex items-center border border-[#37322F] bg-[#141312] px-3 py-1.5 w-full sm:w-64">
+            <SearchIcon className="w-3.5 h-3.5 text-[#908981] mr-2 shrink-0" aria-hidden="true" />
             <input
               type="text"
               value={needle}
               onChange={(e) => setNeedle(e.target.value)}
               placeholder="Filter genres…"
               aria-label="Filter genres by name"
-              className="w-full bg-transparent text-xs text-[#F5F5F5] placeholder:text-[#737373] focus:outline-none"
+              className="w-full bg-transparent text-xs text-[#F4F0E7] placeholder:text-[#7A746C] focus:outline-none"
             />
           </div>
 
@@ -151,14 +151,14 @@ export function GenresView() {
                 setFeaturedOnly(false);
                 setScope('all');
               }}
-              className="px-4 py-2 border border-[#F5F5F5] text-[#F5F5F5] text-xs font-semibold hover:bg-[#F5F5F5] hover:text-[#090909] cursor-pointer"
+              className="px-4 py-2 border border-[#F4F0E7] text-[#F4F0E7] text-xs font-semibold hover:bg-[#F4F0E7] hover:text-[#0C0B0A] cursor-pointer"
             >
               Clear filters
             </button>
           }
         />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#262626]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#2F2A26]">
           {visibleGenres.map((g) => (
             <GenreCard key={g.id} genre={g} count={countFor(g)} onOpen={() => openGenre(g.slug)} />
           ))}

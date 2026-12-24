@@ -118,9 +118,9 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
           role="dialog"
           aria-label="Playback queue"
         >
-          <div className="w-full sm:w-96 max-h-80 overflow-y-auto border border-[#3A3A3A] bg-[#0B0B0B] shadow-2xl">
-            <div className="sticky top-0 flex items-center justify-between px-4 py-2.5 border-b border-[#262626] bg-[#0B0B0B]">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-[#9E9E9E]">
+          <div className="w-full sm:w-96 max-h-80 overflow-y-auto border border-[#423D39] bg-[#100F0E] shadow-2xl">
+            <div className="sticky top-0 flex items-center justify-between px-4 py-2.5 border-b border-[#2F2A26] bg-[#100F0E]">
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[#A29B8F]">
                 Queue · {queue.length} track{queue.length === 1 ? '' : 's'}
                 {source ? ` · ${source}` : ''}
               </p>
@@ -130,7 +130,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
                   onClick={shuffleQueueNow}
                   disabled={queue.length < 2}
                   aria-label="Shuffle queue"
-                  className="p-1 text-[#A3A3A3] hover:text-[#F5F5F5] disabled:opacity-30 cursor-pointer"
+                  className="p-1 text-[#A7A094] hover:text-[#F4F0E7] disabled:opacity-30 cursor-pointer"
                 >
                   <Shuffle className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -139,7 +139,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
                   onClick={clearQueue}
                   disabled={queue.length === 0}
                   aria-label="Clear queue"
-                  className="p-1 text-[#A3A3A3] hover:text-[#F5F5F5] disabled:opacity-30 cursor-pointer"
+                  className="p-1 text-[#A7A094] hover:text-[#F4F0E7] disabled:opacity-30 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -147,7 +147,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
                   type="button"
                   onClick={() => setQueueOpen(false)}
                   aria-label="Close queue"
-                  className="p-1 text-[#A3A3A3] hover:text-[#F5F5F5] cursor-pointer"
+                  className="p-1 text-[#A7A094] hover:text-[#F4F0E7] cursor-pointer"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -159,11 +159,11 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
       )}
 
       {/* Bar */}
-      <div className="h-16 border-t border-[#262626] bg-[#0B0B0B]/97 backdrop-blur-sm">
+      <div className="h-16 border-t border-[#2F2A26] bg-[#100F0E]/97 backdrop-blur-sm">
         {/* Progress line (seekable for native audio) */}
-        <div className="relative h-[3px] w-full bg-[#1F1F1F] group">
+        <div className="relative h-[3px] w-full bg-[#242221] group">
           <div
-            className={`h-full ${timelineLive ? 'bg-[#F5F5F5]' : 'bg-[#525252]'}`}
+            className={`h-full ${timelineLive ? 'bg-[#E8C49A]' : 'bg-[#5B554F]'}`}
             style={{ width: `${progressPct}%` }}
           />
           {timelineLive && duration > 0 && (
@@ -176,7 +176,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
               onChange={(e) => seek(Number(e.target.value))}
               aria-label="Playback position"
               className="absolute left-0 right-0 top-0 w-full h-3 opacity-0 hover:opacity-100 focus:opacity-100 cursor-pointer"
-              style={{ accentColor: '#F5F5F5' }}
+              style={{ accentColor: '#E8C49A' }}
             />
           )}
         </div>
@@ -184,24 +184,24 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
         <div className="max-w-[1440px] mx-auto h-[61px] px-3 sm:px-6 flex items-center gap-3 sm:gap-4">
           {/* Track metadata */}
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="w-10 h-10 shrink-0 border border-[#262626] bg-[#141414] overflow-hidden flex items-center justify-center">
+            <div className="w-10 h-10 shrink-0 border border-[#2F2A26] bg-[#1A1817] overflow-hidden flex items-center justify-center">
               {currentTrack?.artworkUrl ? (
                 <img
                   src={currentTrack.artworkUrl}
                   alt=""
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover xerox-contrast"
+                  className="w-full h-full object-cover"
                 />
               ) : (
-                <Disc3 className="w-4 h-4 text-[#737373]" aria-hidden="true" />
+                <Disc3 className="w-4 h-4 text-[#7A746C]" aria-hidden="true" />
               )}
             </div>
             <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-semibold text-[#F5F5F5] truncate">
+              <p className="text-xs sm:text-sm font-semibold text-[#F4F0E7] truncate">
                 {currentTrack ? currentTrack.title : 'Global player ready'}
               </p>
               <p
-                className="text-[11px] text-[#9E9E9E] truncate flex items-center gap-1.5"
+                className="text-[11px] text-[#A29B8F] truncate flex items-center gap-1.5"
                 title={statusText}
               >
                 {status === 'loading' && (
@@ -212,7 +212,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
                 )}
                 <span className="truncate">{statusText}</span>
                 {demo && (
-                  <span className="font-mono text-[9px] uppercase tracking-widest border border-[#3A3A3A] px-1 shrink-0">
+                  <span className="font-mono text-[9px] uppercase tracking-widest border border-[#423D39] px-1 shrink-0">
                     Demo
                   </span>
                 )}
@@ -227,7 +227,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
               onClick={prev}
               disabled={queue.length === 0}
               aria-label="Previous track"
-              className="p-2 text-[#B3B3B3] hover:text-[#F5F5F5] disabled:opacity-30 cursor-pointer"
+              className="p-2 text-[#B6AFA2] hover:text-[#F4F0E7] disabled:opacity-30 cursor-pointer"
             >
               <SkipBack className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -236,7 +236,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
               onClick={togglePlay}
               disabled={!currentTrack}
               aria-label={isPlaying ? 'Pause' : 'Play'}
-              className="w-9 h-9 flex items-center justify-center bg-[#F5F5F5] text-[#090909] hover:bg-[#DFDFDF] disabled:opacity-30 transition-colors cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center bg-[#F4F0E7] text-[#0C0B0A] hover:bg-[#ECE6DB] disabled:opacity-30 transition-colors cursor-pointer"
             >
               {status === 'loading' ? (
                 <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -251,7 +251,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
               onClick={next}
               disabled={queue.length === 0}
               aria-label="Next track"
-              className="p-2 text-[#B3B3B3] hover:text-[#F5F5F5] disabled:opacity-30 cursor-pointer"
+              className="p-2 text-[#B6AFA2] hover:text-[#F4F0E7] disabled:opacity-30 cursor-pointer"
             >
               <SkipForward className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -259,7 +259,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
 
           {/* Time, volume, queue, favorite */}
           <div className="hidden md:flex items-center justify-end gap-2 flex-1">
-            <span className="font-mono text-xs text-[#9E9E9E] tabular-nums mr-1">
+            <span className="font-mono text-xs text-[#A29B8F] tabular-nums mr-1">
               {timelineLive && duration > 0
                 ? `${formatTime(elapsed)} / ${formatTime(duration)}`
                 : '--:-- / --:--'}
@@ -271,7 +271,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
               disabled={!timelineLive}
               aria-label={muted ? 'Unmute' : 'Mute'}
               title={timelineLive ? 'Mute' : 'Volume applies to native audio and official YouTube playback'}
-              className="p-2 text-[#9E9E9E] hover:text-[#F5F5F5] disabled:opacity-30 cursor-pointer"
+              className="p-2 text-[#A29B8F] hover:text-[#F4F0E7] disabled:opacity-30 cursor-pointer"
             >
               {muted || volume === 0 ? (
                 <VolumeX className="w-4 h-4" aria-hidden="true" />
@@ -300,10 +300,10 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
               onClick={onToggleFavorite}
               disabled={!currentTrack}
               aria-label={isFavorite ? 'Remove favorite' : 'Favorite track'}
-              className="p-2 text-[#9E9E9E] hover:text-[#F5F5F5] disabled:opacity-30 cursor-pointer"
+              className="p-2 text-[#A29B8F] hover:text-[#F4F0E7] disabled:opacity-30 cursor-pointer"
             >
               <Heart
-                className={`w-4 h-4 ${isFavorite ? 'fill-[#F5F5F5] text-[#F5F5F5]' : ''}`}
+                className={`w-4 h-4 ${isFavorite ? 'fill-[#F4F0E7] text-[#F4F0E7]' : ''}`}
                 aria-hidden="true"
               />
             </button>
@@ -314,7 +314,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
               aria-expanded={queueOpen}
               aria-label="Toggle playback queue"
               className={`p-2 transition-colors cursor-pointer ${
-                queueOpen ? 'text-[#F5F5F5]' : 'text-[#9E9E9E] hover:text-[#F5F5F5]'
+                queueOpen ? 'text-[#F4F0E7]' : 'text-[#A29B8F] hover:text-[#F4F0E7]'
               }`}
             >
               <ListMusic className="w-4 h-4" aria-hidden="true" />
@@ -326,7 +326,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
               disabled={!currentTrack}
               aria-label="Expand player"
               title="Full player"
-              className="p-2 text-[#9E9E9E] hover:text-[#F5F5F5] disabled:opacity-30 cursor-pointer"
+              className="p-2 text-[#A29B8F] hover:text-[#F4F0E7] disabled:opacity-30 cursor-pointer"
             >
               <ChevronUp className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -339,10 +339,10 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
               onClick={onToggleFavorite}
               disabled={!currentTrack}
               aria-label={isFavorite ? 'Remove favorite' : 'Favorite track'}
-              className="p-2 text-[#9E9E9E] hover:text-[#F5F5F5] disabled:opacity-30 cursor-pointer"
+              className="p-2 text-[#A29B8F] hover:text-[#F4F0E7] disabled:opacity-30 cursor-pointer"
             >
               <Heart
-                className={`w-4 h-4 ${isFavorite ? 'fill-[#F5F5F5] text-[#F5F5F5]' : ''}`}
+                className={`w-4 h-4 ${isFavorite ? 'fill-[#F4F0E7] text-[#F4F0E7]' : ''}`}
                 aria-hidden="true"
               />
             </button>
@@ -351,7 +351,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
               onClick={() => setQueueOpen((o) => !o)}
               aria-expanded={queueOpen}
               aria-label="Toggle playback queue"
-              className={`p-2 cursor-pointer ${queueOpen ? 'text-[#F5F5F5]' : 'text-[#9E9E9E]'}`}
+              className={`p-2 cursor-pointer ${queueOpen ? 'text-[#F4F0E7]' : 'text-[#A29B8F]'}`}
             >
               <ListMusic className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -360,7 +360,7 @@ export function GlobalPlayerBar({ isFavorite, onToggleFavorite }: GlobalPlayerBa
               onClick={() => setExpanded(true)}
               disabled={!currentTrack}
               aria-label="Expand player"
-              className="p-2 text-[#9E9E9E] hover:text-[#F5F5F5] disabled:opacity-30 cursor-pointer"
+              className="p-2 text-[#A29B8F] hover:text-[#F4F0E7] disabled:opacity-30 cursor-pointer"
             >
               <ChevronUp className="w-4 h-4" aria-hidden="true" />
             </button>

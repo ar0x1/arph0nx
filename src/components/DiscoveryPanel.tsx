@@ -173,7 +173,7 @@ export function DiscoveryPanel({
             }}
             disabled={discovery.loading}
             aria-label="Refresh discovery results"
-            className="p-2 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] hover:bg-[#121212] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait"
+            className="p-2 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] hover:bg-[#171615] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait"
           >
             <RefreshCw
               className={`w-4 h-4 ${discovery.loading ? 'animate-spin' : ''}`}
@@ -184,7 +184,7 @@ export function DiscoveryPanel({
       />
 
       {/* ── Controls ─────────────────────────────────────────────── */}
-      <div className="mt-4 border border-[#262626] bg-[#0D0D0D] p-3 sm:p-4 space-y-3">
+      <div className="mt-4 border border-[#2F2A26] bg-[#121111] p-3 sm:p-4 space-y-3">
         <div className="flex flex-col lg:flex-row gap-3">
           <div className="flex-1 min-w-0">
             <label className="sr-only" htmlFor="disc-search">
@@ -202,7 +202,7 @@ export function DiscoveryPanel({
                   }
                 }}
                 placeholder="Search by track title, artist, or keyword…"
-                className="flex-1 min-w-0 bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2.5 border-r-0 focus:outline-none focus:border-[#F5F5F5]"
+                className="flex-1 min-w-0 bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2.5 border-r-0 focus:outline-none focus:border-[#F4F0E7]"
               />
               <button
                 type="button"
@@ -210,7 +210,7 @@ export function DiscoveryPanel({
                   setArmed(true);
                   discovery.reload();
                 }}
-                className="px-4 py-2.5 bg-[#F5F5F5] text-[#090909] font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-white transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
+                className="px-4 py-2.5 bg-[#F4F0E7] text-[#0C0B0A] font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-white transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
               >
                 <SearchIcon className="w-3.5 h-3.5" aria-hidden="true" />
                 Search
@@ -227,8 +227,8 @@ export function DiscoveryPanel({
                 onClick={() => patchForm({ mode: m.key })}
                 className={`px-3 py-2 border font-mono text-[10px] uppercase tracking-widest transition-colors cursor-pointer ${
                   form.mode === m.key
-                    ? 'bg-[#F5F5F5] text-[#090909] border-[#F5F5F5]'
-                    : 'border-[#333333] text-[#B3B3B3] hover:border-[#F5F5F5] hover:text-[#F5F5F5]'
+                    ? 'bg-[#F4F0E7] text-[#0C0B0A] border-[#F4F0E7]'
+                    : 'border-[#3B3733] text-[#B6AFA2] hover:border-[#F4F0E7] hover:text-[#F4F0E7]'
                 }`}
               >
                 {m.label}
@@ -239,7 +239,7 @@ export function DiscoveryPanel({
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
           <label className="block space-y-1">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-[#737373]">
+            <span className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C]">
               Provider
             </span>
             <select
@@ -247,7 +247,7 @@ export function DiscoveryPanel({
               onChange={(e) =>
                 patchForm({ provider: e.target.value as 'all' | 'audius' | 'youtube' })
               }
-              className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-xs px-2 py-2"
+              className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-xs px-2 py-2"
             >
               <option value="all">All providers</option>
               <option value="audius">Audius</option>
@@ -256,13 +256,13 @@ export function DiscoveryPanel({
           </label>
 
           <label className="block space-y-1">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-[#737373]">
+            <span className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C]">
               Genre
             </span>
             <select
               value={form.genreSlug}
               onChange={(e) => patchForm({ genreSlug: e.target.value })}
-              className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-xs px-2 py-2"
+              className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-xs px-2 py-2"
             >
               <option value="">All genres</option>
               {app.genres.map((g) => (
@@ -274,13 +274,13 @@ export function DiscoveryPanel({
           </label>
 
           <label className="block space-y-1">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-[#737373]">
+            <span className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C]">
               Language
             </span>
             <select
               value={form.language}
               onChange={(e) => patchForm({ language: e.target.value })}
-              className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-xs px-2 py-2"
+              className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-xs px-2 py-2"
             >
               <option value="">All languages</option>
               {(SUPPORTED_LANGUAGES as readonly string[]).map((l) => (
@@ -292,13 +292,13 @@ export function DiscoveryPanel({
           </label>
 
           <label className="block space-y-1">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-[#737373]">
+            <span className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C]">
               Content type
             </span>
             <select
               value={form.contentType}
               onChange={(e) => patchForm({ contentType: e.target.value as ContentType | '' })}
-              className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-xs px-2 py-2"
+              className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-xs px-2 py-2"
             >
               <option value="">All types</option>
               {(Object.keys(CONTENT_TYPE_LABELS) as ContentType[]).map((ct) => (
@@ -310,26 +310,26 @@ export function DiscoveryPanel({
           </label>
 
           <label className="block space-y-1">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-[#737373]">
+            <span className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C]">
               From date
             </span>
             <input
               type="date"
               value={form.dateFrom}
               onChange={(e) => patchForm({ dateFrom: e.target.value })}
-              className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-xs px-2 py-2"
+              className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-xs px-2 py-2"
             />
           </label>
 
           <label className="block space-y-1">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-[#737373]">
+            <span className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C]">
               To date
             </span>
             <input
               type="date"
               value={form.dateTo}
               onChange={(e) => patchForm({ dateTo: e.target.value })}
-              className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-xs px-2 py-2"
+              className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-xs px-2 py-2"
             />
           </label>
         </div>
@@ -338,7 +338,7 @@ export function DiscoveryPanel({
           <div className="flex items-center gap-2">
             <label
               htmlFor="disc-limit"
-              className="font-mono text-[9px] uppercase tracking-widest text-[#737373]"
+              className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C]"
             >
               Results / provider
             </label>
@@ -351,7 +351,7 @@ export function DiscoveryPanel({
                 saveDiscoverySettings({ limitPerProvider: next });
                 setArmed(true);
               }}
-              className="bg-[#141414] border border-[#333333] text-[#F5F5F5] text-xs px-2 py-1.5"
+              className="bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-xs px-2 py-1.5"
             >
               {LIMIT_OPTIONS.map((n) => (
                 <option key={n} value={n}>
@@ -367,13 +367,13 @@ export function DiscoveryPanel({
                 setArmed(false);
                 setExtraItems([]);
               }}
-              className="px-2.5 py-1.5 border border-[#333333] text-[#B3B3B3] hover:text-[#F5F5F5] font-mono text-[9px] uppercase tracking-widest cursor-pointer"
+              className="px-2.5 py-1.5 border border-[#3B3733] text-[#B6AFA2] hover:text-[#F4F0E7] font-mono text-[9px] uppercase tracking-widest cursor-pointer"
             >
               Reset
             </button>
           </div>
 
-          <p className="font-mono text-[9px] uppercase tracking-widest text-[#737373]">
+          <p className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C]">
             YouTube quota today: {quota.used}/{quota.cap} units · debounced{' '}
             {settings.debounceMs}ms · cached 10 min
           </p>
@@ -398,7 +398,7 @@ export function DiscoveryPanel({
             </span>
           ))}
           {discovery.searchedAt ? (
-            <span className="px-2 py-1 border border-[#2E2E2E] text-[#737373] font-mono text-[9px] uppercase tracking-widest">
+            <span className="px-2 py-1 border border-[#35312E] text-[#7A746C] font-mono text-[9px] uppercase tracking-widest">
               {discovery.durationMs}ms
             </span>
           ) : null}
@@ -420,10 +420,10 @@ export function DiscoveryPanel({
         {!armed ? (
           <EmptyState
             message="Set filters, type a query, or pick a mode (Search / Latest / Trending) to search connected providers. Nothing is requested until you do — no quota is spent on page load."
-            className="border-[#262626]"
+            className="border-[#2F2A26]"
           />
         ) : discovery.loading && allItems.length === 0 ? (
-          <LoadingState message="Searching connected providers…" className="border-[#262626]" />
+          <LoadingState message="Searching connected providers…" className="border-[#2F2A26]" />
         ) : fatal ? (
           <ErrorState
             message={fatal}
@@ -434,17 +434,17 @@ export function DiscoveryPanel({
                   setArmed(true);
                   discovery.reload();
                 }}
-                className="shrink-0 px-3 py-1.5 border border-[#F5F5F5] bg-[#F5F5F5] text-[#090909] font-mono text-[10px] font-bold uppercase tracking-widest cursor-pointer"
+                className="shrink-0 px-3 py-1.5 border border-[#F4F0E7] bg-[#F4F0E7] text-[#0C0B0A] font-mono text-[10px] font-bold uppercase tracking-widest cursor-pointer"
               >
                 Retry
               </button>
             }
-            className="border-[#525252]"
+            className="border-[#5B554F]"
           />
         ) : allItems.length === 0 ? (
           <EmptyState
             message="No results matched these filters on the connected providers. Try broadening the query — filters use provider metadata, so language/date filters only match what providers report."
-            className="border-[#262626]"
+            className="border-[#2F2A26]"
           />
         ) : (
           <>
@@ -467,12 +467,12 @@ export function DiscoveryPanel({
                   type="button"
                   onClick={() => void loadMore()}
                   disabled={loadingMore}
-                  className="px-5 py-2.5 border border-[#404040] text-[#F5F5F5] text-xs font-semibold hover:border-[#F5F5F5] disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2.5 border border-[#48423F] text-[#F4F0E7] text-xs font-semibold hover:border-[#F4F0E7] disabled:opacity-50 cursor-pointer"
                 >
                   {loadingMore ? 'Loading…' : 'Load more (YouTube page)'}
                 </button>
               ) : (
-                <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
                   End of bounded results · Audius serves a single page per search
                 </p>
               )}

@@ -19,16 +19,16 @@ export function EmbedPreview({ track, onClose, label }: EmbedPreviewProps) {
 
   if (!videoId) {
     return (
-      <div className="border border-[#3A3A3A] bg-[#141414] p-4 text-xs text-[#B3B3B3]">
+      <div className="border border-[#423D39] bg-[#1A1817] p-4 text-xs text-[#B6AFA2]">
         No official embed is available for this entry.
       </div>
     );
   }
 
   return (
-    <div className="border border-[#3A3A3A] bg-[#0B0B0B]">
-      <div className="flex items-center justify-between gap-3 px-3 py-2 border-b border-[#262626]">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-[#9E9E9E] truncate">
+    <div className="border border-[#423D39] bg-[#100F0E]">
+      <div className="flex items-center justify-between gap-3 px-3 py-2 border-b border-[#2F2A26]">
+        <p className="font-mono text-[10px] uppercase tracking-widest text-[#A29B8F] truncate">
           {label ?? 'Official embed'} · {track.artistName}
         </p>
         {onClose && (
@@ -36,7 +36,7 @@ export function EmbedPreview({ track, onClose, label }: EmbedPreviewProps) {
             type="button"
             onClick={onClose}
             aria-label="Close embed preview"
-            className="p-1 text-[#A3A3A3] hover:text-[#F5F5F5] cursor-pointer"
+            className="p-1 text-[#A7A094] hover:text-[#F4F0E7] cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>

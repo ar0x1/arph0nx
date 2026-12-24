@@ -78,13 +78,13 @@ export function AddToPlaylistModal({
       aria-modal="true"
       aria-labelledby="add-to-playlist-title"
     >
-      <div className="w-full max-w-md border border-[#303030] bg-[#0F0F0F] p-6 max-h-[80vh] overflow-y-auto">
+      <div className="w-full max-w-md border border-[#37322F] bg-[#141312] p-6 max-h-[80vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4 mb-1">
           <div className="min-w-0">
-            <h2 id="add-to-playlist-title" className="text-lg font-bold text-[#F5F5F5] truncate">
+            <h2 id="add-to-playlist-title" className="text-lg font-bold text-[#F4F0E7] truncate">
               Save to playlist
             </h2>
-            <p className="text-xs text-[#9E9E9E] mt-1 truncate">
+            <p className="text-xs text-[#A29B8F] mt-1 truncate">
               {track.title} · {track.artistName}
             </p>
           </div>
@@ -92,21 +92,21 @@ export function AddToPlaylistModal({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="p-2 text-[#A3A3A3] hover:text-[#F5F5F5] cursor-pointer"
+            className="p-2 text-[#A7A094] hover:text-[#F4F0E7] cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         {error && (
-          <p className="mt-3 text-xs text-[#F5F5F5] border border-[#525252] bg-[#1A1A1A] p-3">
+          <p className="mt-3 text-xs text-[#F4F0E7] border border-[#5B554F] bg-[#201E1D] p-3">
             {error}
           </p>
         )}
 
-        <ul className="mt-4 divide-y divide-[#1F1F1F] border-t border-[#262626]">
+        <ul className="mt-4 divide-y divide-[#242221] border-t border-[#2F2A26]">
           {playlists.length === 0 && (
-            <li className="py-4 text-xs text-[#A3A3A3]">No playlists yet — create one below.</li>
+            <li className="py-4 text-xs text-[#A7A094]">No playlists yet — create one below.</li>
           )}
           {playlists.map((pl) => (
             <li key={pl.playlistId} className="py-2.5">
@@ -114,10 +114,10 @@ export function AddToPlaylistModal({
                 type="button"
                 disabled={busy}
                 onClick={() => void handleAdd(pl.playlistId, pl.title)}
-                className="w-full text-left px-1 py-1.5 hover:bg-[#141414] transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full text-left px-1 py-1.5 hover:bg-[#1A1817] transition-colors cursor-pointer disabled:opacity-50"
               >
-                <span className="text-sm font-semibold text-[#F5F5F5] block truncate">{pl.title}</span>
-                <span className="font-mono text-[10px] text-[#737373] uppercase">
+                <span className="text-sm font-semibold text-[#F4F0E7] block truncate">{pl.title}</span>
+                <span className="font-mono text-[10px] text-[#7A746C] uppercase">
                   {pl.visibility} · {pl.trackIds.length}/100 tracks
                 </span>
               </button>
@@ -125,8 +125,8 @@ export function AddToPlaylistModal({
           ))}
         </ul>
 
-        <form onSubmit={handleCreate} className="mt-5 border-t border-[#262626] pt-4 space-y-3">
-          <label htmlFor="addpl-title" className="block text-xs text-[#A3A3A3]">
+        <form onSubmit={handleCreate} className="mt-5 border-t border-[#2F2A26] pt-4 space-y-3">
+          <label htmlFor="addpl-title" className="block text-xs text-[#A7A094]">
             New playlist title
           </label>
           <div className="flex gap-2">
@@ -137,12 +137,12 @@ export function AddToPlaylistModal({
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="Late Night Drift"
-              className="flex-1 min-w-0 px-3 py-2 bg-[#090909] border border-[#303030] text-sm text-[#F5F5F5]"
+              className="flex-1 min-w-0 px-3 py-2 bg-[#0C0B0A] border border-[#37322F] text-sm text-[#F4F0E7]"
             />
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+              className="px-4 py-2 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] disabled:opacity-50 cursor-pointer whitespace-nowrap"
             >
               Create
             </button>

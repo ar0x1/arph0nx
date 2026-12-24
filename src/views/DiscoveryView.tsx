@@ -40,13 +40,13 @@ function ProviderCollection({
         title={title}
         subtitle={subtitle}
         meta={
-          <span className="px-1.5 py-0.5 border border-[#333333] uppercase">
+          <span className="px-1.5 py-0.5 border border-[#3B3733] uppercase">
             {sourceLabel}
           </span>
         }
       />
       {state.loading && state.items.length === 0 ? (
-        <LoadingState message={`Loading ${title}…`} className="border-[#262626]" />
+        <LoadingState message={`Loading ${title}…`} className="border-[#2F2A26]" />
       ) : state.error || (failed && state.items.length === 0) ? (
         <EmptyState
           message={
@@ -54,12 +54,12 @@ function ProviderCollection({
             state.warnings[0] ??
             'Provider unavailable for this collection — try the Discovery panel to retry.'
           }
-          className="border-[#262626]"
+          className="border-[#2F2A26]"
         />
       ) : state.items.length === 0 ? (
         <EmptyState
           message="No results right now — provider metadata for this collection is empty. Nothing is fabricated."
-          className="border-[#262626]"
+          className="border-[#2F2A26]"
         />
       ) : (
         <>
@@ -102,10 +102,10 @@ function CatalogueCollection({
       <SectionHeader
         title={title}
         subtitle={subtitle}
-        meta={<span className="px-1.5 py-0.5 border border-[#333333] uppercase">Catalogue</span>}
+        meta={<span className="px-1.5 py-0.5 border border-[#3B3733] uppercase">Catalogue</span>}
       />
       {tracks.length === 0 ? (
-        <EmptyState message={emptyMessage} className="border-[#262626]" />
+        <EmptyState message={emptyMessage} className="border-[#2F2A26]" />
       ) : (
         <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
           {tracks.map((track) => (
@@ -175,12 +175,12 @@ export function DiscoveryView() {
       />
 
       {/* ── Dynamic collections ───────────────────────────────────── */}
-      <div className="border-t border-[#1F1F1F] pt-10 space-y-12">
+      <div className="border-t border-[#242221] pt-10 space-y-12">
         <div>
-          <h2 className="text-lg font-bold tracking-tight text-[#F5F5F5]">
+          <h2 className="text-lg font-bold tracking-tight text-[#F4F0E7]">
             Dynamic collections
           </h2>
-          <p className="text-xs text-[#9E9E9E] mt-1 max-w-3xl">
+          <p className="text-xs text-[#A29B8F] mt-1 max-w-3xl">
             Live provider rows (badged <span className="font-mono">Audius</span> /{' '}
             <span className="font-mono">YouTube</span>) are external search results — not catalogue
             entries. Rows badged <span className="font-mono">Catalogue</span> are approved Firestore

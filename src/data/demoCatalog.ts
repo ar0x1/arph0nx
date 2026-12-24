@@ -13,7 +13,7 @@
  */
 
 import demoLoopUrl from '../assets/audio/demo_loop.wav';
-import artHero from '../assets/images/hero_phonk_xerox_1797757503088.jpg';
+import artHero from '../assets/images/hero_noir_prestige_20261224.jpg';
 import artAnime from '../assets/images/art_anime_edit_1797757502868.jpg';
 import artBrazil from '../assets/images/art_brazilian_phonk_1797757504148.jpg';
 import artDrift from '../assets/images/art_drift_phonk_1797757504590.jpg';

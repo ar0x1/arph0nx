@@ -101,7 +101,7 @@ export function ProviderSection({
             onClick={state.reload}
             disabled={state.loading}
             aria-label={`Refresh ${title}`}
-            className="p-2 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] hover:bg-[#121212] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait"
+            className="p-2 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] hover:bg-[#171615] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait"
           >
             <RefreshCw className={`w-4 h-4 ${state.loading ? 'animate-spin' : ''}`} aria-hidden="true" />
           </button>
@@ -109,7 +109,7 @@ export function ProviderSection({
       />
 
       {note ? (
-        <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373] mt-2">
+        <p className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C] mt-2">
           {note}
           {state.fromCache ? ' · cached result (no quota spent)' : ''}
         </p>
@@ -117,7 +117,7 @@ export function ProviderSection({
 
       <div className="mt-4">
         {state.loading && state.tracks.length === 0 ? (
-          <LoadingState message={`Loading ${badge.label} results…`} className="border-[#262626]" />
+          <LoadingState message={`Loading ${badge.label} results…`} className="border-[#2F2A26]" />
         ) : state.error ? (
           <ErrorState
             message={`${
@@ -131,12 +131,12 @@ export function ProviderSection({
               <button
                 type="button"
                 onClick={state.reload}
-                className="shrink-0 px-3 py-1.5 border border-[#F5F5F5] bg-[#F5F5F5] text-[#090909] font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-white transition-colors cursor-pointer"
+                className="shrink-0 px-3 py-1.5 border border-[#F4F0E7] bg-[#F4F0E7] text-[#0C0B0A] font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-white transition-colors cursor-pointer"
               >
                 Retry
               </button>
             }
-            className="border-[#525252]"
+            className="border-[#5B554F]"
           />
         ) : state.tracks.length === 0 ? (
           <EmptyState
@@ -145,12 +145,12 @@ export function ProviderSection({
               <button
                 type="button"
                 onClick={state.reload}
-                className="px-3 py-1.5 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] hover:bg-[#121212] font-mono text-[10px] uppercase tracking-widest transition-colors cursor-pointer"
+                className="px-3 py-1.5 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] hover:bg-[#171615] font-mono text-[10px] uppercase tracking-widest transition-colors cursor-pointer"
               >
                 Refresh
               </button>
             }
-            className="border-[#262626]"
+            className="border-[#2F2A26]"
           />
         ) : (
           <div className="grid gap-4 grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
@@ -161,16 +161,16 @@ export function ProviderSection({
               return (
                 <article
                   key={track.id}
-                  className="group relative border border-[#262626] bg-[#0C0C0C] hover:bg-[#121212] transition-colors flex flex-col"
+                  className="group relative border border-[#2F2A26] bg-[#111010] hover:bg-[#171615] transition-colors flex flex-col"
                 >
-                  <div className="relative aspect-square overflow-hidden bg-[#141414] border-b border-[#262626]">
+                  <div className="relative aspect-square overflow-hidden bg-[#1A1817] border-b border-[#2F2A26]">
                     {track.artworkUrl ? (
                       <img
                         src={track.artworkUrl}
                         alt=""
                         referrerPolicy="no-referrer"
                         loading="lazy"
-                        className="w-full h-full object-cover xerox-contrast"
+                        className="w-full h-full object-cover"
                         onError={(e) => {
                           (e.currentTarget as HTMLImageElement).style.display = 'none';
                         }}
@@ -183,7 +183,7 @@ export function ProviderSection({
                         {badge.label}
                       </span>
                       {needsReview ? (
-                        <span className="px-1.5 py-0.5 bg-[#F5B83D] text-[#090909] border border-[#F5B83D] font-mono text-[9px] font-bold uppercase tracking-widest">
+                        <span className="px-1.5 py-0.5 bg-[#F5B83D] text-[#0C0B0A] border border-[#F5B83D] font-mono text-[9px] font-bold uppercase tracking-widest">
                           Needs review
                         </span>
                       ) : null}
@@ -194,7 +194,7 @@ export function ProviderSection({
                       className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/45 transition-colors cursor-pointer"
                       aria-label={`Play ${track.title}`}
                     >
-                      <span className="w-12 h-12 flex items-center justify-center bg-[#F5F5F5] text-[#090909] opacity-0 group-hover:opacity-100 transition-opacity">
+                      <span className="w-12 h-12 flex items-center justify-center bg-[#F4F0E7] text-[#0C0B0A] opacity-0 group-hover:opacity-100 transition-opacity">
                         <Play className="w-5 h-5 ml-0.5" aria-hidden="true" />
                       </span>
                     </button>
@@ -202,7 +202,7 @@ export function ProviderSection({
                       href={track.originalSourceUrl}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="absolute bottom-2 right-2 p-1.5 bg-[#090909]/85 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
+                      className="absolute bottom-2 right-2 p-1.5 bg-[#0C0B0A]/85 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
                       aria-label={`Open original ${badge.label} source (new tab)`}
                     >
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -210,19 +210,19 @@ export function ProviderSection({
                   </div>
 
                   <div className="p-3 flex flex-col gap-1.5 flex-1">
-                    <h3 className="text-sm font-semibold text-[#F5F5F5] leading-snug line-clamp-2" title={track.title}>
+                    <h3 className="text-sm font-semibold text-[#F4F0E7] leading-snug line-clamp-2" title={track.title}>
                       {track.title}
                     </h3>
-                    <p className="text-xs text-[#9E9E9E] truncate" title={track.artistName}>
+                    <p className="text-xs text-[#A29B8F] truncate" title={track.artistName}>
                       {track.artistName}
                     </p>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] text-[#737373] uppercase tracking-wider truncate">
+                      <span className="font-mono text-[10px] text-[#7A746C] uppercase tracking-wider truncate">
                         {[formatDuration(track.durationSec), publishedYear(candidate?.publishedAt)]
                           .filter(Boolean)
                           .join(' · ') || track.primaryGenre}
                       </span>
-                      <span className="font-mono text-[9px] text-[#737373] uppercase tracking-widest shrink-0">
+                      <span className="font-mono text-[9px] text-[#7A746C] uppercase tracking-widest shrink-0">
                         {track.playbackMode === 'embed_video' ? 'Embed' : 'Source audio'}
                       </span>
                     </div>
@@ -231,12 +231,12 @@ export function ProviderSection({
                         type="button"
                         onClick={() => handleImport(index)}
                         disabled={isImported}
-                        className="mt-1 w-full px-3 py-2 bg-[#F5F5F5] text-[#090909] font-mono text-[10px] font-bold uppercase tracking-widest border border-[#F5F5F5] hover:bg-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="mt-1 w-full px-3 py-2 bg-[#F4F0E7] text-[#0C0B0A] font-mono text-[10px] font-bold uppercase tracking-widest border border-[#F4F0E7] hover:bg-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {isImported ? 'Saved ✓' : 'Review & import'}
                       </button>
                     ) : (
-                      <span className="mt-1 font-mono text-[9px] text-[#737373] uppercase tracking-widest">
+                      <span className="mt-1 font-mono text-[9px] text-[#7A746C] uppercase tracking-widest">
                         Not in catalogue · play from source
                       </span>
                     )}

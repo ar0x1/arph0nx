@@ -52,11 +52,11 @@ type SrcState =
 
 function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-3 py-1.5 border-b border-[#1F1F1F] last:border-b-0">
-      <dt className="font-mono text-[10px] uppercase tracking-widest text-[#737373] sm:w-36 shrink-0">
+    <div className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-3 py-1.5 border-b border-[#242221] last:border-b-0">
+      <dt className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C] sm:w-36 shrink-0">
         {label}
       </dt>
-      <dd className="text-xs text-[#D4D4D4] break-words min-w-0">{value}</dd>
+      <dd className="text-xs text-[#D8D1C4] break-words min-w-0">{value}</dd>
     </div>
   );
 }
@@ -192,10 +192,10 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
     <span
       className={`px-2 py-0.5 border font-mono text-[9px] uppercase tracking-widest ${
         active
-          ? 'border-[#F5F5F5] bg-[#F5F5F5] text-[#090909]'
+          ? 'border-[#F4F0E7] bg-[#F4F0E7] text-[#0C0B0A]'
           : done
             ? 'border-[#3ECF6A] text-[#8FE0AC]'
-            : 'border-[#333333] text-[#737373]'
+            : 'border-[#3B3733] text-[#7A746C]'
       }`}
     >
       {n}. {label}
@@ -210,13 +210,13 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
       aria-modal="true"
       aria-label="Import discovery result to catalogue"
     >
-      <div className="bg-[#0C0C0C] border border-[#333333] w-full max-w-2xl max-h-[92vh] overflow-y-auto">
-        <div className="sticky top-0 bg-[#0C0C0C] border-b border-[#262626] px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
+      <div className="bg-[#111010] border border-[#3B3733] w-full max-w-2xl max-h-[92vh] overflow-y-auto">
+        <div className="sticky top-0 bg-[#111010] border-b border-[#2F2A26] px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+            <p className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
               Import to pending catalogue · {item.providerLabel}
             </p>
-            <p className="text-sm font-semibold text-[#F5F5F5] truncate mt-0.5" title={track.title}>
+            <p className="text-sm font-semibold text-[#F4F0E7] truncate mt-0.5" title={track.title}>
               {track.title}
             </p>
           </div>
@@ -224,13 +224,13 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
             type="button"
             onClick={onClose}
             aria-label="Close import wizard"
-            className="p-1.5 border border-[#333333] text-[#B3B3B3] hover:text-[#F5F5F5] cursor-pointer shrink-0"
+            className="p-1.5 border border-[#3B3733] text-[#B6AFA2] hover:text-[#F4F0E7] cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="px-4 sm:px-5 py-3 flex flex-wrap gap-1.5 border-b border-[#1F1F1F]">
+        <div className="px-4 sm:px-5 py-3 flex flex-wrap gap-1.5 border-b border-[#242221]">
           {stepBadge(3, 'Review', page === 'review', page !== 'review')}
           {stepBadge(4, 'Duplicates', page === 'review' && dup.phase !== 'idle', page !== 'review')}
           {stepBadge(5, 'Source', page === 'review' && src.phase !== 'idle', page !== 'review')}
@@ -250,7 +250,7 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
                     href={track.originalSourceUrl}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="underline underline-offset-2 text-[#9ECBFF] hover:text-[#F5F5F5] break-all"
+                    className="underline underline-offset-2 text-[#9ECBFF] hover:text-[#F4F0E7] break-all"
                   >
                     {track.originalSourceUrl}
                   </a>
@@ -286,7 +286,7 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
                   <span>
                     <strong className="uppercase">{item.contentVerdict}</strong>
                     {item.contentReasons.length > 0 ? ` — ${item.contentReasons.join('; ')}` : ''}
-                    <span className="block text-[11px] text-[#737373] mt-0.5">
+                    <span className="block text-[11px] text-[#7A746C] mt-0.5">
                       Deterministic keyword rules only — a human approval step always follows.
                     </span>
                   </span>
@@ -295,16 +295,16 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
             </dl>
 
             {/* Step 4 — duplicates */}
-            <div className="border border-[#262626] bg-[#0E0E0E] p-3 space-y-2">
+            <div className="border border-[#2F2A26] bg-[#131211] p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
                   Step 4 · Duplicate check
                 </p>
                 <button
                   type="button"
                   onClick={() => void runDuplicateCheck()}
                   disabled={dup.phase === 'checking'}
-                  className="px-3 py-1.5 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] hover:bg-[#121212] font-mono text-[10px] uppercase tracking-widest cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] hover:bg-[#171615] font-mono text-[10px] uppercase tracking-widest cursor-pointer disabled:opacity-50"
                 >
                   {dup.phase === 'checking' ? 'Checking…' : 'Check duplicates'}
                 </button>
@@ -329,12 +329,12 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
                   </p>
                   <ul className="space-y-1">
                     {dup.matches.map((m) => (
-                      <li key={m.trackId} className="text-[11px] text-[#D4D4D4] font-mono">
+                      <li key={m.trackId} className="text-[11px] text-[#D8D1C4] font-mono">
                         {m.trackId} · {m.sourceProvider}:{m.externalProviderId} — {m.title}
                       </li>
                     ))}
                   </ul>
-                  <label className="flex items-start gap-2 text-xs text-[#D4D4D4] cursor-pointer">
+                  <label className="flex items-start gap-2 text-xs text-[#D8D1C4] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={confirmedPossible}
@@ -348,16 +348,16 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
             </div>
 
             {/* Step 5 — source verification */}
-            <div className="border border-[#262626] bg-[#0E0E0E] p-3 space-y-2">
+            <div className="border border-[#2F2A26] bg-[#131211] p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
                   Step 5 · Source & playback eligibility
                 </p>
                 <button
                   type="button"
                   onClick={() => void runSourceCheck()}
                   disabled={src.phase === 'checking'}
-                  className="px-3 py-1.5 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] hover:bg-[#121212] font-mono text-[10px] uppercase tracking-widest cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] hover:bg-[#171615] font-mono text-[10px] uppercase tracking-widest cursor-pointer disabled:opacity-50"
                 >
                   {src.phase === 'checking' ? 'Verifying…' : 'Verify source'}
                 </button>
@@ -366,7 +366,7 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
               {src.phase === 'warn' ? <p className="text-xs text-[#F0C28F]">⚠ {src.detail}</p> : null}
               {src.phase === 'fail' ? <p className="text-xs text-[#FF9C9C]">✕ {src.detail}</p> : null}
               {src.phase === 'idle' ? (
-                <p className="text-xs text-[#737373]">
+                <p className="text-xs text-[#7A746C]">
                   Checks that the provider still returns this item and that its playback mode is
                   eligible under the rights gate.
                 </p>
@@ -377,7 +377,7 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] font-mono text-[10px] uppercase tracking-widest cursor-pointer"
+                className="px-4 py-2 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] font-mono text-[10px] uppercase tracking-widest cursor-pointer"
               >
                 Cancel
               </button>
@@ -385,13 +385,13 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
                 type="button"
                 onClick={() => setPage('assign')}
                 disabled={!canProceed}
-                className="px-5 py-2.5 bg-[#F5F5F5] text-[#090909] font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-5 py-2.5 bg-[#F4F0E7] text-[#0C0B0A] font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Continue to assignment
               </button>
             </div>
             {!canProceed && dup.phase !== 'idle' && src.phase !== 'idle' ? (
-              <p className="text-[11px] text-[#737373]">
+              <p className="text-[11px] text-[#7A746C]">
                 Complete both checks (and confirm any possible duplicates) to continue. Exact
                 duplicates and failed source checks cannot be imported.
               </p>
@@ -403,13 +403,13 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
           <div className="px-4 sm:px-5 py-4 space-y-4">
             <div className="space-y-3">
               <label className="block space-y-1">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
                   Primary genre *
                 </span>
                 <select
                   value={primaryGenre}
                   onChange={(e) => setPrimaryGenre(e.target.value)}
-                  className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                  className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
                 >
                   {app.genres.length === 0 ? <option value="">Loading genres…</option> : null}
                   {app.genres.map((g) => (
@@ -424,13 +424,13 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
               </label>
 
               <label className="block space-y-1">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
                   Language *
                 </span>
                 <select
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
-                  className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                  className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
                 >
                   {(SUPPORTED_LANGUAGES as readonly string[]).map((l) => (
                     <option key={l} value={l}>
@@ -444,19 +444,19 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
               </label>
 
               <label className="block space-y-1">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
                   Tags (comma-separated)
                 </span>
                 <input
                   value={tagsInput}
                   onChange={(e) => setTagsInput(e.target.value)}
                   placeholder="phonk, drift, hindi"
-                  className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                  className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
                 />
               </label>
 
-              <p className="text-[11px] text-[#737373] leading-relaxed">
-                This creates a <span className="font-mono text-[#B3B3B3]">pending</span> catalogue
+              <p className="text-[11px] text-[#7A746C] leading-relaxed">
+                This creates a <span className="font-mono text-[#B6AFA2]">pending</span> catalogue
                 entry attributed to you. It will not appear publicly until you approve it in Admin
                 → Submissions (enforced by Firestore Security Rules, not the UI).
               </p>
@@ -468,7 +468,7 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
               <button
                 type="button"
                 onClick={() => setPage('review')}
-                className="px-4 py-2 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] font-mono text-[10px] uppercase tracking-widest cursor-pointer"
+                className="px-4 py-2 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] font-mono text-[10px] uppercase tracking-widest cursor-pointer"
               >
                 Back to review
               </button>
@@ -476,7 +476,7 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
                 type="button"
                 onClick={() => void submit()}
                 disabled={submitting || !primaryGenre || !language}
-                className="px-5 py-2.5 bg-[#F5F5F5] text-[#090909] font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-5 py-2.5 bg-[#F4F0E7] text-[#0C0B0A] font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {submitting ? 'Saving…' : 'Submit to pending catalogue'}
               </button>
@@ -490,7 +490,7 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
               ✓ Saved as pending catalogue entry{' '}
               <span className="font-mono">{created.id}</span>
             </p>
-            <p className="text-xs text-[#9E9E9E] max-w-md mx-auto">
+            <p className="text-xs text-[#A29B8F] max-w-md mx-auto">
               Review and approve or reject it in Admin → Submissions. Only approved entries appear
               in the public catalogue.
             </p>
@@ -501,14 +501,14 @@ export function ImportWizardModal({ item, onClose, onImported }: ImportWizardMod
                   onClose();
                   app.navigate('admin');
                 }}
-                className="px-4 py-2 bg-[#F5F5F5] text-[#090909] font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-white cursor-pointer"
+                className="px-4 py-2 bg-[#F4F0E7] text-[#0C0B0A] font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-white cursor-pointer"
               >
                 Open admin console
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] font-mono text-[10px] uppercase tracking-widest cursor-pointer"
+                className="px-4 py-2 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] font-mono text-[10px] uppercase tracking-widest cursor-pointer"
               >
                 Back to discovery
               </button>

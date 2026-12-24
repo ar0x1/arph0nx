@@ -15,14 +15,14 @@ export function Sidebar({ view, onNavigate, isAdmin }: SidebarProps) {
 
   return (
     <aside
-      className="hidden lg:flex fixed left-0 top-0 bottom-0 w-52 z-40 flex-col border-r border-[#1E1E1E] bg-[#0B0B0B]"
+      className="hidden lg:flex fixed left-0 top-0 bottom-0 w-52 z-40 flex-col border-r border-[#1E1E1E] bg-[#100F0E]"
       aria-label="Primary sidebar navigation"
     >
       <div className="h-16 flex items-center px-5 border-b border-[#1E1E1E]">
         <button
           type="button"
           onClick={() => onNavigate('discover')}
-          className="font-display text-xl font-extrabold tracking-tight text-[#F5F5F5] cursor-pointer"
+          className="font-display text-xl font-extrabold tracking-tight text-[#F4F0E7] cursor-pointer"
         >
           arph0nx
         </button>
@@ -40,8 +40,8 @@ export function Sidebar({ view, onNavigate, isAdmin }: SidebarProps) {
               aria-current={active ? 'page' : undefined}
               className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer border-l-2 ${
                 active
-                  ? 'border-l-[#F5F5F5] bg-[#141414] text-[#F5F5F5]'
-                  : 'border-l-transparent text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-[#101010]'
+                  ? 'border-l-[#F4F0E7] bg-[#1A1817] text-[#F4F0E7]'
+                  : 'border-l-transparent text-[#A7A094] hover:text-[#F4F0E7] hover:bg-[#151413]'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -52,8 +52,8 @@ export function Sidebar({ view, onNavigate, isAdmin }: SidebarProps) {
       </nav>
 
       <div className="px-5 py-4 border-t border-[#1E1E1E] space-y-1">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">Developer</p>
-        <p className="text-xs text-[#B3B3B3]">ar0x · A universe of music.</p>
+        <p className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">Developer</p>
+        <p className="text-xs text-[#B6AFA2]">ar0x · A universe of music.</p>
       </div>
     </aside>
   );

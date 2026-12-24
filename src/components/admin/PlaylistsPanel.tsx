@@ -167,8 +167,8 @@ export function PlaylistsPanel({ notify }: Props) {
             onClick={() => setFilter(f)}
             className={`px-3 py-1.5 text-[10px] font-mono uppercase tracking-widest cursor-pointer ${
               filter === f
-                ? 'bg-[#F5F5F5] text-[#090909]'
-                : 'border border-[#333333] text-[#A3A3A3] hover:text-[#F5F5F5]'
+                ? 'bg-[#F4F0E7] text-[#0C0B0A]'
+                : 'border border-[#3B3733] text-[#A7A094] hover:text-[#F4F0E7]'
             }`}
           >
             {f}
@@ -179,28 +179,28 @@ export function PlaylistsPanel({ notify }: Props) {
       {visible.length === 0 ? (
         <EmptyState message="No playlists match this filter." />
       ) : (
-        <div className="border-t border-[#262626] divide-y divide-[#1F1F1F]">
+        <div className="border-t border-[#2F2A26] divide-y divide-[#242221]">
           {visible.map((p) => {
             const isDraft = archiveDraft?.id === p.playlistId;
             return (
               <div key={p.playlistId} className="py-3.5 px-1 space-y-2">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 space-y-0.5">
-                    <p className="text-sm font-semibold text-[#F5F5F5]">
+                    <p className="text-sm font-semibold text-[#F4F0E7]">
                       {p.title}
                       {p.isFeatured && (
-                        <span className="font-mono text-[9px] uppercase tracking-widest border border-[#333333] px-1 ml-1.5">
+                        <span className="font-mono text-[9px] uppercase tracking-widest border border-[#3B3733] px-1 ml-1.5">
                           featured
                         </span>
                       )}
-                      <span className="font-mono text-[9px] uppercase tracking-widest border border-[#333333] px-1 ml-1.5 text-[#A3A3A3]">
+                      <span className="font-mono text-[9px] uppercase tracking-widest border border-[#3B3733] px-1 ml-1.5 text-[#A7A094]">
                         {p.visibility}
                       </span>
                     </p>
-                    <p className="text-[11px] text-[#9E9E9E] truncate max-w-xl">
+                    <p className="text-[11px] text-[#A29B8F] truncate max-w-xl">
                       {p.description || 'No description.'}
                     </p>
-                    <p className="font-mono text-[10px] text-[#737373]">
+                    <p className="font-mono text-[10px] text-[#7A746C]">
                       {p.playlistId} · {p.trackIds.length} tracks · owner{' '}
                       {p.userId.slice(0, 12)}…
                     </p>
@@ -214,8 +214,8 @@ export function PlaylistsPanel({ notify }: Props) {
                       title={p.isFeatured ? 'Unfeature' : 'Feature on Discover'}
                       className={`px-2.5 py-1 border text-[10px] font-mono uppercase tracking-wider cursor-pointer disabled:opacity-40 flex items-center gap-1 ${
                         p.isFeatured
-                          ? 'border-[#F5F5F5] text-[#F5F5F5]'
-                          : 'border-[#333333] text-[#B3B3B3] hover:border-[#F5F5F5]'
+                          ? 'border-[#F4F0E7] text-[#F4F0E7]'
+                          : 'border-[#3B3733] text-[#B6AFA2] hover:border-[#F4F0E7]'
                       }`}
                     >
                       <Star className="w-3 h-3" aria-hidden="true" />
@@ -227,7 +227,7 @@ export function PlaylistsPanel({ notify }: Props) {
                       onClick={() =>
                         setEdit({ playlist: p, title: p.title, description: p.description })
                       }
-                      className="px-2.5 py-1 border border-[#333333] text-[10px] font-mono uppercase tracking-wider text-[#B3B3B3] hover:border-[#F5F5F5] cursor-pointer disabled:opacity-40"
+                      className="px-2.5 py-1 border border-[#3B3733] text-[10px] font-mono uppercase tracking-wider text-[#B6AFA2] hover:border-[#F4F0E7] cursor-pointer disabled:opacity-40"
                     >
                       Edit
                     </button>
@@ -249,9 +249,9 @@ export function PlaylistsPanel({ notify }: Props) {
                 </div>
 
                 {isDraft && archiveDraft && (
-                  <div className="border border-[#404040] bg-[#141414] p-3 space-y-2">
+                  <div className="border border-[#48423F] bg-[#1A1817] p-3 space-y-2">
                     <label className="block space-y-1">
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
                         Moderation reason for archiving (required — audit-logged)
                       </span>
                       <textarea
@@ -261,7 +261,7 @@ export function PlaylistsPanel({ notify }: Props) {
                           setArchiveDraft({ ...archiveDraft, reason: e.target.value })
                         }
                         placeholder="e.g. Inappropriate content for the platform — music-only policy violation."
-                        className="w-full bg-[#090909] border border-[#303030] text-sm text-[#F5F5F5] px-3 py-2"
+                        className="w-full bg-[#0C0B0A] border border-[#37322F] text-sm text-[#F4F0E7] px-3 py-2"
                       />
                     </label>
                     <div className="flex gap-2">
@@ -269,14 +269,14 @@ export function PlaylistsPanel({ notify }: Props) {
                         type="button"
                         disabled={busy || archiveDraft.reason.trim().length < 4}
                         onClick={() => void runArchive(p, archiveDraft.reason)}
-                        className="px-4 py-1.5 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+                        className="px-4 py-1.5 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] disabled:opacity-50 cursor-pointer"
                       >
                         Confirm archive
                       </button>
                       <button
                         type="button"
                         onClick={() => setArchiveDraft(null)}
-                        className="px-3 py-1.5 border border-[#3A3A3A] text-[#B3B3B3] text-xs cursor-pointer"
+                        className="px-3 py-1.5 border border-[#423D39] text-[#B6AFA2] text-xs cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -297,42 +297,42 @@ export function PlaylistsPanel({ notify }: Props) {
           aria-modal="true"
           aria-label="Edit playlist"
         >
-          <div className="bg-[#0C0C0C] border border-[#333333] w-full max-w-lg p-4 space-y-3">
+          <div className="bg-[#111010] border border-[#3B3733] w-full max-w-lg p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
                 Edit playlist · {edit.playlist.playlistId}
               </p>
               <button
                 type="button"
                 onClick={() => setEdit(null)}
                 aria-label="Close editor"
-                className="p-1.5 border border-[#333333] text-[#B3B3B3] hover:text-[#F5F5F5] cursor-pointer"
+                className="p-1.5 border border-[#3B3733] text-[#B6AFA2] hover:text-[#F4F0E7] cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
             <label className="block space-y-1">
-              <span className="font-mono text-[10px] text-[#737373]">Title</span>
+              <span className="font-mono text-[10px] text-[#7A746C]">Title</span>
               <input
                 value={edit.title}
                 onChange={(e) => setEdit({ ...edit, title: e.target.value })}
-                className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
               />
             </label>
             <label className="block space-y-1">
-              <span className="font-mono text-[10px] text-[#737373]">Description</span>
+              <span className="font-mono text-[10px] text-[#7A746C]">Description</span>
               <textarea
                 rows={3}
                 value={edit.description}
                 onChange={(e) => setEdit({ ...edit, description: e.target.value })}
-                className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
               />
             </label>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setEdit(null)}
-                className="px-4 py-2 border border-[#3A3A3A] text-[#B3B3B3] text-xs cursor-pointer"
+                className="px-4 py-2 border border-[#423D39] text-[#B6AFA2] text-xs cursor-pointer"
               >
                 Cancel
               </button>
@@ -340,7 +340,7 @@ export function PlaylistsPanel({ notify }: Props) {
                 type="button"
                 disabled={busy || !edit.title.trim()}
                 onClick={() => void saveEdit()}
-                className="px-4 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] disabled:opacity-50 cursor-pointer"
               >
                 Save
               </button>

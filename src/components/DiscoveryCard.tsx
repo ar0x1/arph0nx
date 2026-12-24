@@ -49,15 +49,15 @@ export function DiscoveryCard({
     track.playbackMode === 'native_audio' || track.playbackMode === 'embed_video';
 
   return (
-    <article className="group relative border border-[#262626] bg-[#0C0C0C] hover:bg-[#121212] transition-colors flex flex-col">
-      <div className="relative aspect-square overflow-hidden bg-[#141414] border-b border-[#262626]">
+    <article className="group relative border border-[#2F2A26] bg-[#111010] hover:bg-[#171615] transition-colors flex flex-col">
+      <div className="relative aspect-square overflow-hidden bg-[#1A1817] border-b border-[#2F2A26]">
         {track.artworkUrl ? (
           <img
             src={track.artworkUrl}
             alt=""
             referrerPolicy="no-referrer"
             loading="lazy"
-            className="w-full h-full object-cover xerox-contrast"
+            className="w-full h-full object-cover"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).style.display = 'none';
             }}
@@ -73,17 +73,17 @@ export function DiscoveryCard({
             {item.providerLabel}
           </span>
           {item.contentVerdict === 'uncertain' ? (
-            <span className="px-1.5 py-0.5 bg-[#F5B83D] text-[#090909] border border-[#F5B83D] font-mono text-[9px] font-bold uppercase tracking-widest">
+            <span className="px-1.5 py-0.5 bg-[#F5B83D] text-[#0C0B0A] border border-[#F5B83D] font-mono text-[9px] font-bold uppercase tracking-widest">
               Needs review
             </span>
           ) : null}
           {item.catalogueMatches.length > 0 ? (
-            <span className="px-1.5 py-0.5 bg-[#F5F5F5] text-[#090909] border border-[#F5F5F5] font-mono text-[9px] font-bold uppercase tracking-widest">
+            <span className="px-1.5 py-0.5 bg-[#F4F0E7] text-[#0C0B0A] border border-[#F4F0E7] font-mono text-[9px] font-bold uppercase tracking-widest">
               Possible duplicate
             </span>
           ) : null}
           {item.crossProviderDuplicate ? (
-            <span className="px-1.5 py-0.5 bg-[#090909]/85 text-[#F5F5F5] border border-[#F5F5F5] font-mono text-[9px] font-bold uppercase tracking-widest">
+            <span className="px-1.5 py-0.5 bg-[#0C0B0A]/85 text-[#F4F0E7] border border-[#F4F0E7] font-mono text-[9px] font-bold uppercase tracking-widest">
               Same title elsewhere
             </span>
           ) : null}
@@ -101,7 +101,7 @@ export function DiscoveryCard({
             className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/45 transition-colors cursor-pointer"
             aria-label={`Play ${track.title}`}
           >
-            <span className="w-12 h-12 flex items-center justify-center bg-[#F5F5F5] text-[#090909] opacity-0 group-hover:opacity-100 transition-opacity">
+            <span className="w-12 h-12 flex items-center justify-center bg-[#F4F0E7] text-[#0C0B0A] opacity-0 group-hover:opacity-100 transition-opacity">
               <Play className="w-5 h-5 ml-0.5" aria-hidden="true" />
             </span>
           </button>
@@ -111,7 +111,7 @@ export function DiscoveryCard({
           href={track.originalSourceUrl}
           target="_blank"
           rel="noreferrer noopener"
-          className="absolute bottom-2 right-2 p-1.5 bg-[#090909]/85 border border-[#3A3A3A] text-[#B3B3B3] hover:text-[#F5F5F5] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
+          className="absolute bottom-2 right-2 p-1.5 bg-[#0C0B0A]/85 border border-[#423D39] text-[#B6AFA2] hover:text-[#F4F0E7] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
           aria-label={`Open original ${item.providerLabel} source (new tab)`}
         >
           <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -120,12 +120,12 @@ export function DiscoveryCard({
 
       <div className="p-3 flex flex-col gap-1.5 flex-1">
         <h3
-          className="text-sm font-semibold text-[#F5F5F5] leading-snug line-clamp-2"
+          className="text-sm font-semibold text-[#F4F0E7] leading-snug line-clamp-2"
           title={track.title}
         >
           {track.title}
         </h3>
-        <p className="text-xs text-[#9E9E9E] truncate" title={track.artistName}>
+        <p className="text-xs text-[#A29B8F] truncate" title={track.artistName}>
           {track.artistName}
         </p>
 
@@ -133,18 +133,18 @@ export function DiscoveryCard({
           {track.genres.slice(0, 2).map((g) => (
             <span
               key={g}
-              className="px-1.5 py-0.5 border border-[#2E2E2E] text-[9px] font-mono uppercase tracking-wider text-[#B3B3B3]"
+              className="px-1.5 py-0.5 border border-[#35312E] text-[9px] font-mono uppercase tracking-wider text-[#B6AFA2]"
             >
               {g}
             </span>
           ))}
-          <span className="px-1.5 py-0.5 border border-[#2E2E2E] text-[9px] font-mono uppercase tracking-wider text-[#B3B3B3]">
+          <span className="px-1.5 py-0.5 border border-[#35312E] text-[9px] font-mono uppercase tracking-wider text-[#B6AFA2]">
             {track.language}
           </span>
         </div>
 
         <div className="flex items-center justify-between gap-2 pt-0.5">
-          <span className="font-mono text-[10px] text-[#737373] uppercase tracking-wider truncate">
+          <span className="font-mono text-[10px] text-[#7A746C] uppercase tracking-wider truncate">
             {[AVAILABILITY_LABEL[item.availability], formatDate(candidate.publishedAt)]
               .filter(Boolean)
               .join(' · ')}
@@ -156,12 +156,12 @@ export function DiscoveryCard({
             type="button"
             onClick={() => onImport(item)}
             disabled={importing}
-            className="mt-1 w-full px-3 py-2 bg-[#F5F5F5] text-[#090909] font-mono text-[10px] font-bold uppercase tracking-widest border border-[#F5F5F5] hover:bg-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="mt-1 w-full px-3 py-2 bg-[#F4F0E7] text-[#0C0B0A] font-mono text-[10px] font-bold uppercase tracking-widest border border-[#F4F0E7] hover:bg-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Review & import to catalogue
           </button>
         ) : (
-          <span className="mt-1 font-mono text-[9px] text-[#737373] uppercase tracking-widest">
+          <span className="mt-1 font-mono text-[9px] text-[#7A746C] uppercase tracking-widest">
             External result · not in catalogue
           </span>
         )}

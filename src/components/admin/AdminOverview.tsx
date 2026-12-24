@@ -13,12 +13,12 @@ interface Props {
 
 function StatCard({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="border border-[#262626] bg-[#0F0F0F] p-4">
-      <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">{label}</p>
-      <p className="text-2xl font-extrabold text-[#F5F5F5] font-display tabular-nums mt-1">
+    <div className="border border-[#2F2A26] bg-[#141312] p-4">
+      <p className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">{label}</p>
+      <p className="text-2xl font-extrabold text-[#F4F0E7] font-display tabular-nums mt-1">
         {value}
       </p>
-      {hint && <p className="text-[11px] text-[#9E9E9E] mt-1">{hint}</p>}
+      {hint && <p className="text-[11px] text-[#A29B8F] mt-1">{hint}</p>}
     </div>
   );
 }
@@ -90,7 +90,7 @@ export function AdminOverview({ notify }: Props) {
             type="button"
             onClick={() => void load()}
             disabled={loading}
-            className="px-3 py-1.5 border border-[#3A3A3A] text-[10px] font-mono uppercase tracking-widest text-[#B3B3B3] hover:text-[#F5F5F5] hover:border-[#F5F5F5] disabled:opacity-50 cursor-pointer"
+            className="px-3 py-1.5 border border-[#423D39] text-[10px] font-mono uppercase tracking-widest text-[#B6AFA2] hover:text-[#F4F0E7] hover:border-[#F4F0E7] disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Refreshing…' : 'Refresh'}
           </button>
@@ -130,14 +130,14 @@ export function AdminOverview({ notify }: Props) {
 
       <div className="space-y-3">
         <SectionHeader as="h3" title="Provider connection status" subtitle="Live adapter registry — config presence is never claimed as a connection." />
-        <div className="border-t border-[#262626] divide-y divide-[#1F1F1F]">
+        <div className="border-t border-[#2F2A26] divide-y divide-[#242221]">
           {PROVIDER_ADAPTER_REGISTRY.map((p) => (
             <div key={p.id} className="py-3 px-1 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#F5F5F5]">{p.displayName}</p>
-                <p className="text-[11px] text-[#9E9E9E] truncate">{p.notes}</p>
+                <p className="text-sm font-semibold text-[#F4F0E7]">{p.displayName}</p>
+                <p className="text-[11px] text-[#A29B8F] truncate">{p.notes}</p>
               </div>
-              <span className="font-mono text-[11px] text-[#B3B3B3] shrink-0">{p.status}</span>
+              <span className="font-mono text-[11px] text-[#B6AFA2] shrink-0">{p.status}</span>
             </div>
           ))}
         </div>
@@ -153,23 +153,23 @@ export function AdminOverview({ notify }: Props) {
         {activity.length === 0 ? (
           <EmptyState message="No administrative actions recorded yet." />
         ) : (
-          <div className="border-t border-[#262626] divide-y divide-[#1F1F1F]">
+          <div className="border-t border-[#2F2A26] divide-y divide-[#242221]">
             {activity.map((e) => (
               <div key={e.id} className="py-3 px-1 space-y-0.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="text-sm text-[#F5F5F5]">
-                    <span className="font-mono text-[11px] text-[#A3A3A3]">{e.action}</span>
+                  <p className="text-sm text-[#F4F0E7]">
+                    <span className="font-mono text-[11px] text-[#A7A094]">{e.action}</span>
                     {' · '}
-                    <span className="font-mono text-[11px] text-[#737373]">
+                    <span className="font-mono text-[11px] text-[#7A746C]">
                       {e.targetCollection}/{e.targetId}
                     </span>
                   </p>
-                  <span className="font-mono text-[10px] text-[#737373]">{formatLogTime(e)}</span>
+                  <span className="font-mono text-[10px] text-[#7A746C]">{formatLogTime(e)}</span>
                 </div>
-                <p className="text-[11px] text-[#9E9E9E]">{e.summary}</p>
-                {e.reason && <p className="text-[11px] text-[#B3B3B3]">Reason: {e.reason}</p>}
+                <p className="text-[11px] text-[#A29B8F]">{e.summary}</p>
+                {e.reason && <p className="text-[11px] text-[#B6AFA2]">Reason: {e.reason}</p>}
                 {e.changeSummary && (
-                  <p className="font-mono text-[10px] text-[#737373]">{e.changeSummary}</p>
+                  <p className="font-mono text-[10px] text-[#7A746C]">{e.changeSummary}</p>
                 )}
               </div>
             ))}

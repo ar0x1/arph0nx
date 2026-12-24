@@ -300,7 +300,7 @@ export function SearchView() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[#262626] pb-5 space-y-4">
+      <div className="border-b border-[#2F2A26] pb-5 space-y-4">
         <SectionHeader
           title="Search"
           subtitle="Titles, artists, genres, subgenres, languages, and tags — filtered server-side by Firestore and paginated, never by downloading the whole catalogue."
@@ -308,8 +308,8 @@ export function SearchView() {
 
         {/* Search input + suggestions */}
         <div className="relative">
-          <div className="flex items-center border border-[#303030] bg-[#0F0F0F] px-3.5 py-2.5">
-            <SearchIcon className="w-4 h-4 text-[#8C8C8C] mr-2.5 shrink-0" aria-hidden="true" />
+          <div className="flex items-center border border-[#37322F] bg-[#141312] px-3.5 py-2.5">
+            <SearchIcon className="w-4 h-4 text-[#908981] mr-2.5 shrink-0" aria-hidden="true" />
             <input
               type="text"
               value={input}
@@ -326,7 +326,7 @@ export function SearchView() {
               aria-autocomplete="list"
               aria-expanded={showSuggestions && suggestions.length > 0}
               role="combobox"
-              className="w-full bg-transparent text-sm text-[#F5F5F5] placeholder:text-[#737373] focus:outline-none"
+              className="w-full bg-transparent text-sm text-[#F4F0E7] placeholder:text-[#7A746C] focus:outline-none"
             />
             {input && (
               <button
@@ -336,7 +336,7 @@ export function SearchView() {
                   setQuery('');
                 }}
                 aria-label="Clear search text"
-                className="p-1 text-[#8C8C8C] hover:text-[#F5F5F5] cursor-pointer"
+                className="p-1 text-[#908981] hover:text-[#F4F0E7] cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -347,7 +347,7 @@ export function SearchView() {
             <ul
               role="listbox"
               aria-label="Search suggestions"
-              className="absolute z-20 left-0 right-0 top-full mt-1 border border-[#3A3A3A] bg-[#0F0F0F] shadow-2xl overflow-hidden"
+              className="absolute z-20 left-0 right-0 top-full mt-1 border border-[#423D39] bg-[#141312] shadow-2xl overflow-hidden"
             >
               {suggestions.map((s, idx) => (
                 <li key={`${s.kind}-${s.value}`} role="option" aria-selected={idx === activeSuggestion}>
@@ -356,13 +356,13 @@ export function SearchView() {
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => applySuggestion(s)}
                     className={`w-full text-left px-4 py-2.5 flex items-center gap-3 transition-colors cursor-pointer ${
-                      idx === activeSuggestion ? 'bg-[#1A1A1A]' : 'hover:bg-[#141414]'
+                      idx === activeSuggestion ? 'bg-[#201E1D]' : 'hover:bg-[#1A1817]'
                     }`}
                   >
-                    <span className="font-mono text-[9px] uppercase tracking-widest text-[#737373] w-12 shrink-0">
+                    <span className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C] w-12 shrink-0">
                       {s.kind}
                     </span>
-                    <span className="text-sm text-[#F5F5F5] truncate">{s.label}</span>
+                    <span className="text-sm text-[#F4F0E7] truncate">{s.label}</span>
                   </button>
                 </li>
               ))}
@@ -379,7 +379,7 @@ export function SearchView() {
             id="search-genre"
             value={genre}
             onChange={(e) => setGenre(e.target.value)}
-            className="px-3.5 py-2.5 bg-[#0F0F0F] border border-[#303030] text-sm text-[#F5F5F5]"
+            className="px-3.5 py-2.5 bg-[#141312] border border-[#37322F] text-sm text-[#F4F0E7]"
           >
             <option value="">All genres</option>
             {app.genres.map((g) => (
@@ -396,7 +396,7 @@ export function SearchView() {
             id="search-type"
             value={contentType}
             onChange={(e) => setContentType(e.target.value as ContentType | '')}
-            className="px-3.5 py-2.5 bg-[#0F0F0F] border border-[#303030] text-sm text-[#F5F5F5]"
+            className="px-3.5 py-2.5 bg-[#141312] border border-[#37322F] text-sm text-[#F4F0E7]"
           >
             <option value="">All music content types</option>
             {Object.entries(CONTENT_TYPE_LABELS).map(([val, label]) => (
@@ -413,7 +413,7 @@ export function SearchView() {
             id="search-language"
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
-            className="px-3.5 py-2.5 bg-[#0F0F0F] border border-[#303030] text-sm text-[#F5F5F5]"
+            className="px-3.5 py-2.5 bg-[#141312] border border-[#37322F] text-sm text-[#F4F0E7]"
           >
             <option value="">All languages</option>
             {languageOptions.map((l) => (
@@ -434,7 +434,7 @@ export function SearchView() {
                   type="button"
                   onClick={c.clear}
                   aria-label={`Remove filter ${c.label}`}
-                  className="-ml-0.5 px-1.5 py-1 text-[#A3A3A3] hover:text-[#F5F5F5] cursor-pointer"
+                  className="-ml-0.5 px-1.5 py-1 text-[#A7A094] hover:text-[#F4F0E7] cursor-pointer"
                 >
                   <X className="w-3 h-3" aria-hidden="true" />
                 </button>
@@ -444,20 +444,20 @@ export function SearchView() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="text-[11px] font-semibold underline underline-offset-4 text-[#D4D4D4] hover:text-[#F5F5F5] cursor-pointer"
+                className="text-[11px] font-semibold underline underline-offset-4 text-[#D8D1C4] hover:text-[#F4F0E7] cursor-pointer"
               >
                 Clear all filters
               </button>
             )}
             {scanning && (
-              <span className="font-mono text-[10px] uppercase tracking-widest text-[#9E9E9E]">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-[#A29B8F]">
                 Scanning pages…
               </span>
             )}
           </div>
         )}
 
-        <p className="font-mono text-[11px] text-[#9E9E9E] tabular-nums" aria-live="polite">
+        <p className="font-mono text-[11px] text-[#A29B8F] tabular-nums" aria-live="polite">
           {loading && items.length === 0
             ? 'Searching…'
             : `${items.length} matching entr${items.length === 1 ? 'y' : 'ies'} · scanned ${scanned} of the catalogue`}
@@ -481,7 +481,7 @@ export function SearchView() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="px-4 py-2 border border-[#F5F5F5] text-[#F5F5F5] text-xs font-semibold hover:bg-[#F5F5F5] hover:text-[#090909] cursor-pointer"
+                className="px-4 py-2 border border-[#F4F0E7] text-[#F4F0E7] text-xs font-semibold hover:bg-[#F4F0E7] hover:text-[#0C0B0A] cursor-pointer"
               >
                 Clear filters
               </button>
@@ -506,13 +506,13 @@ export function SearchView() {
                 type="button"
                 onClick={() => void loadMore()}
                 disabled={loading}
-                className="px-5 py-2.5 border border-[#404040] text-[#F5F5F5] text-xs font-semibold hover:border-[#F5F5F5] disabled:opacity-50 cursor-pointer"
+                className="px-5 py-2.5 border border-[#48423F] text-[#F4F0E7] text-xs font-semibold hover:border-[#F4F0E7] disabled:opacity-50 cursor-pointer"
               >
                 {loading ? 'Loading…' : 'Load more results'}
               </button>
             )}
             {!hasMore && items.length > 0 && (
-              <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
                 End of results
               </p>
             )}
@@ -523,7 +523,7 @@ export function SearchView() {
       {/* Live provider results — Audius is free/keyless and always on;
           YouTube is opt-in so API quota is only ever spent on demand. */}
       {hasProviderIntent ? (
-        <div className="border-t border-[#1F1F1F] pt-7 space-y-8">
+        <div className="border-t border-[#242221] pt-7 space-y-8">
           <ProviderSection
             title="Live on Audius"
             subtitle="Real results from the official Audius API — streamed from source with attribution. These are not catalogue entries until an admin imports them."
@@ -540,15 +540,15 @@ export function SearchView() {
                 state={ytSearch}
               />
             ) : (
-              <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
                 Type a search (or pick a genre) to query YouTube.
               </p>
             )
           ) : (
-            <div className="border border-dashed border-[#333333] bg-[#0D0D0D] p-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="border border-dashed border-[#3B3733] bg-[#121111] p-5 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#F5F5F5]">Also search YouTube</p>
-                <p className="text-xs text-[#9E9E9E] mt-0.5">
+                <p className="text-sm font-semibold text-[#F4F0E7]">Also search YouTube</p>
+                <p className="text-xs text-[#A29B8F] mt-0.5">
                   Uses ~100 units of the 10,000/day YouTube Data API quota (counted locally, never
                   over the safety cap). Results play through the official embedded player.
                 </p>
@@ -556,7 +556,7 @@ export function SearchView() {
               <button
                 type="button"
                 onClick={() => setYtEnabled(true)}
-                className="px-4 py-2 bg-[#F5F5F5] text-[#090909] font-mono text-[10px] font-bold uppercase tracking-widest border border-[#F5F5F5] hover:bg-white transition-colors cursor-pointer"
+                className="px-4 py-2 bg-[#F4F0E7] text-[#0C0B0A] font-mono text-[10px] font-bold uppercase tracking-widest border border-[#F4F0E7] hover:bg-white transition-colors cursor-pointer"
               >
                 Search YouTube
               </button>

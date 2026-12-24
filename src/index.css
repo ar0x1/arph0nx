@@ -4,17 +4,28 @@
   --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Noir Prestige palette (warm near-black + ivory + champagne) */
+  --color-page: #0c0b0a;
+  --color-surface: #1a1817;
+  --color-ivory: #f4f0e7;
+  --color-champagne: #e8c49a;
 }
 
 @layer base {
   :root {
     color-scheme: dark;
+
+    /* Emil Kowalski easings — strong, intentional curves */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   html,
   body {
-    background-color: #090909;
-    color: #f5f5f5;
+    background-color: #0c0b0a;
+    color: #f4f0e7;
     font-family: var(--font-sans);
     overflow-x: clip;
   }
@@ -24,28 +35,79 @@
   h3,
   h4 {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 
-  /* Consistent monochrome focus treatment across all interactive elements */
+  /* Champagne focus treatment across all interactive elements */
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid #f5f5f5;
+    outline: 2px solid #e8c49a;
     outline-offset: 2px;
   }
 
   ::selection {
-    background: #f5f5f5;
-    color: #090909;
+    background: #e8c49a;
+    color: #0c0b0a;
   }
 
-  /* Restrained monochrome scrollbars */
+  /* Rounded foundation — premium geometry (no utility classes needed) */
+  button,
+  input:not([type='range']),
+  select,
+  textarea {
+    border-radius: 10px;
+  }
+
+  input,
+  select,
+  textarea {
+    background-color: #141312;
+    border-color: #2f2a26;
+    color: #f4f0e7;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #7a746c;
+  }
+
+  /* Press feedback on every pressable element (Emil: 100–160ms, scale 0.97) */
+  button {
+    transition: transform 160ms var(--ease-out), background-color 160ms ease,
+      border-color 160ms ease, color 160ms ease;
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* Cards & panels: rounded, warm-bordered, softly elevated */
+  div[class*='border-['] {
+    border-radius: 14px;
+  }
+
+  /* Dialogs: centered origin, layered shadow, calm entrance */
+  [role='dialog'] {
+    border-radius: 16px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  /* Restrained warm scrollbars */
   * {
     scrollbar-width: thin;
-    scrollbar-color: #3a3a3a #0b0b0b;
+    scrollbar-color: #3b3733 #141312;
   }
 
   ::-webkit-scrollbar {
@@ -54,49 +116,43 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #0b0b0b;
+    background: #141312;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #2e2e2e;
-    border: 2px solid #0b0b0b;
+    background: #37322f;
+    border: 2px solid #141312;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #454545;
+    background: #48423f;
   }
 }
 
-/* Subtle Xerox scanned-paper grain overlay without hurting WCAG contrast */
-.xerox-grain {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0);
-  background-size: 4px 4px;
+/* Toast: gentle 400ms ease entry (documented exception to the 300ms rule) */
+[role='status'] {
+  border-radius: 12px;
+  transition: opacity 400ms ease, transform 400ms ease;
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
-.halftone-line {
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(245, 245, 245, 0.22) 0,
-    rgba(245, 245, 245, 0.22) 2px,
-    transparent 2px,
-    transparent 6px
-  );
-}
-
-/* Photocopy-style halftone dot field used as artwork fallback */
+/* Artwork placeholder — warm, quiet, no Xerox halftone */
 .halftone-dots {
-  background-color: #141414;
-  background-image: radial-gradient(rgba(245, 245, 245, 0.35) 1.2px, transparent 1.4px);
-  background-size: 9px 9px;
+  background-color: #1a1817;
+  background-image:
+    radial-gradient(circle at 30% 25%, rgba(232, 196, 154, 0.07), transparent 55%),
+    radial-gradient(rgba(244, 240, 231, 0.05) 1px, transparent 1.2px);
+  background-size:
+    auto,
+    12px 12px;
 }
 
-/* Thresholded print edge: used on artwork to push contrast toward Xerox look */
-.xerox-contrast {
-  filter: grayscale(1) contrast(1.35) brightness(1.02);
-}
-
-/* Native range inputs styled as thin monochrome bars */
-input[type="range"].range-mono {
+/* Native range inputs styled as slim champagne bars */
+input[type='range'].range-mono {
   -webkit-appearance: none;
   appearance: none;
   background: transparent;
@@ -104,30 +160,30 @@ input[type="range"].range-mono {
   cursor: pointer;
 }
 
-input[type="range"].range-mono::-webkit-slider-runnable-track {
+input[type='range'].range-mono::-webkit-slider-runnable-track {
   height: 3px;
-  background: #2e2e2e;
+  background: #37322f;
 }
 
-input[type="range"].range-mono::-webkit-slider-thumb {
+input[type='range'].range-mono::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 11px;
   height: 11px;
   margin-top: -4px;
-  background: #f5f5f5;
+  background: #e8c49a;
   border: none;
 }
 
-input[type="range"].range-mono::-moz-range-track {
+input[type='range'].range-mono::-moz-range-track {
   height: 3px;
-  background: #2e2e2e;
+  background: #37322f;
 }
 
-input[type="range"].range-mono::-moz-range-thumb {
+input[type='range'].range-mono::-moz-range-thumb {
   width: 11px;
   height: 11px;
-  background: #f5f5f5;
+  background: #e8c49a;
   border: none;
   border-radius: 0;
 }
@@ -141,13 +197,20 @@ input[type="range"].range-mono::-moz-range-thumb {
   scrollbar-width: none;
 }
 
+/* Reduced motion: keep gentle fades, remove movement (Emil's guidance) */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-property: opacity, background-color, border-color, color !important;
+    transition-duration: 150ms !important;
     scroll-behavior: auto !important;
+  }
+
+  button:active:not(:disabled),
+  [role='dialog'] {
+    transform: none !important;
   }
 }

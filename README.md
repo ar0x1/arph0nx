@@ -8,9 +8,9 @@ Phonk is the flagship genre, alongside Drift Phonk, Brazilian Phonk, Memphis Pho
 ## Stack
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4
-- **Backend Foundation:** Firebase (Cloud Firestore Enterprise Edition, Firebase Authentication, Firestore Security Rules)
+- **Backend Foundation:** Firebase (Spark free tier: Cloud Firestore, Firebase Authentication, Firestore Security Rules)
 - **Discovery Providers:** Audius Open API (live, keyless) + YouTube Data API v3 (live behind a free referrer-restricted key; official-embed playback only) — see [`PROVIDER_SETUP.md`](./PROVIDER_SETUP.md)
-- **Visual Direction:** Black and white, high-contrast, grainy Xerox monochrome anime aesthetic
+- **Visual Direction:** *Noir Prestige* — warm near-black layered surfaces, ivory type, champagne-gold accent, soft depth and calm motion (refreshed via the emilkowalski/skills `emil-design-eng` skill; superseded the original Xerox monochrome look)
 
 ## Local Development
 

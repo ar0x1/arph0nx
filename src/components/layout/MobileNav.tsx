@@ -15,7 +15,7 @@ export function MobileNav({ view, onNavigate, isAdmin }: MobileNavProps) {
 
   return (
     <nav
-      className="lg:hidden border-b border-[#1E1E1E] bg-[#0B0B0B] overflow-x-auto no-scrollbar"
+      className="lg:hidden border-b border-[#1E1E1E] bg-[#100F0E] overflow-x-auto no-scrollbar"
       aria-label="Section navigation"
     >
       <div className="flex items-center gap-1 px-2 py-1.5 min-w-max">
@@ -30,8 +30,8 @@ export function MobileNav({ view, onNavigate, isAdmin }: MobileNavProps) {
               aria-current={active ? 'page' : undefined}
               className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#F5F5F5] text-[#090909]'
-                  : 'text-[#A3A3A3] hover:text-[#F5F5F5]'
+                  ? 'bg-[#F4F0E7] text-[#0C0B0A]'
+                  : 'text-[#A7A094] hover:text-[#F4F0E7]'
               }`}
             >
               <Icon className="w-3.5 h-3.5" aria-hidden="true" />

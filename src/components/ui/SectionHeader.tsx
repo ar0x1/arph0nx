@@ -14,13 +14,13 @@ export function SectionHeader({ title, subtitle, meta, action, as = 'h2' }: Sect
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         <div className="flex items-baseline gap-3 flex-wrap">
-          <Heading className="text-xl sm:text-2xl font-bold tracking-tight text-[#F5F5F5]">
+          <Heading className="text-xl sm:text-2xl font-bold tracking-tight text-[#F4F0E7]">
             {title}
           </Heading>
-          {meta && <span className="font-mono text-xs text-[#8C8C8C] tabular-nums">{meta}</span>}
+          {meta && <span className="font-mono text-xs text-[#908981] tabular-nums">{meta}</span>}
         </div>
         {subtitle && (
-          <p className="text-xs sm:text-sm text-[#9E9E9E] mt-1 max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#A29B8F] mt-1 max-w-2xl leading-relaxed">
             {subtitle}
           </p>
         )}

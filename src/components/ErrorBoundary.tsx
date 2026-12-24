@@ -33,14 +33,14 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen bg-[#090909] text-[#F5F5F5] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full border border-[#2E2E2E] bg-[#111111] p-8 space-y-4">
+        <div className="min-h-screen bg-[#0C0B0A] text-[#F4F0E7] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full border border-[#35312E] bg-[#161514] p-8 space-y-4">
             <h1 className="text-2xl font-bold tracking-tight">Something interrupted arph0nx</h1>
-            <p className="text-sm text-[#BDBDBD] leading-relaxed font-mono break-words">{readable}</p>
+            <p className="text-sm text-[#C1BAAD] leading-relaxed font-mono break-words">{readable}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-5 py-2.5 text-sm font-semibold bg-[#F5F5F5] text-[#090909] hover:bg-[#DCDCDC] transition-colors whitespace-nowrap"
+              className="px-5 py-2.5 text-sm font-semibold bg-[#F4F0E7] text-[#0C0B0A] hover:bg-[#EAE4D9] transition-colors whitespace-nowrap"
             >
               Reload application
             </button>

@@ -56,7 +56,7 @@ export function ActivityLogPanel() {
             type="button"
             onClick={() => void load()}
             disabled={loading}
-            className="px-3 py-1.5 border border-[#3A3A3A] text-[10px] font-mono uppercase tracking-widest text-[#B3B3B3] hover:text-[#F5F5F5] hover:border-[#F5F5F5] disabled:opacity-50 cursor-pointer"
+            className="px-3 py-1.5 border border-[#423D39] text-[10px] font-mono uppercase tracking-widest text-[#B6AFA2] hover:text-[#F4F0E7] hover:border-[#F4F0E7] disabled:opacity-50 cursor-pointer"
           >
             Refresh
           </button>
@@ -66,49 +66,49 @@ export function ActivityLogPanel() {
       {entries.length === 0 ? (
         <EmptyState message="No administrative actions recorded yet." />
       ) : (
-        <div className="border border-[#262626] divide-y divide-[#1F1F1F] overflow-x-auto">
+        <div className="border border-[#2F2A26] divide-y divide-[#242221] overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#262626]">
-                <th className="font-mono text-[9px] uppercase tracking-widest text-[#737373] px-3 py-2">
+              <tr className="border-b border-[#2F2A26]">
+                <th className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C] px-3 py-2">
                   Time
                 </th>
-                <th className="font-mono text-[9px] uppercase tracking-widest text-[#737373] px-3 py-2">
+                <th className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C] px-3 py-2">
                   Admin
                 </th>
-                <th className="font-mono text-[9px] uppercase tracking-widest text-[#737373] px-3 py-2">
+                <th className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C] px-3 py-2">
                   Action
                 </th>
-                <th className="font-mono text-[9px] uppercase tracking-widest text-[#737373] px-3 py-2">
+                <th className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C] px-3 py-2">
                   Target
                 </th>
-                <th className="font-mono text-[9px] uppercase tracking-widest text-[#737373] px-3 py-2">
+                <th className="font-mono text-[9px] uppercase tracking-widest text-[#7A746C] px-3 py-2">
                   Summary / Reason / Change
                 </th>
               </tr>
             </thead>
             <tbody>
               {entries.map((e) => (
-                <tr key={e.id} className="align-top hover:bg-[#141414]">
-                  <td className="font-mono text-[10px] text-[#9E9E9E] px-3 py-2.5 whitespace-nowrap">
+                <tr key={e.id} className="align-top hover:bg-[#1A1817]">
+                  <td className="font-mono text-[10px] text-[#A29B8F] px-3 py-2.5 whitespace-nowrap">
                     {formatTime(e)}
                   </td>
-                  <td className="font-mono text-[10px] text-[#A3A3A3] px-3 py-2.5">
+                  <td className="font-mono text-[10px] text-[#A7A094] px-3 py-2.5">
                     {e.actorId.slice(0, 10)}…
                   </td>
-                  <td className="font-mono text-[10px] text-[#F5F5F5] px-3 py-2.5 whitespace-nowrap">
+                  <td className="font-mono text-[10px] text-[#F4F0E7] px-3 py-2.5 whitespace-nowrap">
                     {e.action}
                   </td>
-                  <td className="font-mono text-[10px] text-[#737373] px-3 py-2.5">
+                  <td className="font-mono text-[10px] text-[#7A746C] px-3 py-2.5">
                     {e.targetCollection}/{e.targetId}
                   </td>
-                  <td className="text-[11px] text-[#B3B3B3] px-3 py-2.5 min-w-[220px]">
-                    <span className="text-[#9E9E9E]">{e.summary}</span>
+                  <td className="text-[11px] text-[#B6AFA2] px-3 py-2.5 min-w-[220px]">
+                    <span className="text-[#A29B8F]">{e.summary}</span>
                     {e.reason && (
-                      <span className="block text-[#F5F5F5] mt-0.5">Reason: {e.reason}</span>
+                      <span className="block text-[#F4F0E7] mt-0.5">Reason: {e.reason}</span>
                     )}
                     {e.changeSummary && (
-                      <span className="block font-mono text-[10px] text-[#737373] mt-0.5">
+                      <span className="block font-mono text-[10px] text-[#7A746C] mt-0.5">
                         {e.changeSummary}
                       </span>
                     )}

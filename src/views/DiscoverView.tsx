@@ -26,7 +26,7 @@ import { ExploreGenresSection } from '../components/reco/ExploreGenresSection';
 import { useProviderTracks } from '../hooks/useProviderTracks';
 import { ProviderSection } from '../components/ProviderSection';
 
-const HERO_IMG = '/src/assets/images/hero_phonk_xerox_1797757503088.jpg';
+const HERO_IMG = '/src/assets/images/hero_noir_prestige_20261224.jpg';
 const DRIFT_IMG = '/src/assets/images/art_drift_phonk_1797757504590.jpg';
 const BRAZIL_IMG = '/src/assets/images/art_brazilian_phonk_1797757504148.jpg';
 
@@ -35,17 +35,17 @@ function HistoryRow({ entry, onPlay }: { entry: ListeningHistoryEntry; onPlay: (
     <button
       type="button"
       onClick={onPlay}
-      className="w-full text-left flex items-center gap-3 py-3 px-2 border-b border-[#1F1F1F] hover:bg-[#111111] transition-colors cursor-pointer"
+      className="w-full text-left flex items-center gap-3 py-3 px-2 border-b border-[#242221] hover:bg-[#161514] transition-colors cursor-pointer"
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-[#F5F5F5] truncate">
+        <span className="block text-sm font-semibold text-[#F4F0E7] truncate">
           {entry.title || entry.trackId}
         </span>
-        <span className="block text-xs text-[#9E9E9E] truncate">
+        <span className="block text-xs text-[#A29B8F] truncate">
           {entry.artistName || 'Unknown'} · {entry.primaryGenre || 'music'}
         </span>
       </span>
-      <span className="font-mono text-[10px] uppercase tracking-widest text-[#737373] shrink-0">
+      <span className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C] shrink-0">
         Revisit
       </span>
     </button>
@@ -155,9 +155,9 @@ export function DiscoverView() {
   return (
     <div className="space-y-12">
       {app.demoEnabled && (
-        <div className="border border-[#525252] bg-[#141414] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-[#E5E5E5] leading-relaxed">
-            <span className="font-mono text-[10px] uppercase tracking-widest bg-[#F5F5F5] text-[#090909] px-1.5 py-0.5 mr-2">
+        <div className="border border-[#5B554F] bg-[#1A1817] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-[#E9E3D8] leading-relaxed">
+            <span className="font-mono text-[10px] uppercase tracking-widest bg-[#F4F0E7] text-[#0C0B0A] px-1.5 py-0.5 mr-2">
               Demo
             </span>
             Local demo catalogue active — clearly labelled preview entries only, never presented as
@@ -166,7 +166,7 @@ export function DiscoverView() {
           <button
             type="button"
             onClick={() => app.navigate('settings')}
-            className="text-[11px] font-semibold underline underline-offset-4 text-[#D4D4D4] hover:text-[#F5F5F5] cursor-pointer whitespace-nowrap"
+            className="text-[11px] font-semibold underline underline-offset-4 text-[#D8D1C4] hover:text-[#F4F0E7] cursor-pointer whitespace-nowrap"
           >
             Manage in Settings
           </button>
@@ -174,16 +174,16 @@ export function DiscoverView() {
       )}
 
       {/* HERO */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 border border-[#262626] bg-[#0D0D0D] items-stretch overflow-hidden">
+      <section className="grid grid-cols-1 lg:grid-cols-12 border border-[#2F2A26] bg-[#121111] items-stretch overflow-hidden">
         <div className="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between gap-8">
           <div className="space-y-4">
-            <p className="text-xs text-[#A3A3A3] tracking-wide">
+            <p className="text-xs text-[#A7A094] tracking-wide">
               Independent music archive by ar0x
             </p>
             <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.05] text-balance">
               A universe of music.
             </h1>
-            <p className="text-sm text-[#B8B8B8] leading-relaxed max-w-md">
+            <p className="text-sm text-[#BCB5A8] leading-relaxed max-w-md">
               Built on Cloud Firestore and Firebase Authentication. Phonk leads the catalog
               alongside lo-fi, Hindi and English releases, electronic music, and music-focused
               edits—excluding non-music clutter.
@@ -194,28 +194,28 @@ export function DiscoverView() {
             <button
               type="button"
               onClick={() => app.navigate('phonk')}
-              className="px-5 py-2.5 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] transition-colors whitespace-nowrap cursor-pointer"
+              className="px-5 py-2.5 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] transition-colors whitespace-nowrap cursor-pointer"
             >
               Explore Phonk Universe
             </button>
             <button
               type="button"
               onClick={() => app.navigate('genres')}
-              className="px-5 py-2.5 border border-[#404040] text-[#F5F5F5] text-xs font-semibold hover:border-[#F5F5F5] transition-colors whitespace-nowrap cursor-pointer"
+              className="px-5 py-2.5 border border-[#48423F] text-[#F4F0E7] text-xs font-semibold hover:border-[#F4F0E7] transition-colors whitespace-nowrap cursor-pointer"
             >
               Browse Genres
             </button>
           </div>
         </div>
 
-        <div className="lg:col-span-7 relative min-h-[260px] lg:min-h-[380px] bg-[#141414] border-t lg:border-t-0 lg:border-l border-[#262626]">
+        <div className="lg:col-span-7 relative min-h-[260px] lg:min-h-[380px] bg-[#1A1817] border-t lg:border-t-0 lg:border-l border-[#2F2A26]">
           <img
             src={HERO_IMG}
             alt="Monochrome high-contrast night expressway and drift coupe"
             referrerPolicy="no-referrer"
-            className="w-full h-full object-cover xerox-contrast"
+            className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#090909]/75 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0C0B0A]/75 via-transparent to-transparent pointer-events-none" />
         </div>
       </section>
 
@@ -252,13 +252,13 @@ export function DiscoverView() {
 
           {/* Guests: honest sign-in prompt — never fake personalisation. */}
           {!app.user && (
-            <section className="border border-[#262626] bg-[#0D0D0D] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <section className="border border-[#2F2A26] bg-[#121111] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1.5">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
                   Personalised discovery
                 </p>
                 <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Made for You</h2>
-                <p className="text-sm text-[#A3A3A3] leading-relaxed max-w-xl">
+                <p className="text-sm text-[#A7A094] leading-relaxed max-w-xl">
                   Sign in to rank Made for You, Because You Listen To… and similar sections from
                   your own favourites and listening history. Rule-based, private to your account —
                   no AI, and browsing stays open without an account.
@@ -267,7 +267,7 @@ export function DiscoverView() {
               <button
                 type="button"
                 onClick={app.openAuth}
-                className="px-5 py-2.5 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] transition-colors whitespace-nowrap cursor-pointer self-start sm:self-center"
+                className="px-5 py-2.5 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] transition-colors whitespace-nowrap cursor-pointer self-start sm:self-center"
               >
                 Sign in to personalise
               </button>
@@ -287,17 +287,17 @@ export function DiscoverView() {
           )}
 
           {/* PHONK UNIVERSE TEASER */}
-          <section className="border border-[#262626] bg-[#0D0D0D] overflow-hidden">
+          <section className="border border-[#2F2A26] bg-[#121111] overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-2">
               <div className="p-7 sm:p-8 space-y-3 flex flex-col justify-center">
-                <div className="flex items-center gap-2 text-[#F5F5F5]">
+                <div className="flex items-center gap-2 text-[#F4F0E7]">
                   <Flame className="w-5 h-5" aria-hidden="true" />
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
                     Flagship universe
                   </span>
                 </div>
                 <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Phonk Universe</h2>
-                <p className="text-sm text-[#B3B3B3] leading-relaxed max-w-md">
+                <p className="text-sm text-[#B6AFA2] leading-relaxed max-w-md">
                   Drift, Brazilian, Memphis, and every dynamic Phonk subgenre the admin taxonomy
                   defines — loaded live from Firestore.
                 </p>
@@ -305,7 +305,7 @@ export function DiscoverView() {
                   {phonkSlugs.slice(0, 7).map((slug) => (
                     <span
                       key={slug}
-                      className="px-2 py-0.5 border border-[#333333] text-[10px] font-mono uppercase tracking-wider text-[#B3B3B3]"
+                      className="px-2 py-0.5 border border-[#3B3733] text-[10px] font-mono uppercase tracking-wider text-[#B6AFA2]"
                     >
                       {slug}
                     </span>
@@ -314,28 +314,28 @@ export function DiscoverView() {
                 <button
                   type="button"
                   onClick={() => app.navigate('phonk')}
-                  className="self-start mt-2 px-5 py-2.5 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] transition-colors cursor-pointer flex items-center gap-2"
+                  className="self-start mt-2 px-5 py-2.5 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] transition-colors cursor-pointer flex items-center gap-2"
                 >
                   Enter Phonk Universe <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
-              <div className="grid grid-cols-2 border-t md:border-t-0 md:border-l border-[#262626]">
+              <div className="grid grid-cols-2 border-t md:border-t-0 md:border-l border-[#2F2A26]">
                 <img
                   src={DRIFT_IMG}
                   alt="Drift Phonk monochrome tire smoke illustration"
                   referrerPolicy="no-referrer"
-                  className="w-full h-44 md:h-full object-cover xerox-contrast border-r border-[#262626]"
+                  className="w-full h-44 md:h-full object-cover border-r border-[#2F2A26]"
                 />
                 <img
                   src={BRAZIL_IMG}
                   alt="Brazilian Phonk monochrome speaker tower illustration"
                   referrerPolicy="no-referrer"
-                  className="w-full h-44 md:h-full object-cover xerox-contrast"
+                  className="w-full h-44 md:h-full object-cover"
                 />
               </div>
             </div>
             {phonk.tracks.length > 0 && (
-              <div className="border-t border-[#262626] p-4">
+              <div className="border-t border-[#2F2A26] p-4">
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                   {phonk.tracks.slice(0, 4).map((track) => (
                     <TrackCard
@@ -364,7 +364,7 @@ export function DiscoverView() {
                   <button
                     type="button"
                     onClick={() => app.navigate('search')}
-                    className="text-xs font-semibold text-[#D4D4D4] hover:text-[#F5F5F5] underline underline-offset-4 cursor-pointer"
+                    className="text-xs font-semibold text-[#D8D1C4] hover:text-[#F4F0E7] underline underline-offset-4 cursor-pointer"
                   >
                     Search catalog
                   </button>
@@ -401,7 +401,7 @@ export function DiscoverView() {
                   app.setPendingSearchGenre('english-songs');
                   app.navigate('search');
                 }}
-                className="text-xs font-semibold text-[#D4D4D4] hover:text-[#F5F5F5] underline underline-offset-4 cursor-pointer"
+                className="text-xs font-semibold text-[#D8D1C4] hover:text-[#F4F0E7] underline underline-offset-4 cursor-pointer"
               >
                 See all
               </button>
@@ -420,7 +420,7 @@ export function DiscoverView() {
                   app.setPendingSearchGenre('hindi-songs');
                   app.navigate('search');
                 }}
-                className="text-xs font-semibold text-[#D4D4D4] hover:text-[#F5F5F5] underline underline-offset-4 cursor-pointer"
+                className="text-xs font-semibold text-[#D8D1C4] hover:text-[#F4F0E7] underline underline-offset-4 cursor-pointer"
               >
                 See all
               </button>
@@ -439,7 +439,7 @@ export function DiscoverView() {
                   app.setPendingSearchGenre('lo-fi');
                   app.navigate('search');
                 }}
-                className="text-xs font-semibold text-[#D4D4D4] hover:text-[#F5F5F5] underline underline-offset-4 cursor-pointer"
+                className="text-xs font-semibold text-[#D8D1C4] hover:text-[#F4F0E7] underline underline-offset-4 cursor-pointer"
               >
                 See all
               </button>
@@ -477,7 +477,7 @@ export function DiscoverView() {
               <button
                 type="button"
                 onClick={() => app.navigate('edits')}
-                className="text-xs font-semibold text-[#D4D4D4] hover:text-[#F5F5F5] underline underline-offset-4 cursor-pointer"
+                className="text-xs font-semibold text-[#D8D1C4] hover:text-[#F4F0E7] underline underline-offset-4 cursor-pointer"
               >
                 Open Music Edits
               </button>
@@ -502,7 +502,7 @@ export function DiscoverView() {
                   <button
                     type="button"
                     onClick={app.openAuth}
-                    className="px-4 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] cursor-pointer"
+                    className="px-4 py-2 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] cursor-pointer"
                   >
                     Sign in
                   </button>
@@ -511,7 +511,7 @@ export function DiscoverView() {
             ) : app.history.length === 0 ? (
               <EmptyState message="Nothing played yet. Hit play on any track to start your history." />
             ) : (
-              <div className="border-t border-[#262626]">
+              <div className="border-t border-[#2F2A26]">
                 {app.history.slice(0, 8).map((entry) => (
                   <HistoryRow
                     key={entry.id}
@@ -527,8 +527,8 @@ export function DiscoverView() {
 
       {/* Phonk dynamic subgenre index (from Firestore genre documents) */}
       {phonkChildren.length > 0 && (
-        <section className="space-y-3 border-t border-[#1F1F1F] pt-8">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+        <section className="space-y-3 border-t border-[#242221] pt-8">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
             Dynamic Phonk subgenres in Firestore
           </p>
           <div className="flex flex-wrap gap-2">
@@ -540,7 +540,7 @@ export function DiscoverView() {
                   app.setPendingSearchGenre(g.slug);
                   app.navigate('search');
                 }}
-                className="px-3 py-1.5 border border-[#333333] text-xs text-[#B3B3B3] hover:border-[#F5F5F5] hover:text-[#F5F5F5] transition-colors cursor-pointer"
+                className="px-3 py-1.5 border border-[#3B3733] text-xs text-[#B6AFA2] hover:border-[#F4F0E7] hover:text-[#F4F0E7] transition-colors cursor-pointer"
               >
                 {g.name}
               </button>

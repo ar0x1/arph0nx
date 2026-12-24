@@ -31,7 +31,7 @@ import {
 } from '../types/models';
 import { db, testConnection } from './firebase';
 
-const ART_HERO = '/src/assets/images/hero_phonk_xerox_1797757503088.jpg';
+const ART_HERO = '/src/assets/images/hero_noir_prestige_20261224.jpg';
 const ART_DRIFT = '/src/assets/images/art_drift_phonk_1797757504590.jpg';
 const ART_BRAZIL = '/src/assets/images/art_brazilian_phonk_1797757504148.jpg';
 const ART_LOFI = '/src/assets/images/art_lofi_midnight_1797757503649.jpg';
@@ -285,7 +285,7 @@ export async function seedStarterGenresAndCatalog(adminUid: string): Promise<{
       primaryGenre: 'phonk',
       subgenres: ['electronic'],
       language: 'Japanese',
-      tags: ['anime-edit', 'xerox', 'cinematic'],
+      tags: ['anime-edit', 'analog', 'cinematic'],
       contentType: ContentType.ANIME_EDIT,
       sourceProvider: SourceProvider.ARPH0NX_ARCHIVE,
       externalProviderId: 'arph0nx-ref-005',

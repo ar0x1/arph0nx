@@ -48,13 +48,13 @@ export function ReportModal({ track, onClose }: Props) {
       aria-modal="true"
       aria-label="Report track"
     >
-      <div className="bg-[#0C0C0C] border border-[#333333] w-full max-w-md p-5 space-y-4">
+      <div className="bg-[#111010] border border-[#3B3733] w-full max-w-md p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+            <p className="font-mono text-[10px] uppercase tracking-widest text-[#A7A094]">
               Report content
             </p>
-            <p className="text-sm font-semibold text-[#F5F5F5] mt-1">
+            <p className="text-sm font-semibold text-[#F4F0E7] mt-1">
               {track.title} — {track.artistName}
             </p>
           </div>
@@ -62,7 +62,7 @@ export function ReportModal({ track, onClose }: Props) {
             type="button"
             onClick={onClose}
             aria-label="Close report dialog"
-            className="p-1.5 border border-[#333333] text-[#B3B3B3] hover:text-[#F5F5F5] cursor-pointer"
+            className="p-1.5 border border-[#3B3733] text-[#B6AFA2] hover:text-[#F4F0E7] cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -77,7 +77,7 @@ export function ReportModal({ track, onClose }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] cursor-pointer"
+              className="px-4 py-2 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] cursor-pointer"
             >
               Close
             </button>
@@ -85,13 +85,13 @@ export function ReportModal({ track, onClose }: Props) {
         ) : (
           <div className="space-y-3">
             <label className="block space-y-1">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
                 Category
               </span>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as ReportCategory)}
-                className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
               >
                 {REPORT_CATEGORY_ORDER.map((c) => (
                   <option key={c} value={c}>
@@ -101,7 +101,7 @@ export function ReportModal({ track, onClose }: Props) {
               </select>
             </label>
             <label className="block space-y-1">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-[#737373]">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-[#7A746C]">
                 What is wrong? (required)
               </span>
               <textarea
@@ -109,7 +109,7 @@ export function ReportModal({ track, onClose }: Props) {
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
                 placeholder="Describe the problem — e.g. wrong genre, video unavailable, not music…"
-                className="w-full bg-[#141414] border border-[#333333] text-[#F5F5F5] text-sm px-3 py-2"
+                className="w-full bg-[#1A1817] border border-[#3B3733] text-[#F4F0E7] text-sm px-3 py-2"
               />
             </label>
 
@@ -119,7 +119,7 @@ export function ReportModal({ track, onClose }: Props) {
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 border border-[#3A3A3A] text-[#B3B3B3] text-xs cursor-pointer"
+                className="px-4 py-2 border border-[#423D39] text-[#B6AFA2] text-xs cursor-pointer"
               >
                 Cancel
               </button>
@@ -127,12 +127,12 @@ export function ReportModal({ track, onClose }: Props) {
                 type="button"
                 disabled={busy || details.trim().length < 4}
                 onClick={() => void submit()}
-                className="px-4 py-2 bg-[#F5F5F5] text-[#090909] text-xs font-semibold hover:bg-[#DFDFDF] disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 bg-[#F4F0E7] text-[#0C0B0A] text-xs font-semibold hover:bg-[#ECE6DB] disabled:opacity-50 cursor-pointer"
               >
                 {busy ? 'Filing…' : 'File report'}
               </button>
             </div>
-            <p className="text-[10px] text-[#737373] leading-relaxed">
+            <p className="text-[10px] text-[#7A746C] leading-relaxed">
               Reports are private to you and moderators. Filing requires a verified account; one
               report per track from you.
             </p>
